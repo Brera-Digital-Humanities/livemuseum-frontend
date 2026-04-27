@@ -20,12 +20,22 @@
     </p>
 
     <div class="ctas">
-      <NuxtLink to="/capture" class="btn btn-ghost">
-        Cattura un'altra
-      </NuxtLink>
-      <NuxtLink to="/" class="btn btn-primary">
-        Vedi la home
-      </NuxtLink>
+      <UiButton
+        to="/capture"
+        variant="outline"
+        size="lg"
+        rounded
+        block
+        label="Cattura un'altra"
+      />
+      <UiButton
+        to="/"
+        variant="primary"
+        size="lg"
+        rounded
+        block
+        label="Vedi la home"
+      />
     </div>
   </main>
 </template>

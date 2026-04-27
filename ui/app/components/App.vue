@@ -1,5 +1,5 @@
 <template>
-  <ConfigProvider    :use-id="() => (useId() as string)"    v-bind="configProviderProps"  >
+  <ConfigProvider :use-id="() => (useId() as string)" v-bind="configProviderProps">
     <TooltipProvider v-bind="tooltipProps">
       <slot />
     </TooltipProvider>
@@ -7,8 +7,8 @@
 </template>
 
 <script lang="ts">
-import { reactivePick } from '@vueuse/core'
 import type { ConfigProviderProps, TooltipProviderProps } from 'reka-ui'
+import { reactivePick } from '@vueuse/core'
 import { useForwardProps } from 'reka-ui'
 
 export interface AppProps extends Omit<ConfigProviderProps, 'useId' | 'locale'> {

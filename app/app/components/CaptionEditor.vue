@@ -8,22 +8,22 @@
     />
     <div class="row">
       <div class="privacy">
-        <button
-          type="button"
-          class="pchip"
-          :class="{ active: privacy === 'public' }"
+        <UiButton
+          size="xs"
+          rounded
+          :variant="privacy === 'public' ? 'outline' : 'ghost'"
+          :icon="{ collection: 'lucide', name: 'globe' }"
+          label="pubblico"
           @click="privacy = 'public'"
-        >
-          <Icon name="lucide:globe" size="14" /> pubblico
-        </button>
-        <button
-          type="button"
-          class="pchip"
-          :class="{ active: privacy === 'private' }"
+        />
+        <UiButton
+          size="xs"
+          rounded
+          :variant="privacy === 'private' ? 'outline' : 'ghost'"
+          :icon="{ collection: 'lucide', name: 'lock' }"
+          label="privato"
           @click="privacy = 'private'"
-        >
-          <Icon name="lucide:lock" size="14" /> privato
-        </button>
+        />
       </div>
       <div class="counter" :class="{ low: remaining < 50 }">
         {{ remaining }}
@@ -69,22 +69,6 @@ textarea:focus {
 .privacy {
   display: flex;
   gap: 6px;
-}
-.pchip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-elev);
-  font-size: 12px;
-  text-transform: lowercase;
-  border: 1px solid transparent;
-  color: var(--fg-mute);
-}
-.pchip.active {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 .counter {
   font-size: 12px;

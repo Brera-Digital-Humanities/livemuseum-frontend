@@ -7,9 +7,14 @@
       <p class="msg">
         {{ message }}
       </p>
-      <button v-if="ctaLabel" class="btn btn-primary" @click="$emit('retry')">
-        {{ ctaLabel }}
-      </button>
+      <UiButton
+        v-if="ctaLabel"
+        variant="primary"
+        size="lg"
+        rounded
+        :label="ctaLabel"
+        @click="$emit('retry')"
+      />
       <slot />
     </div>
   </div>

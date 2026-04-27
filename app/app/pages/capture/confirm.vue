@@ -59,10 +59,17 @@
     </section>
 
     <div class="cta-bar">
-      <button class="btn btn-primary publish" :disabled="!canPublish || publishing" @click="publish">
-        <Icon v-if="publishing" name="lucide:loader-2" class="spin" />
-        <span>{{ publishing ? 'Pubblicazione…' : 'Conferma e pubblica' }}</span>
-      </button>
+      <UiButton
+        class="publish"
+        variant="primary"
+        size="xl"
+        rounded
+        block
+        :loading="publishing"
+        :disabled="!canPublish || publishing"
+        :label="publishing ? 'Pubblicazione…' : 'Conferma e pubblica'"
+        @click="publish"
+      />
     </div>
 
     <Transition name="fade">

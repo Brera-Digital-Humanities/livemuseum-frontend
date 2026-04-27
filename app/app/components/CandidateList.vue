@@ -2,9 +2,13 @@
   <div class="list">
     <div v-if="candidates.length === 0" class="empty">
       <p>Nessun luogo nel raggio di 50 m.</p>
-      <button class="btn btn-ghost" @click="$emit('cancel')">
-        Annulla cattura
-      </button>
+      <UiButton
+        variant="outline"
+        size="md"
+        rounded
+        label="Annulla cattura"
+        @click="$emit('cancel')"
+      />
     </div>
 
     <button
@@ -24,7 +28,12 @@
           <span class="dist">a {{ Math.round(p.distance) }} m</span>
           <template v-if="chipFor(p)">
             <span class="sep">·</span>
-            <span class="chip" :class="chipFor(p)!.kind">{{ chipFor(p)!.label }}</span>
+            <UiBadge
+              size="xs"
+              rounded
+              :variant="chipFor(p)!.kind === 'unlock' ? 'accent' : 'soft'"
+              :label="chipFor(p)!.label"
+            />
           </template>
         </div>
       </div>
@@ -136,22 +145,6 @@ function chipFor(p: CandidatePlace): { label: string, kind: 'preselect' | 'unloc
 }
 .dist {
   font-variant-numeric: tabular-nums;
-}
-.chip {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  font-size: 10px;
-  font-weight: var(--bold);
-}
-.chip.preselect {
-  background: rgba(255, 216, 74, 0.15);
-  color: var(--accent);
-}
-.chip.unlock {
-  background: var(--accent);
-  color: var(--accent-fg);
 }
 .row-icon {
   width: 24px;

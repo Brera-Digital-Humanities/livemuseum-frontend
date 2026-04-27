@@ -1,9 +1,14 @@
 <template>
-  <div class="gps">
+  <UiBadge
+    size="sm"
+    rounded
+    variant="soft"
+    class="gps"
+  >
     <span class="dot" :class="dotClass" />
     <span class="label">{{ label }}</span>
     <span v-if="fix" class="coords">{{ fix.lat.toFixed(5) }}, {{ fix.lng.toFixed(5) }}</span>
-  </div>
+  </UiBadge>
 </template>
 
 <script setup lang="ts">
@@ -38,14 +43,8 @@ const label = computed(() => {
 
 <style scoped>
 .gps {
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
   background: rgba(0, 0, 0, 0.6);
-  color: var(--fg);
-  font-size: 12px;
   letter-spacing: 0.04em;
   backdrop-filter: blur(8px);
 }

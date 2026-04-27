@@ -22,9 +22,13 @@
       cta-label="Riprova"
       @retry="bootstrap"
     >
-      <button class="btn btn-ghost" @click="open()">
-        Carica una foto
-      </button>
+      <UiButton
+        variant="outline"
+        size="lg"
+        rounded
+        label="Carica una foto"
+        @click="open()"
+      />
     </PermissionGate>
 
     <PermissionGate
@@ -34,9 +38,13 @@
       cta-label="Riprova fotocamera"
       @retry="bootstrap"
     >
-      <button class="btn btn-ghost" @click="open()">
-        Carica una foto
-      </button>
+      <UiButton
+        variant="outline"
+        size="lg"
+        rounded
+        label="Carica una foto"
+        @click="open()"
+      />
     </PermissionGate>
 
     <footer class="bar bottom">
@@ -62,9 +70,13 @@
     <div v-if="uploadAlert" class="alert">
       <div class="alert-card">
         <p>{{ uploadAlert }}</p>
-        <button class="btn btn-primary" @click="uploadAlert = null">
-          Capisco
-        </button>
+        <UiButton
+          variant="primary"
+          size="lg"
+          rounded
+          label="Capisco"
+          @click="uploadAlert = null"
+        />
       </div>
     </div>
   </main>

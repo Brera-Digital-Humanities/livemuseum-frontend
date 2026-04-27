@@ -1,16 +1,11 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  extends: ['../ui'],
   modules: [
     '@nuxt/a11y',
-    '@nuxt/eslint',
     '@nuxt/fonts',
-    '@nuxt/icon',
     '@nuxtjs/seo',
-    'reka-ui/nuxt',
   ],
-  devtools: {
-    enabled: true,
-  },
   css: [
     './app/assets/styles/variables.css',
     './app/assets/styles/app.css',
@@ -19,21 +14,6 @@ export default defineNuxtConfig({
     typedPages: true,
   },
   compatibilityDate: '2025-07-15',
-  postcss: {
-    plugins: {
-      'postcss-nested': {},
-    },
-  },
-  telemetry: {
-    enabled: false,
-  },
-  eslint: {
-    config: {
-      autoInit: false,
-      standalone: false,
-      stylistic: true,
-    },
-  },
   fonts: {
     defaults: {
       weights: [400, 500, 700],

@@ -2,8 +2,10 @@
   "name": "livemuseum",
   "private": "true",
   "version": "0.0.0",
-  "workspaces": [
-    "livemuseum",
-    "applivemuseum"
-  ]
+  "packageManager": "pnpm@10.33.2",
+  "description": "",
+  "repository": "https://github.com/nonlinearcom/livemuseum/livemuseum",
+  "engines": {
+    "node": "^22"
+  }
 }

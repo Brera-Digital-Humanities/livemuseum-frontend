@@ -1,0 +1,11 @@
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 16px;
+  font-weight: var(--medium);
+  line-height: 1.5;
+}
+
+.title {
+  font-weight: var(--bold);
+  letter-spacing: 0.1em;
+}

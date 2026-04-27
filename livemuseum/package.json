@@ -1,0 +1,55 @@
+{
+  "name": "livemuseum",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.33.2",
+  "description": "",
+  "repository": "https://github.com/nonlinearcom/livemuseum/livemuseum",
+  "engines": {
+    "node": "^22"
+  },
+  "scripts": {
+    "dev": "nuxt dev --host",
+    "postinstall": "nuxt prepare",
+    "build": "nuxt build",
+    "start": "node .output/server/index.mjs",
+    "generate": "nuxt generate",
+    "cleanup": "nuxt cleanup",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "dependencies": {
+    "@nuxt/a11y": "alpha",
+    "@nuxt/fonts": "^0.14.0",
+    "@nuxt/icon": "2.2.1",
+    "@nuxtjs/seo": "^5.1.3",
+    "@vueuse/core": "^14.2.1",
+    "embla-carousel-autoplay": "9.0.0-rc02",
+    "embla-carousel-fade": "9.0.0-rc02",
+    "embla-carousel-vue": "^9.0.0-rc02",
+    "embla-carousel-wheel-gestures": "9.0.0-rc01",
+    "nuxt": "^4.4.2",
+    "reka-ui": "^2.9.6",
+    "vue": "^3.5.33",
+    "vue-router": "^5.0.6"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^8.2.0",
+    "@nuxt/eslint": "1.15.2",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "eslint": "^10.2.1",
+    "eslint-plugin-format": "^2.0.1",
+    "postcss-nested": "^7.0.2",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.2.7"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "esbuild",
+      "sharp",
+      "vue-demi"
+    ]
+  }
+}

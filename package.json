@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "packageManager": "pnpm@10.33.2",
   "description": "",
-  "repository": "https://github.com/nonlinearcom/livemuseum/livemuseum",
+  "repository": "https://github.com/nonlinearcom/livemuseum",
   "engines": {
-    "node": "^22"
+    "node": ">=22"
   }
 }

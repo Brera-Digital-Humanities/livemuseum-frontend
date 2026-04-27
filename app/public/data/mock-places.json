@@ -1,0 +1,432 @@
+[
+  {
+    "id": "plc_000",
+    "slug": "geneva-test",
+    "name": "Geneva-test",
+    "category": "monumento",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 46.218098432290496, "lng": 6.14712897751909 },
+    "city": "Geneva",
+    "region": "Geneva",
+    "hook": "non-linear studio"
+  },
+  {
+    "id": "plc_001",
+    "slug": "pantheon",
+    "name": "Pantheon",
+    "category": "monumento",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 41.8986, "lng": 12.4769 },
+    "city": "Roma",
+    "region": "Lazio",
+    "hook": "Il tempio di tutti gli dèi, sopravvissuto a quasi due millenni con la sua cupola intatta."
+  },
+  {
+    "id": "plc_002",
+    "slug": "piazza-della-rotonda",
+    "name": "Piazza della Rotonda",
+    "category": "piazza",
+    "schedaType": "base",
+    "coords": { "lat": 41.8989, "lng": 12.4768 },
+    "city": "Roma",
+    "region": "Lazio"
+  },
+  {
+    "id": "plc_003",
+    "slug": "fontana-di-trevi",
+    "name": "Fontana di Trevi",
+    "category": "monumento",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 41.9009, "lng": 12.4833 },
+    "city": "Roma",
+    "region": "Lazio",
+    "hook": "Tre monete, tre desideri. La fontana barocca che chiude un acquedotto romano del 19 a.C."
+  },
+  {
+    "id": "plc_004",
+    "slug": "palazzo-poli",
+    "name": "Palazzo Poli",
+    "category": "palazzo",
+    "schedaType": "base",
+    "coords": { "lat": 41.9011, "lng": 12.4831 },
+    "city": "Roma",
+    "region": "Lazio"
+  },
+  {
+    "id": "plc_005",
+    "slug": "colosseo",
+    "name": "Colosseo",
+    "category": "archeologico",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 41.8902, "lng": 12.4922 },
+    "city": "Roma",
+    "region": "Lazio",
+    "hook": "Cinquantamila spettatori, gladiatori e venationes: l'anfiteatro più grande mai costruito."
+  },
+  {
+    "id": "plc_006",
+    "slug": "arco-di-costantino",
+    "name": "Arco di Costantino",
+    "category": "monumento",
+    "schedaType": "base",
+    "coords": { "lat": 41.8898, "lng": 12.4914 },
+    "city": "Roma",
+    "region": "Lazio"
+  },
+  {
+    "id": "plc_007",
+    "slug": "foro-romano",
+    "name": "Foro Romano",
+    "category": "archeologico",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 41.8925, "lng": 12.4853 },
+    "city": "Roma",
+    "region": "Lazio",
+    "hook": "Il cuore politico dell'antica Roma, oggi rovine eloquenti tra il Palatino e il Campidoglio."
+  },
+  {
+    "id": "plc_008",
+    "slug": "fontana-del-tritone",
+    "name": "Fontana del Tritone",
+    "category": "monumento",
+    "schedaType": "unlockable",
+    "coords": { "lat": 41.9067, "lng": 12.4892 },
+    "city": "Roma",
+    "region": "Lazio"
+  },
+  {
+    "id": "plc_009",
+    "slug": "chiesa-di-santignazio",
+    "name": "Chiesa di Sant'Ignazio",
+    "category": "chiesa",
+    "schedaType": "unlockable",
+    "coords": { "lat": 41.8989, "lng": 12.4798 },
+    "city": "Roma",
+    "region": "Lazio"
+  },
+  {
+    "id": "plc_010",
+    "slug": "uffizi",
+    "name": "Galleria degli Uffizi",
+    "category": "museo",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 43.7678, "lng": 11.2553 },
+    "city": "Firenze",
+    "region": "Toscana",
+    "hook": "Da Botticelli a Leonardo a Caravaggio: uno dei musei d'arte più importanti al mondo."
+  },
+  {
+    "id": "plc_011",
+    "slug": "palazzo-vecchio",
+    "name": "Palazzo Vecchio",
+    "category": "palazzo",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 43.7696, "lng": 11.2558 },
+    "city": "Firenze",
+    "region": "Toscana",
+    "hook": "Sede del governo fiorentino dal Trecento, custode del David di Michelangelo per tre secoli."
+  },
+  {
+    "id": "plc_012",
+    "slug": "loggia-dei-lanzi",
+    "name": "Loggia dei Lanzi",
+    "category": "monumento",
+    "schedaType": "base",
+    "coords": { "lat": 43.7691, "lng": 11.2558 },
+    "city": "Firenze",
+    "region": "Toscana"
+  },
+  {
+    "id": "plc_013",
+    "slug": "piazza-della-signoria",
+    "name": "Piazza della Signoria",
+    "category": "piazza",
+    "schedaType": "base",
+    "coords": { "lat": 43.7693, "lng": 11.2558 },
+    "city": "Firenze",
+    "region": "Toscana"
+  },
+  {
+    "id": "plc_014",
+    "slug": "duomo-firenze",
+    "name": "Cattedrale di Santa Maria del Fiore",
+    "category": "chiesa",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 43.7731, "lng": 11.2560 },
+    "city": "Firenze",
+    "region": "Toscana",
+    "hook": "La cupola di Brunelleschi, ingegneria del Quattrocento ancora insuperata in muratura."
+  },
+  {
+    "id": "plc_015",
+    "slug": "battistero-firenze",
+    "name": "Battistero di San Giovanni",
+    "category": "chiesa",
+    "schedaType": "base",
+    "coords": { "lat": 43.7729, "lng": 11.2546 },
+    "city": "Firenze",
+    "region": "Toscana"
+  },
+  {
+    "id": "plc_016",
+    "slug": "santa-croce",
+    "name": "Basilica di Santa Croce",
+    "category": "chiesa",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 43.7686, "lng": 11.2624 },
+    "city": "Firenze",
+    "region": "Toscana",
+    "hook": "Tombe di Michelangelo, Galileo, Machiavelli: il Pantheon laico d'Italia."
+  },
+  {
+    "id": "plc_017",
+    "slug": "duomo-milano",
+    "name": "Duomo di Milano",
+    "category": "chiesa",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 45.4641, "lng": 9.1919 },
+    "city": "Milano",
+    "region": "Lombardia",
+    "hook": "Sei secoli di cantiere, 3.400 statue, e una guglia che ha fatto da rifugio a un'aquila reale."
+  },
+  {
+    "id": "plc_018",
+    "slug": "galleria-vittorio-emanuele",
+    "name": "Galleria Vittorio Emanuele II",
+    "category": "monumento",
+    "schedaType": "base",
+    "coords": { "lat": 45.4659, "lng": 9.1899 },
+    "city": "Milano",
+    "region": "Lombardia"
+  },
+  {
+    "id": "plc_019",
+    "slug": "pinacoteca-di-brera",
+    "name": "Pinacoteca di Brera",
+    "category": "museo",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 45.4719, "lng": 9.1881 },
+    "city": "Milano",
+    "region": "Lombardia",
+    "hook": "Cinque secoli di pittura italiana, dalla Pala di Piero della Francesca al Bacio di Hayez."
+  },
+  {
+    "id": "plc_020",
+    "slug": "castello-sforzesco",
+    "name": "Castello Sforzesco",
+    "category": "castello",
+    "schedaType": "base",
+    "coords": { "lat": 45.4707, "lng": 9.1791 },
+    "city": "Milano",
+    "region": "Lombardia"
+  },
+  {
+    "id": "plc_021",
+    "slug": "teatro-alla-scala",
+    "name": "Teatro alla Scala",
+    "category": "teatro",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 45.4674, "lng": 9.1894 },
+    "city": "Milano",
+    "region": "Lombardia",
+    "hook": "Dal 1778: il palcoscenico più temuto e più sognato dai cantanti d'opera del mondo."
+  },
+  {
+    "id": "plc_022",
+    "slug": "san-marco-venezia",
+    "name": "Basilica di San Marco",
+    "category": "chiesa",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 45.4341, "lng": 12.3398 },
+    "city": "Venezia",
+    "region": "Veneto",
+    "hook": "Mosaici d'oro su 8.000 metri quadri: Bisanzio trapiantata in laguna."
+  },
+  {
+    "id": "plc_023",
+    "slug": "palazzo-ducale",
+    "name": "Palazzo Ducale",
+    "category": "palazzo",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 45.4337, "lng": 12.3402 },
+    "city": "Venezia",
+    "region": "Veneto",
+    "hook": "Sede del Doge per quasi mille anni, con la Sala del Maggior Consiglio dipinta dal Tintoretto."
+  },
+  {
+    "id": "plc_024",
+    "slug": "campanile-san-marco",
+    "name": "Campanile di San Marco",
+    "category": "monumento",
+    "schedaType": "base",
+    "coords": { "lat": 45.4339, "lng": 12.3389 },
+    "city": "Venezia",
+    "region": "Veneto"
+  },
+  {
+    "id": "plc_025",
+    "slug": "ponte-di-rialto",
+    "name": "Ponte di Rialto",
+    "category": "monumento",
+    "schedaType": "base",
+    "coords": { "lat": 45.4380, "lng": 12.3360 },
+    "city": "Venezia",
+    "region": "Veneto"
+  },
+  {
+    "id": "plc_026",
+    "slug": "casa-di-goldoni",
+    "name": "Casa di Carlo Goldoni",
+    "category": "museo",
+    "schedaType": "unlockable",
+    "coords": { "lat": 45.4364, "lng": 12.3275 },
+    "city": "Venezia",
+    "region": "Veneto"
+  },
+  {
+    "id": "plc_027",
+    "slug": "mole-antonelliana",
+    "name": "Mole Antonelliana",
+    "category": "monumento",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 45.0689, "lng": 7.6932 },
+    "city": "Torino",
+    "region": "Piemonte",
+    "hook": "Doveva essere una sinagoga, è diventata il simbolo di Torino e il Museo del Cinema."
+  },
+  {
+    "id": "plc_028",
+    "slug": "museo-egizio",
+    "name": "Museo Egizio",
+    "category": "museo",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 45.0681, "lng": 7.6843 },
+    "city": "Torino",
+    "region": "Piemonte",
+    "hook": "Seconda solo al Cairo: 30.000 reperti, dalle mummie predinastiche al tempio di Ellesija."
+  },
+  {
+    "id": "plc_029",
+    "slug": "palazzo-reale-torino",
+    "name": "Palazzo Reale di Torino",
+    "category": "palazzo",
+    "schedaType": "base",
+    "coords": { "lat": 45.0735, "lng": 7.6864 },
+    "city": "Torino",
+    "region": "Piemonte"
+  },
+  {
+    "id": "plc_030",
+    "slug": "due-torri",
+    "name": "Le Due Torri",
+    "category": "monumento",
+    "schedaType": "base",
+    "coords": { "lat": 44.4943, "lng": 11.3464 },
+    "city": "Bologna",
+    "region": "Emilia-Romagna"
+  },
+  {
+    "id": "plc_031",
+    "slug": "piazza-maggiore-bologna",
+    "name": "Piazza Maggiore",
+    "category": "piazza",
+    "schedaType": "base",
+    "coords": { "lat": 44.4938, "lng": 11.3429 },
+    "city": "Bologna",
+    "region": "Emilia-Romagna"
+  },
+  {
+    "id": "plc_032",
+    "slug": "san-petronio",
+    "name": "Basilica di San Petronio",
+    "category": "chiesa",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 44.4929, "lng": 11.3425 },
+    "city": "Bologna",
+    "region": "Emilia-Romagna",
+    "hook": "Doveva superare San Pietro. Roma fermò il cantiere a metà; resta una facciata incompiuta e un'enorme meridiana di Cassini."
+  },
+  {
+    "id": "plc_033",
+    "slug": "archiginnasio",
+    "name": "Archiginnasio",
+    "category": "biblioteca",
+    "schedaType": "base",
+    "coords": { "lat": 44.4928, "lng": 11.3438 },
+    "city": "Bologna",
+    "region": "Emilia-Romagna"
+  },
+  {
+    "id": "plc_034",
+    "slug": "teatro-san-carlo",
+    "name": "Teatro di San Carlo",
+    "category": "teatro",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 40.8377, "lng": 14.2497 },
+    "city": "Napoli",
+    "region": "Campania",
+    "hook": "Il più antico teatro d'opera ancora attivo al mondo. Inaugurato nel 1737 da Carlo di Borbone."
+  },
+  {
+    "id": "plc_035",
+    "slug": "galleria-umberto",
+    "name": "Galleria Umberto I",
+    "category": "monumento",
+    "schedaType": "base",
+    "coords": { "lat": 40.8378, "lng": 14.2502 },
+    "city": "Napoli",
+    "region": "Campania"
+  },
+  {
+    "id": "plc_036",
+    "slug": "piazza-del-plebiscito",
+    "name": "Piazza del Plebiscito",
+    "category": "piazza",
+    "schedaType": "base",
+    "coords": { "lat": 40.8358, "lng": 14.2492 },
+    "city": "Napoli",
+    "region": "Campania"
+  },
+  {
+    "id": "plc_037",
+    "slug": "castel-dellovo",
+    "name": "Castel dell'Ovo",
+    "category": "castello",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 40.8283, "lng": 14.2479 },
+    "city": "Napoli",
+    "region": "Campania",
+    "hook": "Leggenda: Virgilio nascose nelle sue fondamenta un uovo magico. Se si rompe, Napoli cade."
+  },
+  {
+    "id": "plc_038",
+    "slug": "murales-quartieri",
+    "name": "Murales dei Quartieri Spagnoli",
+    "category": "altro",
+    "schedaType": "community",
+    "coords": { "lat": 40.8398, "lng": 14.2480 },
+    "city": "Napoli",
+    "region": "Campania"
+  },
+  {
+    "id": "plc_039",
+    "slug": "cattedrale-palermo",
+    "name": "Cattedrale di Palermo",
+    "category": "chiesa",
+    "schedaType": "lovemuseum",
+    "coords": { "lat": 38.1141, "lng": 13.3563 },
+    "city": "Palermo",
+    "region": "Sicilia",
+    "hook": "Normanni, arabi, gotici, barocchi: nove secoli stratificati in un'unica facciata."
+  },
+  {
+    "id": "plc_040",
+    "slug": "teatro-massimo",
+    "name": "Teatro Massimo",
+    "category": "teatro",
+    "schedaType": "base",
+    "coords": { "lat": 38.1199, "lng": 13.3565 },
+    "city": "Palermo",
+    "region": "Sicilia"
+  }
+]

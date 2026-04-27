@@ -1,8 +1,7 @@
 {
-  "name": "website",
+  "name": "@livemuseum/website",
   "type": "module",
-  "version": "0.0.0",
-  "private": true,
+  "description": "",
   "scripts": {
     "dev": "nuxt dev --host",
     "postinstall": "nuxt prepare",
@@ -14,6 +13,7 @@
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
+    "@livemuseum/ui": "workspace:",
     "@nuxt/a11y": "alpha",
     "@nuxt/fonts": "^0.14.0",
     "@nuxt/icon": "2.2.1",
@@ -23,7 +23,6 @@
     "embla-carousel-vue": "^9.0.0-rc02",
     "nuxt": "^4.4.2",
     "reka-ui": "^2.9.6",
-    "ui": "workspace:",
     "vue": "^3.5.33",
     "vue-router": "^5.0.6"
   },

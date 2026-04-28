@@ -1,5 +1,46 @@
 :root {
+  --title-large: 36px;
+  --title: 24px;
+  --text-large: 21px;
+  --text: 18px;
+  --text-small: 14px;
+  --text-mini: 12px;
+
+  --app-margin: 16px;
+  --app-padding: 16px;
+  --app-gap: 12px;
+  --app-content: 1280px;
+
   --regular: 400;
   --medium: 500;
   --bold: 700;
+
+  --black: #221919;
+  --white: #fafafa;
+  --accent: #e35b97;
+  --accent-light: #f4e3e3;
+
+  --bg: var(--accent-light);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --app-padding: 24px;
+    --app-gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --title-large: 42px;
+    --title: 32px;
+    --text-large: 24px;
+    --text: 20px;
+    --text-small: 16px;
+    --text-mini: 13px;
+
+    --app-padding: 40px;
+    --app-margin: 16px;
+    --app-gap: 24px;
+  }
 }

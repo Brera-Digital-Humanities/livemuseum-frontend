@@ -1,8 +1,12 @@
 <template>
-  <UApp>
+  <!-- <UiApp> -->
+  <div class="app">
     <NuxtRouteAnnouncer />
+    <AppHeader />
     <NuxtPage />
-  </UApp>
+    <AppFooter />
+  </div>
+  <!-- </UiApp> -->
 </template>
 
 <script setup lang="ts">
@@ -15,6 +19,9 @@ useHead({
 </script>
 
 <style lang="postcss">
-#app {
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 </style>

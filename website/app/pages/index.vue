@@ -1,5 +1,7 @@
 <template>
   <main>
-    Body
+    <AppBlock>
+      Lorem ipsum dolor
+    </AppBlock>
   </main>
 </template>

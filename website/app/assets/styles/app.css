@@ -1,11 +1,90 @@
 body {
   font-family: 'Instrument Sans', sans-serif;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: var(--medium);
   line-height: 1.5;
+
+  background-color: var(--bg);
+  color: var(--black);
 }
 
 .title {
   font-weight: var(--bold);
   letter-spacing: 0.1em;
+}
+
+.app-content {
+  width: 100%;
+  max-width: var(--app-content);
+  margin-inline: auto;
+}
+
+@supports not (margin-inline: 0) {
+  .app-content {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.app-padding {
+  padding-left: var(--app-padding);
+  padding-right: var(--app-padding);
+}
+
+
+
+.app-rounded-full {
+  border-top-left-radius: var(--ui-radius-full);
+  border-top-right-radius: var(--ui-radius-full);
+  border-bottom-right-radius: var(--ui-radius-full);
+  border-bottom-left-radius: var(--ui-radius-full);
+}
+
+.title-large {
+  font-size: var(--title-large);
+  font-weight: var(--bold);
+  line-height: 1.2;
+}
+.title {
+  font-size: var(--title);
+  font-weight: var(--bold);
+  line-height: 1.2;
+}
+.text-large {
+  font-size: var(--text-large);
+  font-weight: var(--bold);
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.stretched-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+}
+@supports not (inset: 0) {
+  .stretched-link::after {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+}
+
+.hover-line {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 'from-font';
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.4s ease-out;
+
+  &:hover {
+    text-decoration-color: var(--gray-7);
+  }
 }

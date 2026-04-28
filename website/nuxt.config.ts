@@ -5,6 +5,8 @@ export default defineNuxtConfig({
     '@nuxt/a11y',
     '@nuxt/fonts',
     '@nuxtjs/seo',
+    '@vueuse/nuxt',
+    'reka-ui/nuxt',
   ],
   css: [
     './app/assets/styles/variables.css',

@@ -10,13 +10,13 @@ export default defineNuxtConfig({
     '@nuxt/icon',
     'reka-ui/nuxt',
   ],
-  devtools: {
-    enabled: true,
-  },
   components: {
     dirs: [
       { path: join(currentDir, './app/components'), pathPrefix: false, prefix: 'Ui' },
     ],
+  },
+  devtools: {
+    enabled: true,
   },
   app: {
     head: {
@@ -30,6 +30,7 @@ export default defineNuxtConfig({
     join(currentDir, './app/assets/styles/preflight.css'),
     join(currentDir, './app/assets/styles/variables.css'),
     join(currentDir, './app/assets/styles/utilities.css'),
+    join(currentDir, './app/assets/styles/animations.css'),
   ],
   postcss: {
     plugins: {

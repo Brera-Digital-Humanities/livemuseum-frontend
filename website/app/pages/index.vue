@@ -11,8 +11,7 @@
         <UiButton
           v-for="category in categories"
           :key="category.name"
-          size="lg"
-          variant="secondary"
+          size="xl"
           :to="`/settori/${category.slug}`"
         >
           {{ category.name }} <sup>({{ category.amount }})</sup>
@@ -29,9 +28,10 @@
         <UiButton
           v-for="service in services"
           :key="service.name"
+          size="sm"
           rounded
+          padded
           variant="outline"
-          class="outline"
         >
           {{ service.name }} <sup>({{ service.amount }})</sup>
         </UiButton>
@@ -157,26 +157,14 @@ main {
   margin-bottom: 96px;
   max-width: max(66%, 800px);
 
-  & > * {
-    gap: 4px;
-  }
-
   sup {
-    font-size: var(--text-mini);
+    font-size: var(--ui-text-extrasmall);
     margin: 0;
   }
 }
 
-.services {
-  & > * {
-    background-color: var(--white);
-    border-color: var(--black) !important;
-    gap: 4px;
-  }
-
-  sup {
-    top: 0;
-  }
+.services sup {
+  top: 0;
 }
 
 .updates {

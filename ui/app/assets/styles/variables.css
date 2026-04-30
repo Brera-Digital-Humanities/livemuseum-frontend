@@ -5,9 +5,11 @@
   --ui-radius-full: 99999px;
 
   /* Typography */
-  --ui-text-large: 20px;
-  --ui-text: 16px;
+  --ui-text-extrasmall: 11px;
   --ui-text-small: 13px;
+  --ui-text: 16px;
+  --ui-text-large: 22px;
+  --ui-text-extralarge: 32px;
 
   --regular: 400;
   --medium: 500;

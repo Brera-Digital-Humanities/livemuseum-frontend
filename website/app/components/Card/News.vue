@@ -3,7 +3,9 @@
     <slot name="header">
       <div class="card-news__header">
         <div class="labels">
-          <span v-for="label in labels" :key="label">{{ label }}</span>
+          <UiBadge v-for="label in labels" :key="label" size="sm">
+            {{ label }}
+          </UiBadge>
         </div>
         <div v-if="date" class="date">
           {{ date }}
@@ -57,7 +59,8 @@ withDefaults(defineProps<CardProp>(), {
     align-items: flex-start;
     justify-content: space-between;
     gap: 8px;
-    font-size: var(--text-mini);
+    font-size: var(--ui-text-small);
+    line-height: 135%;
   }
 
   figure {
@@ -87,19 +90,11 @@ withDefaults(defineProps<CardProp>(), {
   }
 
   .labels {
-    margin-top: auto;
     display: flex;
     gap: 4px;
 
-    font-size: var(--text-mini);
+    font-size: var(--ui-text-extrasmall);
     font-weight: var(--medium);
-
-    span {
-      background-color: var(--black);
-      color: var(--white);
-      padding: 2px;
-      border-radius: 2px;
-    }
   }
 }
 </style>

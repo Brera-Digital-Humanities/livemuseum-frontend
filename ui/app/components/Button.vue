@@ -10,7 +10,7 @@
     <UiLinkBase
       v-bind="slotProps"
       class="ui-button"
-      :class="[size, { block, invert: invertIcon, rounded, square: isSquare }, variant, props.class]"
+      :class="[size, { block, invert: invertIcon, square: isSquare, rounded, padded }, variant, props.class]"
     >
       <slot>
         <span v-if="label !== undefined && label !== null" class="truncate">
@@ -33,6 +33,7 @@ import { useIconCollection } from './Icon.vue'
 
 const props = withDefaults(defineProps<ButtonProps>(), {
   rounded: undefined,
+  padded: undefined,
   size: 'md',
   variant: 'primary',
 })
@@ -46,7 +47,7 @@ const isSquare = computed(() => (!slots.default && !props.label) || props.square
 
 <script lang="ts">
 export const buttonSize = ['xs', 'sm', 'md', 'lg', 'xl'] as const
-export const buttonVariant = ['primary', 'secondary', 'accent', 'outline', 'soft', 'ghost', 'link'] as const
+export const buttonVariant = ['primary', 'secondary', 'accent', 'outline', 'ghost', 'link'] as const
 
 export interface ButtonProps extends Omit<LinkProps, 'raw' | 'custom'> {
   label?: string
@@ -54,6 +55,7 @@ export interface ButtonProps extends Omit<LinkProps, 'raw' | 'custom'> {
   size?: typeof buttonSize[number]
   square?: boolean
   rounded?: boolean
+  padded?: boolean
   block?: boolean
   icon?: Icon | string
   invertIcon?: boolean
@@ -69,14 +71,16 @@ export interface ButtonSlots {
 
 <style lang="postcss">
 .ui-button {
+  --gap-v: 1px;
+  --gap-h: 3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  column-gap: var(--gap-h);
   height: var(--size);
   padding: var(--gap-v) var(--gap-h);
   font-weight: var(--medium);
-  letter-spacing: 8%;
+  line-height: 1;
+  letter-spacing: 0.1em;
   color: var(--color-text);
   background-color: var(--color-background);
   border-width: 1px;
@@ -131,91 +135,109 @@ export interface ButtonSlots {
   }
 
   &.xs {
-    --size: 24px;
-    --gap-v: 4px;
-    --gap-h: 6px;
+    --size: 13px;
+    column-gap: 4px;
     font-size: var(--ui-text-extrasmall);
 
+    &.padded {
+      --size: 15px;
+      --gap-v: 2px;
+      --gap-h: 6px;
+    }
+
     .ui-icon {
-      width: 10px;
-      height: 10px;
+      width: 7px;
+      height: 7px;
     }
   }
   &.sm {
-    --size: 27px;
-    --gap-v: 5px;
-    --gap-h: 8px;
+    --size: 15px;
+    column-gap: 5px;
     font-size: var(--ui-text-small);
+
+    &.padded {
+      --size: 19px;
+      --gap-v: 3px;
+      --gap-h: 8px;
+    }
+
+    .ui-icon {
+      width: 9px;
+      height: 9px;
+    }
+  }
+  &.md {
+    --size: 18px;
+    column-gap: 6px;
+    font-size: var(--ui-text);
+
+    &.padded {
+      --size: 26px;
+      --gap-v: 5px;
+      --gap-h: 11px;
+    }
 
     .ui-icon {
       width: 12px;
       height: 12px;
     }
   }
-  &.md {
-    --size: 32px;
-    --gap-v: 6px;
-    --gap-h: 10px;
-    font-size: var(--ui-text);
-
-    .ui-icon {
-      width: 15px;
-      height: 15px;
-    }
-  }
   &.lg {
-    --size: 39px;
-    --gap-v: 7px;
-    --gap-h: 12px;
+    --size: 24px;
+    column-gap: 8px;
     font-size: var(--ui-text-large);
 
+    &.padded {
+      --size: 36px;
+      --gap-v: 7px;
+      --gap-h: 14px;
+    }
+
     .ui-icon {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
     }
   }
   &.xl {
-    --size: 48px;
-    --gap-v: 8px;
-    --gap-h: 14px;
+    --size: 34px;
+    column-gap: 10px;
     font-size: var(--ui-text-extralarge);
 
+    &.padded {
+      --size: 52px;
+      --gap-v: 10px;
+      --gap-h: 16px;
+    }
+
     .ui-icon {
-      width: 22px;
-      height: 22px;
+      width: 23px;
+      height: 23px;
     }
   }
 
   &.primary {
-    --color-text: var(--ui-neutral-text);
-    --color-background: var(--ui-neutral-interactive);
-    --color-background-hover: var(--ui-neutral-interactive-hover);
-  }
-  &.secondary {
     --color-text: var(--ui-neutral-background);
     --color-background: var(--ui-neutral-solid);
     --color-background-hover: var(--ui-neutral-solid-hover);
+  }
+  &.secondary,
+  &.outline {
+    --color-text: var(--ui-neutral-text);
+    --color-background: var(--ui-neutral-background);
+    --color-background-hover: var(--ui-neutral-background-hover);
+  }
+  &.outline {
+    border-color: var(--ui-neutral-text);
   }
   &.accent {
     --color-text: var(--ui-neutral-background);
     --color-background: var(--ui-accent-solid);
     --color-background-hover: var(--ui-accent-solid-hover);
   }
-  &.outline {
-    --color-text: var(--ui-neutral-text);
-    --color-background: transparent;
-    --color-background-hover: var(--ui-neutral-interactive);
-    border-color: var(--ui-neutral-border);
-  }
-  &.soft {
-    --color-text: var(--ui-neutral-text);
-    --color-background: var(--ui-neutral-interactive);
-    --color-background-hover: var(--ui-neutral-interactive-hover);
-  }
   &.ghost {
     --color-text: var(--ui-neutral-text);
     --color-background: transparent;
-    --color-background-hover: var(--ui-neutral-interactive);
+    --color-background-hover: var(--ui-neutral-background-hover);
   }
   &.link {
     --color-text: var(--ui-neutral-text);

@@ -1,5 +1,6 @@
 export * from '../components/App.vue'
 export * from '../components/AspectRatio.vue'
+export * from '../components/Badge.vue'
 export * from '../components/Button.vue'
 export * from '../components/Icon.vue'
 export * from '../components/Link/Link.vue'

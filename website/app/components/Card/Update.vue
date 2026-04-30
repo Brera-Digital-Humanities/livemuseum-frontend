@@ -8,7 +8,9 @@
         </NuxtLink>
       </component>
       <div class="labels">
-        <span v-for="label in labels" :key="label">{{ label }}</span>
+        <UiBadge v-for="label in labels" :key="label" size="sm">
+          {{ label }}
+        </UiBadge>
       </div>
     </div>
   </div>
@@ -77,16 +79,6 @@ withDefaults(defineProps<CardProp>(), {
       margin-top: auto;
       display: flex;
       gap: 4px;
-
-      font-size: var(--text-mini);
-      font-weight: var(--medium);
-
-      span {
-        background-color: var(--black);
-        color: var(--white);
-        padding: 2px;
-        border-radius: 2px;
-      }
     }
   }
 }

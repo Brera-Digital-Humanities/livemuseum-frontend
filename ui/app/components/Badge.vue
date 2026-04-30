@@ -1,5 +1,5 @@
 <template>
-  <Primitive :as class="ui-badge" :class="[size, { block, invert: invertIcon, rounded, square: isSquare }, variant]">
+  <Primitive :as class="ui-badge" :class="[size, { block, invert: invertIcon, square: isSquare, rounded, padded }, variant]">
     <slot>
       <span v-if="label !== undefined && label !== null" class="truncate">
         {{ label }}
@@ -19,6 +19,7 @@ import { useIconCollection } from './Icon.vue'
 const props = withDefaults(defineProps<BadgeProps>(), {
   as: 'span',
   rounded: undefined,
+  padded: undefined,
   size: 'md',
   variant: 'primary',
 })
@@ -30,7 +31,7 @@ const isSquare = computed(() => !slots.default && !props.label)
 
 <script lang="ts">
 export const badgeSize = ['xs', 'sm', 'md', 'lg', 'xl'] as const
-export const badgeVariant = ['primary', 'secondary', 'accent', 'soft', 'outline'] as const
+export const badgeVariant = ['primary', 'secondary', 'accent', 'outline'] as const
 
 export interface BadgeProps {
   /**
@@ -43,6 +44,7 @@ export interface BadgeProps {
   size?: typeof badgeSize[number]
   square?: boolean
   rounded?: boolean
+  padded?: boolean
   block?: boolean
   icon?: Icon | string
   invertIcon?: boolean
@@ -56,12 +58,14 @@ export interface BadgeSlots {
 
 <style lang="postcss">
 .ui-badge {
+  --gap-v: 1px;
+  --gap-h: 3px;
   display: inline-flex;
   align-items: center;
-  column-gap: var(--gap-h);
   padding: var(--gap-v) var(--gap-h);
   font-weight: var(--medium);
-  letter-spacing: 8%;
+  line-height: 1;
+  letter-spacing: 0.1em;
   color: var(--color-text);
   background-color: var(--color-background);
   border-width: 1px;
@@ -95,86 +99,101 @@ export interface BadgeSlots {
   }
 
   &.xs {
-    --gap-v: 4px;
-    --gap-h: 6px;
-    height: 24px;
+    --size: 13px;
+    column-gap: 4px;
     font-size: var(--ui-text-extrasmall);
 
+    &.padded {
+      --size: 15px;
+      --gap-v: 2px;
+      --gap-h: 6px;
+    }
+
     .ui-icon {
-      width: 10px;
-      height: 10px;
+      width: 7px;
+      height: 7px;
     }
   }
   &.sm {
-    --gap-v: 5px;
-    --gap-h: 8px;
-    height: 27px;
+    --size: 15px;
+    column-gap: 5px;
     font-size: var(--ui-text-small);
+
+    &.padded {
+      --size: 19px;
+      --gap-v: 3px;
+      --gap-h: 8px;
+    }
+
+    .ui-icon {
+      width: 9px;
+      height: 9px;
+    }
+  }
+  &.md {
+    --size: 18px;
+    column-gap: 6px;
+    font-size: var(--ui-text);
+
+    &.padded {
+      --size: 26px;
+      --gap-v: 5px;
+      --gap-h: 11px;
+    }
 
     .ui-icon {
       width: 12px;
       height: 12px;
     }
   }
-  &.md {
-    --gap-v: 6px;
-    --gap-h: 10px;
-    height: 32px;
-    font-size: var(--ui-text);
-
-    .ui-icon {
-      width: 15px;
-      height: 15px;
-    }
-  }
   &.lg {
-    --gap-v: 7px;
-    --gap-h: 12px;
-    height: 39px;
+    --size: 24px;
+    column-gap: 8px;
     font-size: var(--ui-text-large);
 
+    &.padded {
+      --size: 36px;
+      --gap-v: 7px;
+      --gap-h: 14px;
+    }
+
     .ui-icon {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
     }
   }
   &.xl {
-    --gap-v: 8px;
-    --gap-h: 14px;
-    height: 48px;
+    --size: 34px;
+    column-gap: 10px;
     font-size: var(--ui-text-extralarge);
 
+    &.padded {
+      --size: 52px;
+      --gap-v: 10px;
+      --gap-h: 16px;
+    }
+
     .ui-icon {
-      width: 22px;
-      height: 22px;
+      width: 23px;
+      height: 23px;
     }
   }
 
   &.primary {
-    --color-text: var(--ui-neutral-text);
-    --color-background: var(--ui-neutral-interactive);
-    --color-background-hover: var(--ui-neutral-interactive-hover);
-  }
-  &.secondary {
     --color-text: var(--ui-neutral-background);
     --color-background: var(--ui-neutral-solid);
-    --color-background-hover: var(--ui-neutral-solid-hover);
+  }
+  &.secondary,
+  &.outline {
+    --color-text: var(--ui-neutral-text);
+    --color-background: var(--ui-neutral-background);
+  }
+  &.outline {
+    border-color: var(--ui-neutral-text);
   }
   &.accent {
     --color-text: var(--ui-neutral-background);
     --color-background: var(--ui-accent-solid);
-    --color-background-hover: var(--ui-accent-solid-hover);
-  }
-  &.soft {
-    --color-text: var(--ui-neutral-text);
-    --color-background: var(--ui-neutral-interactive);
-    --color-background-hover: var(--ui-neutral-interactive-hover);
-  }
-  &.outline {
-    --color-text: var(--ui-neutral-text);
-    --color-background: transparent;
-    --color-background-hover: var(--ui-neutral-interactive);
-    border-color: var(--ui-neutral-border);
   }
 
   .ui-icon {

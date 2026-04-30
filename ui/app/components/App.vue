@@ -13,7 +13,6 @@ import { useForwardProps } from 'reka-ui'
 
 export interface AppProps extends Omit<ConfigProviderProps, 'useId' | 'locale'> {
   tooltip?: TooltipProviderProps
-  portal?: boolean | string | HTMLElement
 }
 
 export interface AppSlots {
@@ -22,17 +21,12 @@ export interface AppSlots {
 </script>
 
 <script setup lang="ts">
-const props = withDefaults(defineProps<AppProps>(), {
-  portal: 'body',
-})
+const props = defineProps<AppProps>()
 
 defineSlots<AppSlots>()
 
 const configProviderProps = useForwardProps(reactivePick(props, 'dir', 'scrollBody'))
 const tooltipProps = toRef(() => props.tooltip)
-
-// const portal = toRef(() => props.portal)
-// provide(portalTargetInjectionKey, portal)
 
 provide('dir', toRef(props.dir))
 </script>

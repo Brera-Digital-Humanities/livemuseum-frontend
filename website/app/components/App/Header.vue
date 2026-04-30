@@ -10,22 +10,27 @@
     </div>
 
     <div class="links">
-      <NuxtLink to="https://blog.livemuseum.org/mostre-ed-eventi">
+      <UiButton to="https://blog.livemuseum.org/mostre-ed-eventi" variant="secondary">
         Mostre ed eventi
-      </NuxtLink>
-      <NuxtLink to="https://blog.livemuseum.org/explorer">
+      </UiButton>
+      <UiButton to="https://blog.livemuseum.org/explorer" variant="secondary">
         Explorer
-      </NuxtLink>
-      <NuxtLink to="https://blog.livemuseum.org/digital-life">
+      </UiButton>
+      <UiButton to="https://blog.livemuseum.org/digital-life" variant="secondary">
         Digital Life
-      </NuxtLink>
-      <NuxtLink to="https://blog.livemuseum.org/about">
+      </UiButton>
+      <UiButton to="https://blog.livemuseum.org/about" variant="secondary">
         About
-      </NuxtLink>
+      </UiButton>
     </div>
 
-    <UiButton class="menu-button" variant="ghost" :icon="isMenuOpen ? 'cross' : 'menu'"
-      :aria-label="isMenuOpen ? 'Chiudi il menu' : 'Apri il menu'" @click="toggleOpen()" />
+    <UiButton
+      class="menu-button"
+      variant="ghost"
+      :icon="isMenuOpen ? 'cross' : 'menu'"
+      :aria-label="isMenuOpen ? 'Chiudi il menu' : 'Apri il menu'"
+      @click="toggleOpen()"
+    />
   </nav>
 </template>
 
@@ -77,7 +82,7 @@ nav {
       gap: 4px;
       align-items: flex-end;
 
-      &>a {
+      & > a {
         background-color: var(--white);
         padding-inline: 2px;
         border-radius: 2px;

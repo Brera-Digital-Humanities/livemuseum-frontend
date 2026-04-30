@@ -24,13 +24,8 @@
       </NuxtLink>
     </div>
 
-    <UiButton
-      class="menu-button"
-      variant="ghost"
-      :icon="isMenuOpen ? 'cross' : 'menu'"
-      :aria-label="isMenuOpen ? 'Chiudi il menu' : 'Apri il menu'"
-      @click="toggleOpen()"
-    />
+    <UiButton class="menu-button" variant="ghost" :icon="isMenuOpen ? 'cross' : 'menu'"
+      :aria-label="isMenuOpen ? 'Chiudi il menu' : 'Apri il menu'" @click="toggleOpen()" />
   </nav>
 </template>
 
@@ -66,12 +61,15 @@ nav {
   .museum-index,
   .links {
     visibility: hidden;
+    display: none;
   }
 
   @media screen and (min-width: 1024px) {
     .museum-index {
       visibility: visible;
+      display: block;
     }
+
     .links {
       visibility: visible;
       display: flex;
@@ -79,7 +77,7 @@ nav {
       gap: 4px;
       align-items: flex-end;
 
-      & > a {
+      &>a {
         background-color: var(--white);
         padding-inline: 2px;
         border-radius: 2px;
@@ -88,6 +86,7 @@ nav {
 
     .menu-button {
       visibility: hidden;
+      display: none;
     }
   }
 }

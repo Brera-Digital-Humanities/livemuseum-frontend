@@ -8,10 +8,7 @@ body {
   color: var(--black);
 }
 
-.title {
-  font-weight: var(--bold);
-  letter-spacing: 0.1em;
-}
+
 
 .app-content {
   width: 100%;
@@ -49,7 +46,15 @@ body {
   font-size: var(--title);
   font-weight: var(--bold);
   line-height: 1.2;
+  letter-spacing: 0.1em;
 }
+
+.text-small {
+  font-size: var(--text-small);
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
 .text-large {
   font-size: var(--text-large);
   font-weight: var(--bold);
@@ -67,6 +72,22 @@ body {
   height: 100%;
   z-index: 5;
 }
+
+.with-icon {
+  line-height: 1;
+  align-self: center;
+}
+
+.with-icon::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-color: var(--accent);
+  margin-right: 1em;
+  vertical-align: middle;
+}
+
 @supports not (inset: 0) {
   .stretched-link::after {
     top: 0;

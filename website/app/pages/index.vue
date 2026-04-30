@@ -11,10 +11,10 @@
         <UiButton
           v-for="category in categories"
           :key="category.name"
-          size="xl"
           :to="`/settori/${category.slug}`"
+          size="xl"
         >
-          {{ category.name }} <sup>({{ category.amount }})</sup>
+          <span class="truncate"> {{ category.name }} </span> <sup>({{ category.amount }})</sup>
         </UiButton>
       </div>
     </AppBlock>
@@ -33,7 +33,7 @@
           padded
           variant="outline"
         >
-          {{ service.name }} <sup>({{ service.amount }})</sup>
+          <span class="truncate"> {{ service.name }} </span> <sup>({{ service.amount }})</sup>
         </UiButton>
       </div>
     </AppBlock>

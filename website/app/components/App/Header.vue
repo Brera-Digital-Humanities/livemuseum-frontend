@@ -10,18 +10,10 @@
     </div>
 
     <div class="links">
-      <UiButton to="https://blog.livemuseum.org/mostre-ed-eventi" variant="secondary">
-        Mostre ed eventi
-      </UiButton>
-      <UiButton to="https://blog.livemuseum.org/explorer" variant="secondary">
-        Explorer
-      </UiButton>
-      <UiButton to="https://blog.livemuseum.org/digital-life" variant="secondary">
-        Digital Life
-      </UiButton>
-      <UiButton to="https://blog.livemuseum.org/about" variant="secondary">
-        About
-      </UiButton>
+      <UiButton to="https://blog.livemuseum.org/mostre-ed-eventi" variant="secondary" label="Mostre ed eventi" />
+      <UiButton to="https://blog.livemuseum.org/explorer" variant="secondary" label="Explorer" />
+      <UiButton to="https://blog.livemuseum.org/digital-life" variant="secondary" label="Digital Life" />
+      <UiButton to="https://blog.livemuseum.org/about" variant="secondary" label="About" />
     </div>
 
     <UiButton

@@ -77,6 +77,7 @@ export interface ButtonSlots {
   align-items: center;
   justify-content: center;
   height: var(--size);
+  min-width: 0;
   padding: var(--gap-v) var(--gap-h);
   font-weight: var(--medium);
   line-height: 1;

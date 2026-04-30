@@ -1,12 +1,12 @@
 <template>
-  <!-- <UiApp> -->
-  <div class="app">
+  <UiApp class="app">
+    <!-- <div class="app"> -->
     <NuxtRouteAnnouncer />
     <AppHeader />
     <NuxtPage />
     <AppFooter />
-  </div>
-  <!-- </UiApp> -->
+    <!-- </div> -->
+  </UiApp>
 </template>
 
 <script setup lang="ts">

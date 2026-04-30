@@ -31,8 +31,8 @@ defineSlots<AppSlots>()
 const configProviderProps = useForwardProps(reactivePick(props, 'dir', 'scrollBody'))
 const tooltipProps = toRef(() => props.tooltip)
 
-const portal = toRef(() => props.portal)
-provide(portalTargetInjectionKey, portal)
+// const portal = toRef(() => props.portal)
+// provide(portalTargetInjectionKey, portal)
 
 provide('dir', toRef(props.dir))
 </script>

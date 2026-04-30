@@ -1,96 +1,93 @@
-<script setup lang="ts">
+<template>
+  <div class="card-update">
+    <figure><img v-if="image" :src="image.src" :alt="image.alt"></figure>
+    <div class="content">
+      <component :is="as" class="title">
+        <NuxtLink :to="to" class="stretched-link">
+          {{ title }}
+        </NuxtLink>
+      </component>
+      <div class="labels">
+        <span v-for="label in labels" :key="label">{{ label }}</span>
+      </div>
+    </div>
+  </div>
+</template>
 
-type CardProp = {
-    image?: {
-        src: string,
-        alt: string,
-    }
-    title: string,
-    to: string,
-    labels: string[],
-    as?: string
+<script setup lang="ts">
+interface CardProp {
+  image?: {
+    src: string
+    alt: string
+  }
+  title: string
+  to: string
+  labels: string[]
+  as?: string
 }
 
 withDefaults(defineProps<CardProp>(), {
-    as: 'h3'
+  as: 'h3',
 })
-
 </script>
-<template>
-    <div class="card update">
-        <figure><img v-if="image" :src="image.src" :alt="image.alt" /></figure>
-        <div class="content">
-            <component :is="as" class="title">
-                <NuxtLink :to="to" class="stretched-link">
-                    {{ title }}
-                </NuxtLink>
-            </component>
-            <div class="labels">
-                <span v-for="label in labels">{{ label }}</span>
-            </div>
-        </div>
-    </div>
-</template>
-<style scoped>
-.card.update {
-    position: relative;
-    border-top: 1px solid var(--black);
 
+<style lang="postcss" scoped>
+.card-update {
+  position: relative;
+  border-top: 1px solid var(--black);
+
+  display: flex;
+  gap: 20px;
+  max-width: 60ch;
+
+  figure {
+    min-width: 240px;
+    min-height: 240px;
+
+    height: 100%;
+    width: auto;
+    aspect-ratio: 1;
+
+    background-color: var(--accent);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .content {
     display: flex;
-    gap: 20px;
-    max-width: 60ch;
+    flex-direction: column;
 
-    figure {
-        min-width: 240px;
-        min-height: 240px;
+    padding-top: 12px;
+    padding-bottom: 8px;
 
-        height: 100%;
-        width: auto;
-        aspect-ratio: 1;
+    .title {
+      font-size: var(--text);
+      font-weight: var(--bold);
+      letter-spacing: 0.1em;
+      line-height: 1.2;
 
-        background-color: var(--accent);
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+      margin-block: 0;
     }
 
-    .content {
+    .labels {
+      margin-top: auto;
+      display: flex;
+      gap: 4px;
 
-        display: flex;
-        flex-direction: column;
+      font-size: var(--text-mini);
+      font-weight: var(--medium);
 
-        padding-top: 12px;
-        padding-bottom: 8px;
-
-        .title {
-            font-size: var(--text);
-            font-weight: var(--bold);
-            letter-spacing: 0.1em;
-            line-height: 1.2;
-
-            margin-block: 0;
-        }
-
-        .labels {
-            margin-top: auto;
-            display: flex;
-            gap: 4px;
-
-            font-size: var(--text-mini);
-            font-weight: var(--medium);
-
-
-            span {
-                background-color: var(--black);
-                color: var(--white);
-                padding: 2px;
-                border-radius: 2px;
-            }
-        }
-
+      span {
+        background-color: var(--black);
+        color: var(--white);
+        padding: 2px;
+        border-radius: 2px;
+      }
     }
+  }
 }
 </style>

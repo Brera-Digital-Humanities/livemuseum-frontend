@@ -15,6 +15,10 @@
   --bold: 600;
 
   --black: #221919;
+  --light: #fafafa;
+  --story-bg: #f4e3e3;
+  --accent-vivid: #e35b97;
+  --hero-bg: #0d0600;
   --bg-color: var(--accent-2);
 }
 

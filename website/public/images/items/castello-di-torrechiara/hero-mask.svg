@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 656" preserveAspectRatio="none">
+  <rect width="1024" height="656" fill="#0d0600"/>
+  <!-- top face: slight darkening for 3D highlight -->
+  <polygon points="245,175 855,215 800,355 215,295" fill="#cfcfcf"/>
+  <!-- front face: full white = photo passes through unmultiplied -->
+  <polygon points="215,295 800,355 800,605 300,605" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,136 @@
+{
+  "slug": "castello-di-torrechiara",
+  "title": "Castello di Torrechiara: viaggio tra storia, arte e leggende",
+  "subtitle": "Castello di Torrechiara",
+  "location": ["Langhirano", "Parma, Emilia-Romagna"],
+  "header": {
+    "image": {
+      "src": "/images/items/castello-di-torrechiara/hero.jpg",
+      "alt": "Vista aerea del Castello di Torrechiara immerso nelle colline parmensi"
+    },
+    "mask": "/images/items/castello-di-torrechiara/hero-mask.svg",
+    "caption": "Imponente fortezza rinascimentale del XV secolo, costruita per volere di Pier Maria Rossi. La sua struttura robusta e maestosa, con torri e merlature, ospita sale affrescate ricche di simbolismo."
+  },
+  "intro": [
+    "Il Castello di Torrechiara è un imponente maniero situato sulle colline che dominano la Val Parma, in provincia di Parma, nei pressi del borgo medievale di Torrechiara, frazione del comune di Langhirano. Costruito nel XV secolo, il castello fonde in modo armonioso elementi medievali e rinascimentali, rappresentando una delle strutture fortificate più scenografiche e meglio conservate d'Italia.",
+    "La sua posizione strategica e panoramica non solo ne sottolinea l'importanza difensiva, ma lo rende anche un simbolo di potere e prestigio. Il maniero è inserito nel circuito dell'Associazione dei Castelli del Ducato di Parma, Piacenza e Pontremoli ed è stato dichiarato monumento nazionale italiano nel 1911."
+  ],
+  "metaTop": [
+    { "label": "Sito Ufficiale", "pills": [{ "text": "Castello di Torrechiara", "href": "https://castellidelducato.it" }] },
+    { "label": "Social", "pills": [{ "text": "Instagram", "href": "#" }, { "text": "Facebook", "href": "#" }] },
+    { "label": "Siti correlati", "pills": [{ "text": "Il Castello di Torrechiara – Wikipedia", "href": "#" }, { "text": "Castello di Torrechiara – Ministero della cultura", "href": "#" }] },
+    { "label": "Collegamenti esterni", "pills": [{ "text": "Castelli del Ducato", "href": "#" }, { "text": "Associazione dei Castelli del Ducato di Parma, Piacenza e Pontremoli – Wikipedia", "href": "#" }] },
+    { "label": "Indirizzo", "value": "Strada del Castello 1 – 43013 Torrechiara (PR)", "pills": [{ "text": "Naviga", "href": "#" }] }
+  ],
+  "map": {
+    "center": [10.2693, 44.6446],
+    "zoom": 14,
+    "marker": [10.2693, 44.6446]
+  },
+  "metaBottom": [
+    { "label": "Giorni di apertura", "value": "Da martedì a domenica. (lunedì chiuso)" },
+    { "label": "Orari di apertura", "value": "Da martedì a venerdì dalle 9.00 alle 15.00 (ultimo ingresso 14.30); sabato, domenica e festivi dalle 11.00 alle 17.00 (ultimo ingresso 16.30)" },
+    { "label": "Biglietti", "value": "Intero € 5,00. Agevolato € 2,00 giovani di età compresa tra i 18 e i 25 anni. Gratuito per tutti i cittadini di età inferiore a 18 anni." },
+    { "label": "Prenotazione", "value": "Domenica e festivi prenotazione obbligatoria" },
+    { "label": "Telefono", "pills": [{ "text": "+39 0521355255", "href": "tel:+390521355255" }] },
+    { "label": "Email", "pills": [{ "text": "cm-pil@cultura.gov.it", "href": "mailto:cm-pil@cultura.gov.it" }] }
+  ],
+  "gallery": [
+    { "src": "/images/items/castello-di-torrechiara/gallery-1.jpg", "alt": "Vista del castello dall'alto", "ratio": "640/480", "username": "lolloespo90" },
+    { "src": "/images/items/castello-di-torrechiara/gallery-2.jpg", "alt": "Dettaglio dell'architettura del castello", "ratio": "643/480", "username": "floriana_avellino" },
+    { "src": "/images/items/castello-di-torrechiara/gallery-3.jpg", "alt": "Cortile interno e archi", "ratio": "480/480", "username": "mattia_ruffoni" },
+    { "src": "/images/items/castello-di-torrechiara/gallery-4.jpg", "alt": "Sale affrescate del castello", "ratio": "480/480", "username": "mattia_ruffoni" },
+    { "src": "/images/items/castello-di-torrechiara/gallery-5.jpg", "alt": "Torre angolare al tramonto", "ratio": "385/480", "username": "zano1993" },
+    { "src": "/images/items/castello-di-torrechiara/gallery-6.jpg", "alt": "Particolare dei loggiati panoramici", "ratio": "478/480", "username": "lolloespo90" }
+  ],
+  "story": [
+    {
+      "id": "storia",
+      "title": "Storia",
+      "navTitle": "Storia",
+      "blocks": [
+        {
+          "type": "richtext",
+          "html": "<p>Il Castello di Torrechiara venne eretto su volere del <strong>conte Pier Maria II de' Rossi tra il 1448 e il 1460</strong>, sulle rovine di un precedente fortilizio medievale. Il conte lo concepì come una fortezza difensiva e, al contempo, un luogo dedicato all'amore per la sua amante, <strong>Bianca Pellegrini</strong>. L'intreccio tra potere politico e passione amorosa emerge chiaramente dalla storia della sua costruzione: la fortezza doveva rappresentare il dominio della famiglia Rossi sulla vasta area circostante, che all'epoca copriva un quinto del territorio parmense.</p><p>Il maniero subì diversi assedi e cambiamenti di proprietà, soprattutto dopo la morte di Pier Maria II, avvenuta nel 1482. Il castello passò dapprima al figlio Guido e, in seguito, agli <strong>Sforza</strong> e altre nobili famiglie, che ne mantennero il possesso fino all'epoca moderna. Nel XVI secolo, fu ulteriormente arricchito e modificato per adattarsi a esigenze residenziali più raffinate, in particolare sotto la guida di Sforza I Sforza e suo figlio Francesco.</p><p>Nel corso dei secoli, il castello fu <strong>protagonista di numerose vicende storiche</strong>, compresi assedi, guerre e passaggi di proprietà, fino a quando, nel <strong>XX secolo</strong>, venne <strong>dichiarato monumento nazionale e aperto al pubblico</strong>. Nonostante le vicissitudini e i danni subiti, tra cui quelli causati dal terremoto del 2008, il Castello di Torrechiara è rimasto un esempio straordinario di architettura fortificata rinascimentale.</p>"
+        }
+      ]
+    },
+    {
+      "id": "architettura",
+      "title": "Architettura",
+      "navTitle": "Architettura",
+      "blocks": [
+        {
+          "type": "subsection",
+          "title": "L'esterno",
+          "html": "<p>Il Castello di Torrechiara si erge con imponenza a 278 metri sul livello del mare, in cima a una collina terrazzata che ne sottolinea la grandiosità. La struttura presenta una <strong>pianta rettangolare</strong>, organizzata attorno alla <strong>Corte d'Onore centrale</strong> e circondata da quattro imponenti <strong>torrioni quadrangolari</strong>. Il castello è avvolto da tre cerchie murarie, progettate originariamente per garantire la difesa del maniero e del borgo che lo circondava. La cerchia più esterna, abbattuta nel XVI secolo, circondava l'intera collina, mentre quella intermedia cingeva il borgo e quella interna, ancora parzialmente sopraelevata, proteggeva il cuore del castello.</p>"
+        },
+        {
+          "type": "subsection",
+          "title": "Architettura difensiva",
+          "html": "<p>Elemento distintivo del Castello di Torrechiara è la doppia cerchia di fossati asciutti che circondavano la struttura, progettati per offrire un'efficace difesa contro eventuali attacchi. Originariamente, l'accesso al castello avveniva tramite due ponti levatoi, uno dei quali è ancora oggi esistente. Questi ponti collegavano il castello al borgo sottostante, impedendo agli assalitori di nascondersi nell'acqua durante le incursioni. Il castello è dotato di sofisticate difese belliche, come i camminamenti di ronda, le caditoie per la difesa verticale e i beccatelli con merli ghibellini.</p><p>Il torrione d'ingresso, ovvero la <strong>Torre del Rivellino</strong>, particolarmente rilevante per la sua funzione difensiva, ospita due portali separati: uno per i pedoni e uno per i carri, entrambi sorvegliati da alte feritoie attraverso le quali scendevano i bolzoni del ponte levatoio, ulteriore dimostrazione dell'ingegnosità difensiva del castello.</p>"
+        },
+        {
+          "type": "subsection",
+          "title": "Estetica e Funzione Residenziale",
+          "html": "<p>Nonostante l'aspetto massiccio e fortificato, il Castello di Torrechiara conserva anche una marcata dimensione estetica e residenziale. Il rivestimento in pietra e mattoni delle torri, sormontate da camminamenti coperti, riflette una transizione dalle pure esigenze difensive a quelle residenziali. <strong>Nel XVI secolo furono aggiunti due loggiati panoramici</strong> che si affacciano sulla Val Parma, offrendo una vista mozzafiato che arricchisce l'atmosfera del castello.</p>"
+        },
+        {
+          "type": "subsection",
+          "title": "La Corte d'Onore",
+          "html": "<p>Al centro della vita del castello si trova la <strong>Corte d'Onore</strong>, uno spazio rettangolare dominato dalle torri angolari. Al centro del cortile si trova un profondo pozzo di 66 metri, essenziale per l'approvvigionamento idrico durante i lunghi periodi d'assedio. Il cortile è circondato da eleganti porticati sorretti da colonne in mattoni e arenaria, decorate con motivi intricati. Questi includono i <strong>monogrammi di Pier Maria Rossi e Bianca Pellegrini</strong>, simbolo del loro amore, che ancora oggi adornano vari angoli del castello.</p>"
+        },
+        {
+          "type": "embeddedGallery",
+          "items": [
+            { "src": "/images/items/castello-di-torrechiara/lato-ovest.jpg", "alt": "Lato ovest del Castello", "ratio": "442/600" },
+            { "src": "/images/items/castello-di-torrechiara/torre-rivellino.jpg", "alt": "Torre del Rivellino", "ratio": "380/512" },
+            { "src": "/images/items/castello-di-torrechiara/gallery-5.jpg", "alt": "Torre angolare al tramonto", "ratio": "385/480" },
+            { "src": "/images/items/castello-di-torrechiara/gallery-2.jpg", "alt": "Dettaglio dell'architettura del castello", "ratio": "643/480" }
+          ],
+          "caption": "Lato ovest del Castello, credits Parma1983 – Own work, CC BY-SA 4.0, Wiki Commons"
+        },
+        {
+          "type": "subsection",
+          "title": "L'interno",
+          "html": "<p>Il castello di Torrechiara, un raffinato esempio di architettura medievale e rinascimentale, è ricco di decorazioni interne che riflettono il gusto e la cultura dell'epoca, soprattutto attraverso la varietà di affreschi che ornano le sale principali. Questi spazi, destinati a diverse funzioni di rappresentanza e vita quotidiana, mostrano una grande attenzione ai dettagli artistici, con temi che spaziano dall'allegoria alla natura, dalla celebrazione familiare al mito.</p><p>La varietà di strutture architettoniche, che comprendono volte a botte, volte a crociera e monumentali camini, non solo impreziosiscono gli ambienti, ma fungono da punti centrali attorno ai quali si sviluppano le decorazioni pittoriche. Le finestre, affacciate sui cortili o su logge tardo-cinquecentesche, aprono gli interni verso il paesaggio esterno, creando una connessione visiva tra gli spazi chiusi e la natura circostante.</p>"
+        },
+        {
+          "type": "embeddedGallery",
+          "items": [
+            { "src": "/images/items/castello-di-torrechiara/cortile-onore.jpg", "alt": "Cortile d'onore, lati nord ed est", "ratio": "800/600" },
+            { "src": "/images/items/castello-di-torrechiara/dal-castello.jpg", "alt": "Vista dal castello", "ratio": "683/512" },
+            { "src": "/images/items/castello-di-torrechiara/gallery-3.jpg", "alt": "Cortile interno e archi", "ratio": "480/480" },
+            { "src": "/images/items/castello-di-torrechiara/gallery-4.jpg", "alt": "Sale affrescate del castello", "ratio": "480/480" },
+            { "src": "/images/items/castello-di-torrechiara/gallery-6.jpg", "alt": "Loggiati panoramici", "ratio": "478/480" }
+          ],
+          "caption": "Cortile d'onore, credits Parma1983 – Own work, CC BY-SA 4.0, Wiki Commons"
+        }
+      ]
+    },
+    {
+      "id": "leggende",
+      "title": "Leggende di Torrechiara: amori eterni e spiriti vaganti",
+      "navTitle": "Leggende",
+      "blocks": [
+        {
+          "type": "richtext",
+          "html": "<p>Il Castello di Torrechiara non è soltanto una straordinaria architettura militare e residenziale: è anche il custode di racconti che, attraverso i secoli, hanno alimentato l'immaginario collettivo. Una delle leggende più celebri è quella che riguarda <strong>Pier Maria II de' Rossi</strong> e la sua amata <strong>Bianca Pellegrini</strong>: si narra che i loro spiriti, ancora oggi, percorrano la Camera d'Oro intrecciando sussurri e promesse di un amore che non conosce fine.</p><p>I visitatori più sensibili raccontano di aver percepito improvvise correnti d'aria, profumi di rose antiche e bisbigli che attraversano i loggiati nelle notti di luna piena. Non è raro che le guide locali parlino di una figura femminile bianco-vestita, intravista per pochi istanti nel <strong>cortile d'onore</strong>, prima di dissolversi tra le ombre dei portici.</p><p>Altre tradizioni popolari ricordano la presenza di <strong>spiriti vaganti</strong> legati a vicende di guerra e congiura: soldati caduti durante gli assedi, dame imprigionate, messaggeri che — secondo il mito — non avrebbero mai consegnato in tempo la loro lettera. Storie che, intrecciandosi alla realtà documentata, fanno del castello un luogo dove la storia si fa narrazione e la pietra si fa voce.</p>"
+        }
+      ]
+    }
+  ],
+  "credits": {
+    "author": "di Flora Roseto",
+    "groups": [
+      { "label": "Fonti", "pills": [{ "text": "Il Castello di Torrechiara – Wikipedia", "href": "#" }, { "text": "Castelli del Ducato", "href": "#" }] },
+      { "label": "Fonti fotografiche", "pills": [{ "text": "lolloespo90", "href": "#" }, { "text": "floriana_avellino", "href": "#" }, { "text": "mattia_ruffoni", "href": "#" }, { "text": "zano1993", "href": "#" }, { "text": "Wiki Commons", "href": "#" }] }
+    ]
+  },
+  "related": [
+    { "slug": "pinacoteca-di-brera", "title": "Pinacoteca di Brera", "address": "via Brera, 28 – 20121 Milano (MI)" },
+    { "slug": "biblioteca-nazionale-braidense", "title": "Pinacoteca di Brera - Biblioteca Nazionale Braidense di Milano", "address": "via Brera, 28 – 20121 Milano (MI)" },
+    { "slug": "raccolta-storica-fisica-liceo-chiabrera", "title": "Raccolta storica del gabinetto di fisica del Liceo Chiabrera", "address": "via Caboto, 2 – 17100 Savona (SV)" },
+    { "slug": "museo-astronomico-orto-botanico-brera", "title": "Museo astronomico - Orto botanico di Brera", "address": "via Brera, 28 – 20121 Milano (MI)" }
+  ]
+}

@@ -1,6 +1,7 @@
 <template>
   <UiApp class="app">
     <!-- <div class="app"> -->
+    <NuxtAnnouncer />
     <NuxtRouteAnnouncer />
     <AppHeader />
     <NuxtPage />

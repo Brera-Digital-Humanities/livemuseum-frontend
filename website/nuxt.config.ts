@@ -13,6 +13,7 @@ export default defineNuxtConfig({
   css: [
     './app/assets/styles/variables.css',
     './app/assets/styles/app.css',
+    'maplibre-gl/dist/maplibre-gl.css',
   ],
   experimental: {
     typedPages: true,

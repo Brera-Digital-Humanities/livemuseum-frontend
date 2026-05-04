@@ -1,90 +1,45 @@
 <template>
-  <AppMenu />
   <nav aria-label="Primary navigation">
     <NuxtLink to="/" style="margin-right: auto;" aria-label="Pagina iniziale">
       <img src="/logo.svg" style="height: 24px;" aria-label="Live Museum">
     </NuxtLink>
 
-    <div class="centered museum-index">
+    <div class="nav-tagline">
       The Italian Museum Index
     </div>
 
-    <div class="links">
-      <UiButton to="https://blog.livemuseum.org/mostre-ed-eventi" variant="secondary" label="Mostre ed eventi" />
-      <UiButton to="https://blog.livemuseum.org/explorer" variant="secondary" label="Explorer" />
-      <UiButton to="https://blog.livemuseum.org/digital-life" variant="secondary" label="Digital Life" />
-      <UiButton to="https://blog.livemuseum.org/about" variant="secondary" label="About" />
-    </div>
-
-    <UiButton
-      class="menu-button"
-      variant="ghost"
-      :icon="isMenuOpen ? 'cross' : 'menu'"
-      :aria-label="isMenuOpen ? 'Chiudi il menu' : 'Apri il menu'"
-      @click="toggleOpen()"
-    />
+    <UiButton to="https://livemuseum.org" variant="secondary" label="Blog" />
   </nav>
 </template>
 
-<script setup lang="ts">
-const isMenuOpen = useState<boolean>('is-menu-open', () => false)
-const toggleOpen = useToggle(isMenuOpen)
-</script>
+<script setup lang="ts"></script>
 
 <style lang="postcss" scoped>
 nav {
   position: absolute;
   top: 0;
   inset-inline: 0;
-
   @supports not (inset-inline: 0) {
     left: 0;
     right: 0;
   }
-
   display: flex;
   gap: 4px;
   padding: 28px var(--app-padding);
-  z-index: 50;
-
   font-size: var(--text-small);
+  z-index: 50;
+}
 
-  .centered {
-    position: absolute;
-    left: 50%;
-    transform: translate(-50%, 0);
-  }
-
-  .museum-index,
-  .links {
-    visibility: hidden;
-    display: none;
-  }
+.nav-tagline {
+  position: absolute;
+  left: 50%;
+  display: none;
+  transform: translate(-50%, 0);
+  visibility: hidden;
 
   @media screen and (min-width: 1024px) {
-    .museum-index {
-      visibility: visible;
-      display: block;
-    }
-
-    .links {
-      visibility: visible;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      align-items: flex-end;
-
-      & > a {
-        background-color: var(--white);
-        padding-inline: 2px;
-        border-radius: 2px;
-      }
-    }
-
-    .menu-button {
-      visibility: hidden;
-      display: none;
-    }
+    visibility: visible;
+    display: block;
   }
 }
 </style>

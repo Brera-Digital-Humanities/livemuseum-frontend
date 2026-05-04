@@ -2,7 +2,7 @@
   <main>
     <AppBlock divider class="app-padding">
       <template #header>
-        <h2 class="text-small uppercase with-icon">
+        <h2 class="text-small uppercase">
           Settori
         </h2>
       </template>
@@ -20,7 +20,7 @@
     </AppBlock>
     <AppBlock divider class="app-padding">
       <template #header>
-        <h2 class="text-small uppercase with-icon">
+        <h2 class="text-small uppercase">
           Servizi
         </h2>
       </template>
@@ -39,47 +39,49 @@
     </AppBlock>
     <AppBlock divider class="app-padding">
       <template #header>
-        <h2 class="text-small uppercase with-icon">
+        <h2 class="text-small uppercase">
           Località
         </h2>
       </template>
     </AppBlock>
     <AppBlock divider class="app-padding">
       <template #header>
-        <h2 class="text-small uppercase with-icon">
+        <h2 class="text-small uppercase">
           Ultimi aggiornamenti
         </h2>
       </template>
       <div class="updates">
         <CardUpdate
-          v-for="update in updates"
-          :key="update.slug"
-          :title="update.title"
-          :to="`/schede/${update.slug}`"
-          :labels="update.labels"
-        />
+          v-for="{ title, slug, labels } in updates"
+          :key="slug"
+          :to="`/schede/${slug}`"
+          :labels
+        >
+          <h2 class="title" v-html="title" />
+        </CardUpdate>
       </div>
     </AppBlock>
 
     <AppBlock
       divider
       class="app-padding"
-      :cta="{ to: 'news', size: 'sm', variant: 'ghost', rounded: true, label: 'Scopri le news', icon: 'arrow-right', class: 'uppercase' }"
+      :cta="{ to: 'news', size: 'sm', variant: 'ghost', label: 'Scopri le news', icon: 'arrow-right', class: 'uppercase' }"
     >
       <template #header>
-        <h2 class="text-small uppercase with-icon">
+        <h2 class="text-small uppercase">
           News
         </h2>
       </template>
-      <div class="updates">
+      <div class="news">
         <CardNews
-          v-for="n in news"
-          :key="n.slug"
-          :title="n.title"
-          :to="`/schede/${n.slug}`"
+          v-for="{ title, slug, date } in news"
+          :key="slug"
+          :to="`/schede/${slug}`"
           :labels="['News']"
-          :date="n.date"
-        />
+          :date
+        >
+          <h3 class="title" v-html="title" />
+        </CardNews>
       </div>
     </AppBlock>
   </main>
@@ -153,26 +155,32 @@ main {
   flex-wrap: wrap;
   gap: 4px;
 
-  margin-left: auto;
-  margin-bottom: 96px;
-  max-width: max(66%, 800px);
-
   sup {
     font-size: var(--ui-text-extrasmall);
     margin: 0;
   }
 }
-
 .services sup {
   top: 0;
 }
 
 .updates {
   display: flex;
-  gap: 20px;
+  gap: var(--app-gap);
+  overflow-x: auto;
 
-  & > * {
-    flex: 1;
+  h2 {
+    font-size: var(--text-large);
+    min-width: 30ch;
+  }
+}
+.news {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--app-gap);
+
+  h3 {
+    font-size: var(--text-large);
   }
 }
 </style>

@@ -17,7 +17,7 @@ footer {
   text-align: center;
   padding: 16px 32px;
   font-size: var(--text-small);
-  border-top: 1px solid var(--black);
+  border-top: 1px solid var(--ui-neutral-solid);
 
   margin-top: auto;
 }

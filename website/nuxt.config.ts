@@ -1,6 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  extends: ['../ui'],
+  extends: [
+    ['../ui', { meta: { name: 'ui' } }],
+  ],
   modules: [
     '@nuxt/a11y',
     '@nuxt/fonts',

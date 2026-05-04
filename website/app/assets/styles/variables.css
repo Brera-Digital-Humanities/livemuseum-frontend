@@ -6,7 +6,6 @@
   --text-small: 14px;
   --text-mini: 12px;
 
-  --app-margin: 16px;
   --app-padding: 16px;
   --app-gap: 12px;
   --app-content: 1280px;
@@ -16,11 +15,7 @@
   --bold: 600;
 
   --black: #221919;
-  --white: #fafafa;
-  --accent: #e35b97;
-  --accent-light: #f4e3e3;
-
-  --bg: var(--accent-light);
+  --bg-color: var(--accent-2);
 }
 
 @media (min-width: 768px) {
@@ -40,7 +35,6 @@
     --text-mini: 13px;
 
     --app-padding: 40px;
-    --app-margin: 16px;
-    --app-gap: 24px;
+    --app-gap: 20px;
   }
 }

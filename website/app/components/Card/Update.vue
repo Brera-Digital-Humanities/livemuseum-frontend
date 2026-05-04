@@ -1,56 +1,45 @@
 <template>
-  <div class="card-update">
-    <figure><img v-if="image" :src="image.src" :alt="image.alt"></figure>
-    <div class="content">
-      <component :is="as" class="title">
-        <NuxtLink :to="to" class="stretched-link">
-          {{ title }}
-        </NuxtLink>
-      </component>
-      <div class="labels">
-        <UiBadge v-for="label in labels" :key="label" size="sm">
-          {{ label }}
-        </UiBadge>
-      </div>
+  <article class="card-update">
+    <UiAspectRatio as="figure">
+      <img v-if="image" v-bind="image">
+    </UiAspectRatio>
+    <div class="card-update__content">
+      <NuxtLink :to class="stretched-link">
+        <slot />
+      </NuxtLink>
+      <ul style="display: flex; gap: 4px; margin-top: auto;">
+        <li v-for="label, key in labels" :key>
+          <UiBadge :label size="sm" />
+        </li>
+      </ul>
     </div>
-  </div>
+  </article>
 </template>
 
 <script setup lang="ts">
 interface CardProp {
+  to: string
   image?: {
     src: string
     alt: string
   }
-  title: string
-  to: string
   labels: string[]
-  as?: string
 }
 
-withDefaults(defineProps<CardProp>(), {
-  as: 'h3',
-})
+defineProps<CardProp>()
 </script>
 
 <style lang="postcss" scoped>
 .card-update {
   position: relative;
-  border-top: 1px solid var(--black);
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: var(--app-gap);
+  border-top: 1px solid var(--ui-neutral-solid);
 
-  display: flex;
-  gap: 20px;
-  max-width: 60ch;
-
-  figure {
-    min-width: 240px;
-    min-height: 240px;
-
-    height: 100%;
-    width: auto;
-    aspect-ratio: 1;
-
-    background-color: var(--accent);
+  :deep(figure) {
+    background-color: var(--ui-accent-solid);
+    border-radius: var(--ui-radius);
 
     img {
       width: 100%;
@@ -58,28 +47,12 @@ withDefaults(defineProps<CardProp>(), {
       object-fit: cover;
     }
   }
+}
 
-  .content {
-    display: flex;
-    flex-direction: column;
-
-    padding-top: 12px;
-    padding-bottom: 8px;
-
-    .title {
-      font-size: var(--text);
-      font-weight: var(--bold);
-      letter-spacing: 0.1em;
-      line-height: 1.2;
-
-      margin-block: 0;
-    }
-
-    .labels {
-      margin-top: auto;
-      display: flex;
-      gap: 4px;
-    }
-  }
+.card-update__content {
+  display: flex;
+  flex-direction: column;
+  padding-top: 12px;
+  padding-bottom: 8px;
 }
 </style>

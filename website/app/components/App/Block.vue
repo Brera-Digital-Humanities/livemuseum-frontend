@@ -1,27 +1,32 @@
 <template>
   <Primitive :as class="ui-block" :class="{ divider }">
-    <div v-if="!!slots.header || !!cta" class="app-block__header">
+    <svg preserveAspectRatio="none" aria-hidden="true" role="presentation">
+      <line
+        x1="0"
+        y1="0.5"
+        x2="100%"
+        y2="0.5"
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
+
+    <div class="app-block__header">
       <slot name="header" />
       <div v-if="props.cta" class="app-block-cta">
         <UiButton v-bind="props.cta" />
       </div>
     </div>
 
-    <div v-if="!!slots.default" class="app-block__content">
+    <div class="app-block__content">
       <slot />
-    </div>
-
-    <div v-if="!!slots.footer" class="app-block__footer">
-      <slot name="footer" />
     </div>
   </Primitive>
 </template>
 
 <script setup lang="ts">
-import type { ButtonProps } from '#layers/ui/app/components/Button.vue'
+import type { ButtonProps } from '#layers/ui/app/types'
 
 const props = defineProps<BlockProps>()
-const slots = defineSlots<BlockSlots>()
 </script>
 
 <script lang="ts">
@@ -44,46 +49,68 @@ export interface BlockSlots {
 
 <style lang="postcss" scoped>
 .ui-block {
-  &.divider {
-    border-top: 1px dashed var(--black);
+  position: relative;
+  display: grid;
+  column-gap: var(--app-padding);
+  row-gap: 32px;
+  padding-block: var(--app-padding);
+  @supports not (padding-block: 0) {
+    padding-top: var(--app-padding);
+    padding-bottom: var(--app-padding);
   }
 
-  .app-block__header {
-    display: flex;
-    flex-direction: column;
-    row-gap: 32px;
-    column-gap: var(--app-gap);
-    margin-block: var(--app-padding);
+  &.divider {
+    svg {
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      @supports not (inset-inline: 0) {
+        left: 0;
+        right: 0;
+      }
+      width: 100%;
+      height: 1px;
 
-    @supports not (margin-block: 0) {
-      margin-top: var(--app-padding);
-      margin-bottom: var(--app-padding);
-    }
-
-    @media (min-width: 768px) {
-      flex-direction: row;
-
-      .app-block-cta {
-        margin-left: auto;
+      line {
+        fill: none;
+        stroke: var(--ui-neutral-solid);
+        stroke-width: 1;
+        stroke-dasharray: 2, 10;
       }
     }
   }
 
-  .app-block__content {
-    margin-block: 96px var(--app-padding);
-
-    @supports not (margin-block: 0) {
-      margin-top: 96px;
-      margin-bottom: var(--app-padding);
-    }
+  @media (min-width: 768px) {
+    grid-template-columns: 1fr minmax(0, 2fr);
   }
 
-  .app-block__footer {
-    margin-block: var(--app-padding);
+  .app-block__header {
+    display: flex;
+    align-items: center;
+    gap: var(--app-gap);
 
-    @supports not (margin-block: 0) {
-      margin-top: var(--app-padding);
-      margin-bottom: var(--app-padding);
+    &::before {
+      content: '';
+      display: inline-block;
+      width: var(--text-small);
+      height: var(--text-small);
+      background-color: var(--ui-accent-solid);
+    }
+
+    .app-block-cta {
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+    }
+
+    @media (min-width: 768px) {
+      align-self: start;
+      flex-wrap: wrap;
+
+      .app-block-cta {
+        width: 100%;
+        margin-top: var(--app-padding);
+      }
     }
   }
 }

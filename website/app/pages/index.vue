@@ -1,6 +1,6 @@
 <template>
   <main>
-    <AppBlock divider class="app-padding">
+    <AppBlock divider inline class="app-padding">
       <template #header>
         <h2 class="text-small uppercase">
           Settori
@@ -18,7 +18,7 @@
         </UiButton>
       </div>
     </AppBlock>
-    <AppBlock divider class="app-padding">
+    <AppBlock divider inline class="app-padding">
       <template #header>
         <h2 class="text-small uppercase">
           Servizi
@@ -37,13 +37,13 @@
         </UiButton>
       </div>
     </AppBlock>
-    <AppBlock divider class="app-padding">
+    <!-- <AppBlock divider class="app-padding">
       <template #header>
         <h2 class="text-small uppercase">
           Località
         </h2>
       </template>
-    </AppBlock>
+    </AppBlock> -->
     <AppBlock divider class="app-padding">
       <template #header>
         <h2 class="text-small uppercase">

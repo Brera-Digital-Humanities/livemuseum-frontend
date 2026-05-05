@@ -1,5 +1,5 @@
 <template>
-  <Primitive :as class="ui-block" :class="{ divider }">
+  <Primitive :as class="ui-block" :class="{ divider, inline }">
     <svg preserveAspectRatio="none" aria-hidden="true" role="presentation">
       <line
         x1="0"
@@ -37,6 +37,7 @@ export interface BlockProps {
    */
   as?: any
   divider?: boolean
+  inline?: boolean
   cta?: ButtonProps
 }
 
@@ -50,9 +51,9 @@ export interface BlockSlots {
 <style lang="postcss" scoped>
 .ui-block {
   position: relative;
-  display: grid;
-  column-gap: var(--app-padding);
-  row-gap: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-padding);
   padding-block: var(--app-padding);
   @supports not (padding-block: 0) {
     padding-top: var(--app-padding);
@@ -80,8 +81,23 @@ export interface BlockSlots {
     }
   }
 
-  @media (min-width: 768px) {
-    grid-template-columns: 1fr minmax(0, 2fr);
+  &.inline {
+    display: grid;
+    row-gap: 32px;
+
+    @media (min-width: 768px) {
+      grid-template-columns: 1fr minmax(0, 2fr);
+
+      .app-block__header {
+        align-self: start;
+        flex-wrap: wrap;
+
+        .app-block-cta {
+          width: 100%;
+          margin-top: var(--app-padding);
+        }
+      }
+    }
   }
 
   .app-block__header {
@@ -101,16 +117,6 @@ export interface BlockSlots {
       display: flex;
       align-items: center;
       margin-left: auto;
-    }
-
-    @media (min-width: 768px) {
-      align-self: start;
-      flex-wrap: wrap;
-
-      .app-block-cta {
-        width: 100%;
-        margin-top: var(--app-padding);
-      }
     }
   }
 }

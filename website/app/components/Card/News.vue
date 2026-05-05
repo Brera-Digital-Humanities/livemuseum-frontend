@@ -3,9 +3,12 @@
     <slot name="header">
       <div class="card-news__header">
         <div style="display: flex; gap: 4px;">
-          <UiBadge v-for="label in labels" :key="label" size="sm">
-            {{ label }}
-          </UiBadge>
+          <UiBadge
+            v-for="label in labels"
+            :key="label"
+            :label
+            size="sm"
+          />
         </div>
         <div v-if="date" class="date">
           {{ date }}

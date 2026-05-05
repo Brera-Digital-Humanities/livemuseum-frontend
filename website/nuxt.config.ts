@@ -10,8 +10,14 @@ export default defineNuxtConfig({
     '@vueuse/nuxt',
     'reka-ui/nuxt',
   ],
+  app: {
+    pageTransition: { name: 'fade', mode: 'out-in' },
+    rootAttrs: { id: 'app' },
+  },
   css: [
     './app/assets/styles/variables.css',
+    './app/assets/styles/animations.css',
+    './app/assets/styles/prose.css',
     './app/assets/styles/app.css',
   ],
   experimental: {

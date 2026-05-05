@@ -4,7 +4,6 @@
   --text-large: 21px;
   --text: 18px;
   --text-small: 14px;
-  --text-mini: 12px;
 
   --app-padding: 16px;
   --app-gap: 12px;
@@ -14,7 +13,6 @@
   --medium: 500;
   --bold: 600;
 
-  --black: #221919;
   --bg-color: var(--accent-2);
 }
 
@@ -32,7 +30,6 @@
     --text-large: 24px;
     --text: 20px;
     --text-small: 16px;
-    --text-mini: 13px;
 
     --app-padding: 40px;
     --app-gap: 20px;

@@ -68,10 +68,11 @@ withDefaults(defineProps<CardProp>(), {
 
 .card-news__header {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   font-size: var(--ui-text-small);
-  line-height: 135%;
+  line-height: 1.15;
+  letter-spacing: 0.1em;
 }
 </style>

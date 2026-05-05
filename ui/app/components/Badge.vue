@@ -62,6 +62,8 @@ export interface BadgeSlots {
   --gap-h: 3px;
   display: inline-flex;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
   padding: var(--gap-v) var(--gap-h);
   font-weight: var(--medium);
   line-height: 1;

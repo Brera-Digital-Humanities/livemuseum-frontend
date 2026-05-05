@@ -83,8 +83,8 @@
   --ui-neutral-interactive: var(--gray-2);
   --ui-neutral-interactive-hover: var(--gray-3);
   --ui-neutral-border: var(--black-a2);
-  --ui-neutral-solid: var(--gray-11);
-  --ui-neutral-solid-hover: var(--gray-10);
+  --ui-neutral-solid: var(--gray-12);
+  --ui-neutral-solid-hover: var(--gray-11);
   --ui-neutral-text: var(--gray-12);
   --ui-neutral-text-hover: var(--gray-11);
 
@@ -99,8 +99,8 @@
   --ui-neutral-interactive: var(--gray-11);
   --ui-neutral-interactive-hover: var(--gray-10);
   --ui-neutral-border: var(--gray-9);
-  --ui-neutral-solid: var(--gray-2);
-  --ui-neutral-solid-hover: var(--gray-3);
+  --ui-neutral-solid: var(--gray-1);
+  --ui-neutral-solid-hover: var(--gray-2);
   --ui-neutral-text: var(--gray-1);
   --ui-neutral-text-hover: var(--gray-2);
 

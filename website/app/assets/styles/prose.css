@@ -1,0 +1,3 @@
+.prose > * + * {
+  margin-top: 1em;
+}

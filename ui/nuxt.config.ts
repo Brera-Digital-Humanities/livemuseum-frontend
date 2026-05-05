@@ -30,7 +30,6 @@ export default defineNuxtConfig({
     join(currentDir, './app/assets/styles/preflight.css'),
     join(currentDir, './app/assets/styles/variables.css'),
     join(currentDir, './app/assets/styles/utilities.css'),
-    join(currentDir, './app/assets/styles/animations.css'),
   ],
   postcss: {
     plugins: {

@@ -1,90 +1,95 @@
 <template>
-  <main>
-    <AppBlock divider inline class="app-padding">
-      <template #header>
-        <h2 class="text-small uppercase">
-          Settori
-        </h2>
-      </template>
+  <div style="background-color: var(--bg-color);">
+    <header>
+      HEADER
+    </header>
+    <main>
+      <AppBlock divider inline class="app-padding">
+        <template #header>
+          <h2 class="text-small uppercase">
+            Settori
+          </h2>
+        </template>
 
-      <div class="categories">
-        <UiButton
-          v-for="category in categories"
-          :key="category.name"
-          :to="`/settori/${category.slug}`"
-          size="xl"
-        >
-          <span class="truncate"> {{ category.name }} </span> <sup>({{ category.amount }})</sup>
-        </UiButton>
-      </div>
-    </AppBlock>
-    <AppBlock divider inline class="app-padding">
-      <template #header>
-        <h2 class="text-small uppercase">
-          Servizi
-        </h2>
-      </template>
-      <div class="services">
-        <UiButton
-          v-for="service in services"
-          :key="service.name"
-          size="sm"
-          rounded
-          padded
-          variant="outline"
-        >
-          <span class="truncate"> {{ service.name }} </span> <sup>({{ service.amount }})</sup>
-        </UiButton>
-      </div>
-    </AppBlock>
-    <!-- <AppBlock divider class="app-padding">
+        <div class="categories">
+          <UiButton
+            v-for="category in categories"
+            :key="category.name"
+            :to="`/settori/${category.slug}`"
+            size="xl"
+          >
+            <span class="truncate"> {{ category.name }} </span> <sup>({{ category.amount }})</sup>
+          </UiButton>
+        </div>
+      </AppBlock>
+      <AppBlock divider inline class="app-padding">
+        <template #header>
+          <h2 class="text-small uppercase">
+            Servizi
+          </h2>
+        </template>
+        <div class="services">
+          <UiButton
+            v-for="service in services"
+            :key="service.name"
+            size="sm"
+            rounded
+            padded
+            variant="outline"
+          >
+            <span class="truncate"> {{ service.name }} </span> <sup>({{ service.amount }})</sup>
+          </UiButton>
+        </div>
+      </AppBlock>
+      <!-- <AppBlock divider class="app-padding">
       <template #header>
         <h2 class="text-small uppercase">
           Località
         </h2>
       </template>
     </AppBlock> -->
-    <AppBlock divider class="app-padding">
-      <template #header>
-        <h2 class="text-small uppercase">
-          Ultimi aggiornamenti
-        </h2>
-      </template>
-      <div class="updates">
-        <CardUpdate
-          v-for="{ title, slug, labels } in updates"
-          :key="slug"
-          :to="`/schede/${slug}`"
-          :labels
-        >
-          <h2 class="title" v-html="title" />
-        </CardUpdate>
-      </div>
-    </AppBlock>
+      <AppBlock divider class="app-padding">
+        <template #header>
+          <h2 class="text-small uppercase">
+            Ultimi aggiornamenti
+          </h2>
+        </template>
+        <div class="updates">
+          <CardUpdate
+            v-for="{ title, slug, labels } in updates"
+            :key="slug"
+            :to="`/schede/${slug}`"
+            :labels
+          >
+            <h2 class="title" v-html="title" />
+          </CardUpdate>
+        </div>
+      </AppBlock>
 
-    <AppBlock
-      divider
-      class="app-padding"
-      :cta="{ to: 'news', size: 'sm', variant: 'ghost', label: 'Scopri le news', icon: 'arrow-right', class: 'uppercase' }"
-    >
-      <template #header>
-        <h2 class="text-small uppercase">
-          News
-        </h2>
-      </template>
-      <div class="news">
-        <CardNews
-          v-for="{ title, slug, date } in news"
-          :key="slug"
-          :to="`/schede/${slug}`"
-          :labels="['News']"
-          :date
-        >
-          <h3 class="title" v-html="title" />
-        </CardNews>
-      </div>
-    </AppBlock>
-  </main>
+      <AppBlock
+        divider
+        class="app-padding"
+        :cta="{ to: 'news', size: 'sm', variant: 'ghost', label: 'Scopri le news', icon: 'arrow-right', class: 'uppercase' }"
+      >
+        <template #header>
+          <h2 class="text-small uppercase">
+            News
+          </h2>
+        </template>
+        <div class="news">
+          <CardNews
+            v-for="{ title, slug, date } in news"
+            :key="slug"
+            :to="`/schede/${slug}`"
+            :labels="['News']"
+            :date
+          >
+            <h3 class="title" v-html="title" />
+          </CardNews>
+        </div>
+      </AppBlock>
+    </main>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -144,7 +149,7 @@ const news = ref<Update[]>([
 ])
 </script>
 
-<style lang="postcss">
+<style lang="postcss" scoped>
 main {
   margin-top: 256px;
 }

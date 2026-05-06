@@ -1,9 +1,9 @@
 <template>
   <Primitive class="card-record" :as>
-    <span> {{ title }} </span>
-    <ul class="card-record__content">
+    <dt> {{ title }} </dt>
+    <dd class="card-record__content">
       <slot />
-    </ul>
+    </dd>
   </Primitive>
 </template>
 
@@ -43,6 +43,14 @@ defineProps<CardRecord>()
     flex-wrap: wrap;
     column-gap: 4px;
     row-gap: 2px;
+
+    & > * {
+      display: flex;
+      flex-wrap: wrap;
+
+      column-gap: 4px;
+      row-gap: 2px;
+    }
 
     :deep(li) {
       max-width: 100%;

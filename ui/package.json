@@ -6,6 +6,11 @@
   "dependencies": {
     "@nuxt/icon": "2.2.1",
     "@vueuse/core": "^14.2.1",
+    "embla-carousel": "^8.6.0",
+    "embla-carousel-autoplay": "9.0.0-rc02",
+    "embla-carousel-fade": "^8.6.0",
+    "embla-carousel-vue": "9.0.0-rc02",
+    "embla-carousel-wheel-gestures": "^8.1.0",
     "nuxt": "^4.4.2",
     "reka-ui": "^2.9.6",
     "vue": "^3.5.33",

@@ -3,27 +3,31 @@
   "type": "module",
   "private": true,
   "main": "./nuxt.config.ts",
+  "peerDependencies": {
+    "nuxt": "^4.1.0",
+    "vue": "^3.5.0",
+    "vue-router": "^5.0.0"
+  },
   "dependencies": {
-    "@nuxt/icon": "2.2.1",
-    "@vueuse/core": "^14.2.1",
-    "embla-carousel": "^8.6.0",
+    "@nuxt/icon": "2.2.2",
+    "@vueuse/core": "^14.3.0",
     "embla-carousel-autoplay": "9.0.0-rc02",
-    "embla-carousel-fade": "^8.6.0",
+    "embla-carousel-fade": "9.0.0-rc02",
     "embla-carousel-vue": "9.0.0-rc02",
-    "embla-carousel-wheel-gestures": "^8.1.0",
-    "nuxt": "^4.4.2",
-    "reka-ui": "^2.9.6",
-    "vue": "^3.5.33",
-    "vue-router": "^5.0.6"
+    "embla-carousel-wheel-gestures": "9.0.0-rc01",
+    "reka-ui": "^2.9.7"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^8.2.0",
     "@nuxt/eslint": "1.15.2",
     "@stylistic/eslint-plugin": "^5.10.0",
-    "eslint": "^10.2.1",
+    "eslint": "^10.3.0",
     "eslint-plugin-format": "^2.0.1",
+    "nuxt": "^4.4.4",
     "postcss-nested": "^7.0.2",
     "typescript": "^6.0.3",
-    "vue-tsc": "^3.2.7"
+    "vue": "^3.5.34",
+    "vue-router": "^5.0.6",
+    "vue-tsc": "^3.2.8"
   }
 }

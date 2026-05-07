@@ -1,0 +1,23 @@
+<template>
+  <div class="prose" v-html="value" />
+</template>
+
+<script setup lang="ts">
+defineProps<{
+  value: string
+}>()
+</script>
+
+<style lang="postcss" scoped>
+div {
+  max-width: 65ch;
+  margin: 96px auto;
+
+  :deep(h3) {
+    font-size: var(--title);
+    font-weight: var(--bold);
+    line-height: 1.15;
+    letter-spacing: 0.1em;
+  }
+}
+</style>

@@ -23,14 +23,14 @@ body {
   padding-right: var(--app-padding);
 }
 
-.title-large {
-  font-size: var(--title-large);
-}
 .title {
   font-size: var(--title);
   font-weight: var(--bold);
   line-height: 1.15;
   letter-spacing: 0.1em;
+}
+.title-large {
+  font-size: var(--title-large);
 }
 
 .text-large {

@@ -1,6 +1,6 @@
 <template>
   <Primitive class="card-record" :as>
-    <dt> {{ title }} </dt>
+    <dt> {{ label }} </dt>
     <dd class="card-record__content">
       <slot />
     </dd>
@@ -11,7 +11,7 @@
 import type { PrimitiveProps } from 'reka-ui'
 
 interface CardRecord extends Pick<PrimitiveProps, 'as'> {
-  title: string
+  label: string
 }
 
 defineProps<CardRecord>()
@@ -43,18 +43,6 @@ defineProps<CardRecord>()
     flex-wrap: wrap;
     column-gap: 4px;
     row-gap: 2px;
-
-    & > * {
-      display: flex;
-      flex-wrap: wrap;
-
-      column-gap: 4px;
-      row-gap: 2px;
-    }
-
-    :deep(li) {
-      max-width: 100%;
-    }
   }
 }
 </style>

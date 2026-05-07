@@ -20,8 +20,6 @@
     "@nuxtjs/seo": "^5.1.3",
     "@vueuse/core": "^14.3.0",
     "@vueuse/nuxt": "^14.3.0",
-    "embla-carousel-autoplay": "9.0.0-rc02",
-    "embla-carousel-fade": "9.0.0-rc02",
     "embla-carousel-vue": "9.0.0-rc02",
     "embla-carousel-wheel-gestures": "9.0.0-rc01",
     "maplibre-gl": "^5.24.0",

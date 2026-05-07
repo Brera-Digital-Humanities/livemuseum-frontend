@@ -13,8 +13,7 @@
 </template>
 
 <script setup lang="ts">
-const route = useRoute()
-const theme = computed(() => route.meta.theme ?? null)
+const { theme } = useNavigationTheme()
 </script>
 
 <style lang="postcss" scoped>

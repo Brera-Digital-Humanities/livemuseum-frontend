@@ -1,20 +1,25 @@
 <template>
-  <header ref="el" class="dark header-record">
-    <div class="header-record__container">
+  <header ref="el" class="dark record-header">
+    <div class="record-header__container">
       <h1 class="title app-padding">
-        Castello di Torrechiara: viaggio tra storia, arte e leggende
+        {{ editorial_title ?? title }}
       </h1>
-      <div class="header-record-cover" :style="{ width: `${scrollPercentage * 100}%`, height: `${scrollPercentage * 100}%`, opacity: Number.isNaN(scrollPercentage) ? 0 : 1 }" data-allow-mismatch="style">
-        <img src="https://livemuseum.it/wp-content/uploads/2024/10/Castello_di_Torrechiara_birdsview-2048x1536.jpg">
+      <div
+        class="record-header-cover"
+        :style="{
+          width: `${scrollPercentage * 100}%`,
+          height: `${scrollPercentage * 100}%`,
+          opacity: Number.isNaN(scrollPercentage) ? 0 : 1,
+        }"
+        data-allow-mismatch="style"
+      >
+        <img v-bind="header.image" :style="{ transform: `scale(${1 + scrollPercentage / 4})` }">
       </div>
-      <div class="header-record__labels" :style="{ transform: `translateY(-${height * 2 * scrollPercentage}%)` }">
-        <UiBadge label="Castello di Torrechiara" />
+      <div class="record-header__labels" :style="{ transform: `translateY(-${height * 2 * scrollPercentage}%)`, opacity: Math.max(1 - (Number(scrollPercentage) * 4), 0) }">
+        <UiBadge v-if="editorial_title" :label="title" />
         <ul>
-          <li>
-            <UiBadge label="Castello di Torrechiara" />
-          </li>
-          <li>
-            <UiBadge label="Castello di Torrechiara" />
+          <li v-for="item, key in address" :key>
+            <UiBadge :label="item" />
           </li>
         </ul>
       </div>
@@ -23,6 +28,14 @@
 </template>
 
 <script setup lang="ts">
+defineProps<{
+  title: string
+  // eslint-disable-next-line vue/prop-name-casing
+  editorial_title?: string
+  address: string[]
+  header: { image?: { src: string, alt?: string }, caption?: string }
+}>()
+
 const el = useTemplateRef('el')
 const { height } = useElementSize(el)
 const { y } = useWindowScroll()
@@ -54,7 +67,7 @@ header {
   }
 }
 
-.header-record__container {
+.record-header__container {
   position: sticky;
   top: 0;
   inset-inline: 0;
@@ -75,7 +88,7 @@ header {
     line-height: 1;
   }
 
-  .header-record-cover {
+  .record-header-cover {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -85,6 +98,7 @@ header {
     max-height: calc(100% - var(--app-gap) * 2);
     transform: translate(-50%, -50%);
     transition: all 200ms ease-out;
+    overflow: hidden;
     z-index: -1;
     &::before {
       content: '';
@@ -103,6 +117,7 @@ header {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 200ms ease-out;
     }
 
     @media (min-width: 768px) {
@@ -110,12 +125,12 @@ header {
     }
   }
 
-  .header-record__labels {
+  .record-header__labels {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--app-gap);
-    transition: transform 200ms ease-out;
+    transition: all 200ms ease-out;
 
     ul {
       display: flex;
@@ -130,6 +145,7 @@ header {
 
       ul {
         margin-left: auto;
+        text-align: right;
       }
     }
   }

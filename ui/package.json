@@ -11,10 +11,6 @@
   "dependencies": {
     "@nuxt/icon": "2.2.2",
     "@vueuse/core": "^14.3.0",
-    "embla-carousel-autoplay": "9.0.0-rc02",
-    "embla-carousel-fade": "9.0.0-rc02",
-    "embla-carousel-vue": "9.0.0-rc02",
-    "embla-carousel-wheel-gestures": "9.0.0-rc01",
     "reka-ui": "^2.9.7"
   },
   "devDependencies": {

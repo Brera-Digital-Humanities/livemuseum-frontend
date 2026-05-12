@@ -37,9 +37,9 @@ export default defineNuxtConfig({
     ],
   },
   icon: {
-    // customCollections: [
-    //   { prefix: 'app', dir: './app/assets/icons' },
-    // ],
+    customCollections: [
+      { prefix: 'app', dir: './app/assets/icons' },
+    ],
   },
   linkChecker: {
     enabled: false,

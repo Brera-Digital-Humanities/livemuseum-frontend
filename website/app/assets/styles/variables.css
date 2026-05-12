@@ -13,7 +13,7 @@
   --medium: 500;
   --bold: 600;
 
-  --bg-color: var(--accent-2);
+  --bg-color: #ece2d7;
 }
 
 @media (min-width: 768px) {

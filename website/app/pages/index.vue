@@ -1,7 +1,7 @@
 <template>
   <div style="background-color: var(--bg-color);">
     <header>
-      HEADER
+      <AppSearch />
     </header>
     <main>
       <AppBlock divider inline class="app-padding">
@@ -63,29 +63,6 @@
           >
             <h2 class="title" v-html="title" />
           </CardUpdate>
-        </div>
-      </AppBlock>
-
-      <AppBlock
-        divider
-        class="app-padding"
-        :cta="{ to: 'news', size: 'sm', variant: 'ghost', label: 'Scopri le news', icon: 'arrow-right', class: 'uppercase' }"
-      >
-        <template #header>
-          <h2 class="text-small uppercase">
-            News
-          </h2>
-        </template>
-        <div class="news">
-          <CardNews
-            v-for="{ title, slug, date } in news"
-            :key="slug"
-            :to="`/schede/${slug}`"
-            :labels="['News']"
-            :date
-          >
-            <h3 class="title" v-html="title" />
-          </CardNews>
         </div>
       </AppBlock>
     </main>
@@ -150,8 +127,11 @@ const news = ref<Update[]>([
 </script>
 
 <style lang="postcss" scoped>
-main {
-  margin-top: 256px;
+header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 85vh;
 }
 
 .categories,

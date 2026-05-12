@@ -1,6 +1,4 @@
 import type { ButtonProps } from '#layers/ui/app/types'
-import { readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
 
 interface ImageRef { src: string, alt?: string }
 interface RichTextBlock { type: 'richtext', value: string }
@@ -38,11 +36,9 @@ export default defineEventHandler(async (event) => {
   if (!slug || !/^[a-z0-9-]+$/i.test(slug))
     throw createError({ statusCode: 400, statusMessage: 'Slug non valido' })
 
-  try {
-    const content = await readFile(resolve(process.cwd(), 'public/data/records', `${slug}.json`), 'utf-8')
-    return JSON.parse(content) as Item
-  }
-  catch {
-    throw createError({ statusCode: 404, statusMessage: 'Scheda non trovata' })
-  }
+  const content = await useStorage('assets:server').getItem<Item>(`${slug}.json`)
+  if (!content)
+    throw createError({ status: 404, statusText: 'Scheda non trovata' })
+
+  return content
 })

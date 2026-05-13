@@ -132,7 +132,7 @@ watch(items, () => {
   }
   .number-value {
     font-size: clamp(36px, 6vw, 72px);
-    font-weight: var(--regular);
+    font-weight: var(--medium);
     color: var(--accent-12);
 
     line-height: 1;

@@ -48,6 +48,14 @@
         </h2>
       </template>
     </AppBlock> -->
+      <AppBlock divider inline class="app-padding">
+        <template #header>
+          <h2 class="text-small uppercase">
+            Database
+          </h2>
+        </template>
+        <AppNumbers />
+      </AppBlock>
       <AppBlock divider class="app-padding">
         <template #header>
           <h2 class="text-small uppercase">

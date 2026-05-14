@@ -7,18 +7,18 @@
       <AppBlock divider inline class="app-padding">
         <template #header>
           <h2 class="text-small uppercase">
-            Settori
+            Tipologia
           </h2>
         </template>
 
-        <div class="categories">
+        <div class="types">
           <UiButton
-            v-for="category in categories"
-            :key="category.name"
-            :to="`/settori/${category.slug}`"
+            v-for="type in types"
+            :key="type.name"
+            :to="`/settori/${type.slug}`"
             size="xl"
           >
-            <span class="truncate"> {{ category.name }} </span> <sup>({{ category.amount }})</sup>
+            <span class="truncate"> {{ type.name }} </span> <sup>({{ type.amount }})</sup>
           </UiButton>
         </div>
       </AppBlock>
@@ -78,15 +78,7 @@
 </template>
 
 <script setup lang="ts">
-interface Category {
-  name: string
-  slug: string
-  amount: number
-}
-
-type Service = Category
-
-const categories = ref<Category[]>([
+const types = ref([
   { slug: 'archivio', name: 'Archivio', amount: 28 },
   { slug: 'museo', name: 'Museo', amount: 9729 },
   { slug: 'biblioteca', name: 'Biblioteca', amount: 1239 },
@@ -101,8 +93,7 @@ const categories = ref<Category[]>([
   { slug: 'museo', name: 'Museo di archeologia industriale', amount: 49 },
   { slug: 'altro', name: 'Altro', amount: 801 },
 ])
-
-const services = ref<Service[]>([
+const services = ref([
   { slug: 'assistenza', name: 'Assistenza Disabili', amount: 28 },
   { slug: 'audioguide', name: 'Audioguide', amount: 9729 },
   { slug: 'biblioteca', name: 'Biblioteca', amount: 1239 },
@@ -121,7 +112,7 @@ const services = ref<Service[]>([
   { slug: 'altro', name: 'Altro', amount: 29 },
 ])
 
-const updates = ref<Update[]>([
+const updates = ref([
   { slug: 'Villa-Monastero-un-complesso-eclettico-sul-lago-di-Como', title: 'Villa Monastero: un complesso eclettico sul lago di Como', labels: ['Varenna', 'Lecco', 'Lombardia'] },
   { slug: 'la-cattedrale di parma-tra storia-cultura-e-capolavori-artistici', title: 'La Cattedrale di Parma: tra storia, cultura e capolavori artistici', labels: ['Parma', 'Reggio Emilia'] },
   { slug: 'un-luogo-dello-spirito-il-memoriale-brion-di-carlo-scarpa', title: 'Un luogo dello spirito: il Memoriale Brion di Carlo Scarpa', labels: ['San Vito di Altivole', 'Treviso', 'Veneto'] },
@@ -137,7 +128,7 @@ header {
   padding-top: 64px;
 }
 
-.categories,
+.types,
 .services {
   display: flex;
   flex-wrap: wrap;

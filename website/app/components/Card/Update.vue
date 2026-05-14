@@ -40,6 +40,7 @@ defineProps<CardProp>()
   :deep(figure) {
     background-color: var(--ui-accent-solid);
     border-radius: var(--ui-radius);
+    overflow: hidden;
 
     img {
       width: 100%;

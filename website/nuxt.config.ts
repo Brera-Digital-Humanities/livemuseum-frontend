@@ -23,10 +23,10 @@ export default defineNuxtConfig({
   experimental: {
     typedPages: true,
   },
-  compatibilityDate: '2025-07-15',
+  compatibilityDate: '2026-05-01',
   fonts: {
     defaults: {
-      weights: [400, 500, 700],
+      weights: [400, 500, 600],
       subsets: [
         // 'latin-ext',
         'latin',

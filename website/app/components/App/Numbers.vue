@@ -19,7 +19,7 @@ const items = computed(() => {
     return []
 
   return [
-    { ...formatNumber(data.value.settori), label: 'Settori' },
+    { ...formatNumber(data.value.tipologie), label: 'Tipologie' },
     { ...formatNumber(data.value.servizi), label: 'Servizi' },
     { ...formatNumber(data.value.schede), label: 'Schede' },
     { ...formatNumber(data.value.poi), label: 'Luoghi di interesse' },

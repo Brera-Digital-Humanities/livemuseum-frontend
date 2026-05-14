@@ -1,6 +1,6 @@
 <template>
   <form class="app-padding" @submit="onSubmit">
-    <span v-if="route.query.q" class="text-small"> Risultati ricerca per: </span>
+    <span v-if="route.query.q" class="text-small"> Risultati ricerca per </span>
     <UiInput
       v-model="searchInput"
       size="xl"
@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 const route = useRoute()
-const searchInput = defineModel<string | undefined>('value')
+const searchInput = ref(route.query.q ? String(route.query.q) : undefined)
 
 function onSubmit(e: any) {
   e.preventDefault()

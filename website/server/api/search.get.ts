@@ -1,4 +1,4 @@
-import type { Record } from '#server/types'
+import type { Record } from '#shared/types'
 import Fuse from 'fuse.js'
 
 let dataCache: Record[] | null = null
@@ -12,7 +12,7 @@ async function getDataSource() {
 
     fuseIndex = new Fuse(dataCache, {
       keys: ['title'],
-      threshold: 0.25,
+      threshold: 0.15,
       ignoreLocation: true,
       findAllMatches: true,
     })
@@ -46,7 +46,7 @@ export default defineEventHandler(async (event) => {
     // Inclusive filtering: item must contain all requested services)
     if (requestedServices) {
       const services = Array.isArray(requestedServices) ? requestedServices : [requestedServices]
-      if (!services.every(service => item.services.includes(service)))
+      if (!services.every(service => item.services?.includes(service)))
         return false
     }
 

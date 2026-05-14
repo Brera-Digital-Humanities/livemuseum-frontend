@@ -126,12 +126,6 @@ const updates = ref<Update[]>([
   { slug: 'la-cattedrale di parma-tra storia-cultura-e-capolavori-artistici', title: 'La Cattedrale di Parma: tra storia, cultura e capolavori artistici', labels: ['Parma', 'Reggio Emilia'] },
   { slug: 'un-luogo-dello-spirito-il-memoriale-brion-di-carlo-scarpa', title: 'Un luogo dello spirito: il Memoriale Brion di Carlo Scarpa', labels: ['San Vito di Altivole', 'Treviso', 'Veneto'] },
 ])
-
-const news = ref<Update[]>([
-  { date: '30 Aprile. 2026', slug: 'Villa-Monastero-un-complesso-eclettico-sul-lago-di-Como', title: 'Villa Monastero: un complesso eclettico sul lago di Como' },
-  { date: '28 Aprile. 2026', slug: 'la-cattedrale di parma-tra storia-cultura-e-capolavori-artistici', title: 'La Cattedrale di Parma: tra storia, cultura e capolavori artistici' },
-  { date: '25 Aprile. 2026', slug: 'un-luogo-dello-spirito-il-memoriale-brion-di-carlo-scarpa', title: 'Un luogo dello spirito: il Memoriale Brion di Carlo Scarpa' },
-])
 </script>
 
 <style lang="postcss" scoped>
@@ -140,6 +134,7 @@ header {
   align-items: center;
   justify-content: center;
   min-height: 85vh;
+  padding-top: 64px;
 }
 
 .categories,

@@ -57,7 +57,7 @@ import { snakeCase } from 'scule'
 import { RecordHeaderEditorial, RecordHeaderSimple } from '#components'
 
 const route = useRoute('schede-slug')
-const { data } = await useFetch(`/api/schede/${route.params.slug}`)
+const { data } = await useFetch(`/api/records/${route.params.slug}`)
 if (!data.value)
   throw createError({ statusCode: 404, statusMessage: 'Pagina non trovata', fatal: true })
 

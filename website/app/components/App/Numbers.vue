@@ -1,64 +1,28 @@
 <template>
-  <section
-    ref="numbers"
-    class="numbers wide"
-  >
-    <h2 class="numbers-title">
-      {{ title }}
-    </h2>
-    <div
-      v-for="(item, index) in items"
-      :key="item.label"
-      class="number-item"
-      :class="{ 'is-visible': hasAnimated }"
-    >
-      <span class="number-value">{{ Math.round(animatedValues[index] ?? 0) }}<span class="number-suffix">{{ item.suffix }}</span></span>
-      <span class="number-label">
+  <section ref="numbers">
+    <figure v-for="(item, index) in items" :key="item.label" :class="{ 'is-visible': hasAnimated }">
+      <blockquote> {{ Math.round(animatedValues[index] ?? 0) }}{{ item.suffix }} </blockquote>
+      <figcaption>
         {{ item.label }}
-      </span>
-    </div>
+      </figcaption>
+    </figure>
   </section>
 </template>
 
 <script lang="ts" setup>
 import { TransitionPresets, useTransition } from '@vueuse/core'
 
-interface StatisticsResponse {
-  summary: {
-    datasets: number
-    historical_records: number
-    observations: number
-    points_of_interest: number
-    areas: number
-    maps: number
-    geometries: number
-  }
-}
-
-defineProps<{
-  title: string
-}>()
-
-const { data: statistics } = await useFetch<StatisticsResponse>(
-  '/api/statistics',
-)
-
-function formatNumber(n: number): { value: number, suffix: string } {
-  if (n >= 1000)
-    return { value: Math.round(n / 1000), suffix: 'k' }
-  return { value: n, suffix: '' }
-}
+const { data } = await useFetch('/api/statistics')
 
 const items = computed(() => {
-  console.log(statistics)
-  const s = statistics.value
-  if (!s)
+  if (!data.value)
     return []
+
   return [
-    { ...formatNumber(s.settori), label: 'Settori' },
-    { ...formatNumber(s.servizi), label: 'Servizi' },
-    { ...formatNumber(s.schede), label: 'Schede' },
-    { ...formatNumber(s.poi), label: 'Luoghi di interesse' },
+    { ...formatNumber(data.value.settori), label: 'Settori' },
+    { ...formatNumber(data.value.servizi), label: 'Servizi' },
+    { ...formatNumber(data.value.schede), label: 'Schede' },
+    { ...formatNumber(data.value.poi), label: 'Luoghi di interesse' },
   ]
 })
 
@@ -68,80 +32,60 @@ const animatedValues = useTransition(sourceValues, {
   transition: TransitionPresets.easeOutCubic,
 })
 
-const numbersSection = useTemplateRef<HTMLElement>('numbers')
+const numbersSection = useTemplateRef('numbers')
 const hasAnimated = ref(false)
 const sectionVisible = ref(false)
-
 function triggerAnimation() {
   if (hasAnimated.value || items.value.length === 0)
     return
+
   hasAnimated.value = true
   sourceValues.value = items.value.map(item => item.value)
 }
 
-useIntersectionObserver(
-  numbersSection,
-  (entries) => {
-    const entry = entries[0]
-    if (entry?.isIntersecting) {
-      sectionVisible.value = true
-      triggerAnimation()
-    }
-  },
-  { threshold: 0.5, rootMargin: '-50px' },
-)
+useIntersectionObserver(numbersSection, (entries) => {
+  const entry = entries[0]
+  if (entry?.isIntersecting) {
+    sectionVisible.value = true
+    triggerAnimation()
+  }
+}, { threshold: 0.5, rootMargin: '-48px' })
 
 watch(items, () => {
   if (sectionVisible.value)
     triggerAnimation()
 })
+
+function formatNumber(n: number): { value: number, suffix: string } {
+  if (n >= 1000)
+    return { value: Math.round(n / 1000), suffix: 'k' }
+
+  return { value: n, suffix: '' }
+}
 </script>
 
 <style lang="postcss">
-.numbers {
+section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-  margin: 48px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--app-gap);
 
-  .numbers-title {
-    grid-column: 1 / -1;
-    font-size: var(--ui-text-extralarge);
-    font-weight: var(--bold);
-    text-align: left;
-    margin-bottom: var(--app-margin);
-  }
-  .number-item {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-    border: 1px solid var(--border-color);
+  figure {
+    letter-spacing: 0.1em;
 
-    border-radius: var(--border-radius);
-    padding: 16px;
-    height: 140px;
+    blockquote {
+      font-size: clamp(36px, 6vw, 72px);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
 
-    opacity: 0;
-    transition: opacity 0.5s ease-out;
-
-    &.is-visible {
-      opacity: 1;
+    figcaption {
+      font-size: var(--text);
     }
   }
-  .number-value {
-    font-size: clamp(36px, 6vw, 72px);
-    font-weight: var(--regular);
-    color: var(--accent-12);
 
-    line-height: 1;
-  }
-  .number-label {
-    font-size: var(--text);
-    font-weight: var(--regular);
-    color: var(--accent-12);
-    line-height: 1;
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   }
 }
 </style>

@@ -1,9 +1,10 @@
 <template>
-  <form @submit="onSubmit">
+  <form class="app-padding" @submit="onSubmit">
+    <span v-if="route.query.q" class="text-small"> Risultati ricerca per: </span>
     <UiInput
       v-model="searchInput"
       size="xl"
-      variant="outline"
+      :variant="route.query.q ? 'primary' : 'outline'"
       placeholder="Search…"
     />
     <UiButton
@@ -16,18 +17,26 @@
 </template>
 
 <script setup lang="ts">
-const searchInput = ref<string>()
+const route = useRoute()
+const searchInput = defineModel<string | undefined>('value')
 
 function onSubmit(e: any) {
   e.preventDefault()
-  // eslint-disable-next-line no-alert
-  alert(searchInput.value)
+  navigateTo({
+    name: 'schede',
+    ...(searchInput.value && { query: { q: searchInput.value } }),
+  })
 }
 </script>
 
 <style lang="postcss" scoped>
 form {
   display: flex;
-  gap: 1px;
+  gap: 4px;
+
+  span {
+    position: absolute;
+    transform: translateY(-125%);
+  }
 }
 </style>

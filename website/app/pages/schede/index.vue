@@ -3,9 +3,9 @@
     <header>
       <AppSearch />
     </header>
-    <main>
+    <main id="search-wrapper">
       <AppBlock
-        v-if="types.size"
+        v-if="records?.types.length"
         divider
         inline
         class="app-padding"
@@ -17,16 +17,18 @@
         </template>
 
         <div class="types">
-          <UiButton
-            v-for="category in types"
-            :key="category"
+          <UiToggle
+            v-for="type in records.types"
+            :key="type"
+            :model-value="type === activeType"
             size="xl"
-            :label="category"
+            :label="type"
+            @click="toggleType(type)"
           />
         </div>
       </AppBlock>
       <AppBlock
-        v-if="services.size"
+        v-if="records?.services.length"
         divider
         inline
         class="app-padding"
@@ -37,20 +39,31 @@
           </h2>
         </template>
         <div class="services">
-          <UiButton
-            v-for="service in services"
+          <UiToggle
+            v-for="service in records.services"
             :key="service"
+            :model-value="activeServices?.includes(service)"
             size="sm"
             rounded
             padded
             variant="outline"
             :label="service"
+            @click="toggleServices(service)"
           />
         </div>
       </AppBlock>
 
       <div v-if="records?.data?.length" class="records__container app-padding">
         <CardRecord v-for="record in records.data" :key="record.id" v-bind="record" />
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; padding: var(--app-padding);">
+        <UiPagination
+          v-model:page="page"
+          :to="page => ({ query: { ...route.query, page } })"
+          :items-per-page
+          :total="records?.total"
+        />
       </div>
     </main>
   </div>
@@ -59,15 +72,49 @@
 <script setup lang="ts">
 const route = useRoute('schede')
 const q = computed(() => route.query.q ? String(route.query.q) : undefined)
+const activeType = computed(() => route.query.type ? String(route.query.type) : undefined)
+const activeServices = computed(() => {
+  if (!route.query.services)
+    return undefined
+  return Array.isArray(route.query.services) ? route.query.services : [route.query.services]
+})
 
+const page = computed(() => {
+  const p = Number.parseInt(String(route.query.page))
+  return (Number.isNaN(p) || p <= 1) ? 1 : p
+})
+const itemsPerPage = 12
 const { data: records } = await useFetch('/api/search', {
   query: {
+    limit: itemsPerPage,
+    page,
     q,
+    type: activeType,
+    services: activeServices,
   },
 })
 
-const types = computed(() => new Set(records.value?.data?.map(({ type }) => type).filter(Boolean) as string[] ?? []))
-const services = computed(() => new Set(records.value?.data?.flatMap(({ services }) => services).filter(Boolean) as string[] ?? []))
+async function toggleType(value: string) {
+  await navigateTo({ query: { ...route.query, type: value === activeType.value ? undefined : value } })
+}
+async function toggleServices(value: string) {
+  const services = activeServices.value ?? []
+  const index = services.indexOf(value)
+
+  if (index === -1)
+    services.push(value)
+  else services.splice(index, 1)
+
+  await navigateTo({ query: { ...route.query, services } })
+}
+
+watch(page, () => {
+  if (import.meta.client) {
+    document.getElementById('search-wrapper')?.scrollIntoView({
+      behavior: 'smooth',
+    })
+  }
+})
 </script>
 
 <style lang="postcss" scoped>
@@ -96,5 +143,10 @@ header {
     margin-top: 48px;
     margin-bottom: 64px;
   }
+}
+
+.Pagination {
+  margin-inline: auto;
+  padding: var(--app-padding);
 }
 </style>

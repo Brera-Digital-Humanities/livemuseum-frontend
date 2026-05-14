@@ -39,6 +39,9 @@ export default defineEventHandler(async (event) => {
     results = fuseIndex?.search(q).map(result => result.item)
   else results = [...dataCache]
 
+  const types = [...new Set(results?.map(({ type }) => type).filter(Boolean) ?? [])] as string[]
+  const services = [...new Set(results?.flatMap(({ services }) => services).filter(Boolean) ?? [])] as string[]
+
   results = results?.filter((item) => {
     if (requestedType && item.type !== requestedType)
       return false
@@ -60,14 +63,14 @@ export default defineEventHandler(async (event) => {
     return true
   })
 
-  const limit = Number(query.limit) || 20
+  const limit = Number(query.limit) || 12
   const page = Number(query.page) || 1
   const start = (page - 1) * limit
 
   return {
     total: results?.length ?? 0,
-    page,
-    limit,
     data: results?.slice(start, start + limit) ?? null,
+    types,
+    services,
   }
 })

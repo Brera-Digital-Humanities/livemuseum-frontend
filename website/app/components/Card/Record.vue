@@ -11,6 +11,29 @@
       </h2>
       <img v-if="image_url" :src="image_url" :alt="title">
     </UiAspectRatio>
+    <ul v-if="services?.length">
+      <UiBadge
+        v-for="service in services.slice(0, slice)"
+        :key="service"
+        as="li"
+        size="sm"
+        rounded
+        padded
+        variant="outline"
+        :label="service"
+      />
+      <UiButton
+        v-if="slice && services.length > slice"
+        as="li"
+        size="sm"
+        rounded
+        padded
+        variant="outline"
+        :icon="{ collection: 'app', name: 'plus' }"
+        style="margin-left: auto;"
+        @click="slice = undefined"
+      />
+    </ul>
   </article>
 </template>
 
@@ -40,6 +63,8 @@ const address = computed(() => {
 
   return parts.join(', ')
 })
+
+const slice = ref<number | undefined>(2)
 </script>
 
 <style lang="postcss" scoped>
@@ -50,10 +75,6 @@ const address = computed(() => {
   gap: 8px;
   border-top: 1px solid var(--ui-neutral-solid);
 
-  .AspectratioWrapper {
-    margin-top: auto;
-  }
-
   :deep(figure) {
     width: 100%;
     background-color: var(--ui-accent-solid);
@@ -62,12 +83,12 @@ const address = computed(() => {
 
     h2 {
       position: absolute;
-      inset-inline: 12px;
-      inset-block-end: 12px;
+      inset-inline: 8px;
+      inset-block-end: 8px;
       @supports not (inset-inline: 0) {
-        left: 12px;
-        right: 12px;
-        bottom: 12px;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
       }
       padding: 1px 3px;
       background-color: var(--ui-neutral-background);
@@ -82,6 +103,7 @@ const address = computed(() => {
 }
 
 .card-record__header {
+  /* flex: 0 1 calc(1.15 * 2 * var(--ui-text-small)); */
   display: flex;
   align-items: baseline;
   justify-content: flex-end;
@@ -89,5 +111,11 @@ const address = computed(() => {
   text-align: right;
   line-height: 1.15;
   letter-spacing: 0.1em;
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 </style>

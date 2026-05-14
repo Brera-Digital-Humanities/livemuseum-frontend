@@ -8,6 +8,7 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
     '@nuxt/icon',
+    '@vueuse/nuxt',
     'reka-ui/nuxt',
   ],
   components: {

@@ -8,7 +8,6 @@
 
 <script lang="ts">
 import type { ConfigProviderProps, TooltipProviderProps } from 'reka-ui'
-import { reactivePick } from '@vueuse/core'
 import { useForwardProps } from 'reka-ui'
 
 export interface AppProps extends Omit<ConfigProviderProps, 'useId' | 'locale'> {

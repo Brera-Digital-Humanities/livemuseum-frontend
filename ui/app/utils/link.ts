@@ -1,5 +1,4 @@
 import type { LinkProps } from '../components/Link/Link.vue'
-import { reactivePick } from '@vueuse/core'
 import { diff, isEqual } from 'ohash/utils'
 
 export const linkKeys = [

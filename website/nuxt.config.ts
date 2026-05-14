@@ -7,8 +7,6 @@ export default defineNuxtConfig({
     '@nuxt/a11y',
     '@nuxt/fonts',
     '@nuxtjs/seo',
-    '@vueuse/nuxt',
-    'reka-ui/nuxt',
   ],
   app: {
     pageTransition: { name: 'fade', mode: 'out-in' },

@@ -1,17 +1,12 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  extends: ['../ui'],
+  extends: [
+    ['../ui', { meta: { name: 'ui' } }],
+  ],
   modules: [
-    '@nuxt/eslint',
     '@nuxt/fonts',
-    '@nuxt/icon',
-    '@vueuse/nuxt',
-    'reka-ui/nuxt',
   ],
   ssr: false,
-  devtools: {
-    enabled: true,
-  },
   app: {
     head: {
       title: 'lovemuseum',
@@ -32,25 +27,10 @@ export default defineNuxtConfig({
   experimental: {
     typedPages: true,
   },
-  compatibilityDate: '2025-07-15',
-  postcss: {
-    plugins: {
-      'postcss-nested': {},
-    },
-  },
-  telemetry: {
-    enabled: false,
-  },
-  eslint: {
-    config: {
-      autoInit: false,
-      standalone: false,
-      stylistic: true,
-    },
-  },
+  compatibilityDate: '2026-05-01',
   fonts: {
     defaults: {
-      weights: [400, 500, 700],
+      weights: [400, 500, 600],
       subsets: [
         // 'latin-ext',
         'latin',
@@ -64,5 +44,5 @@ export default defineNuxtConfig({
     // customCollections: [
     //   { prefix: 'app', dir: './app/assets/icons' },
     // ],
-  }
+  },
 })

@@ -1,5 +1,5 @@
 <template>
-  <Primitive :as class="ui-block" :class="{ divider, inline }">
+  <Primitive :as class="app-block" :class="{ divider, inline }">
     <svg preserveAspectRatio="none" aria-hidden="true" role="presentation">
       <line
         x1="0"
@@ -49,7 +49,7 @@ export interface BlockSlots {
 </script>
 
 <style lang="postcss" scoped>
-.ui-block {
+.app-block {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -83,6 +83,7 @@ export interface BlockSlots {
 
   &.inline {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 32px;
 
     @media (min-width: 768px) {

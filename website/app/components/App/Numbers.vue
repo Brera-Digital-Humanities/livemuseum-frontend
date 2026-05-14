@@ -10,7 +10,7 @@
 </template>
 
 <script lang="ts" setup>
-import { TransitionPresets, useTransition } from '@vueuse/core'
+import { TransitionPresets } from '@vueuse/core'
 
 const { data } = await useFetch('/api/statistics')
 

@@ -15,7 +15,7 @@
           <UiButton
             v-for="type in types"
             :key="type.name"
-            :to="`/settori/${type.slug}`"
+            :to="`/schede?type=${type.name}`"
             size="xl"
           >
             <span class="truncate"> {{ type.name }} </span> <sup>({{ type.amount }})</sup>
@@ -32,6 +32,7 @@
           <UiButton
             v-for="service in services"
             :key="service.name"
+            :to="`/schede?services=${service.name}`"
             size="sm"
             rounded
             padded
@@ -79,37 +80,37 @@
 
 <script setup lang="ts">
 const types = ref([
-  { slug: 'archivio', name: 'Archivio', amount: 28 },
-  { slug: 'museo', name: 'Museo', amount: 9729 },
-  { slug: 'biblioteca', name: 'Biblioteca', amount: 1239 },
-  { slug: 'monumento', name: 'Monumento', amount: 29 },
-  { slug: 'architettura', name: 'Architettura Civile', amount: 432 },
-  { slug: 'parco', name: 'Parco Archeologico', amount: 420 },
-  { slug: 'area', name: 'Area archeologica', amount: 67 },
-  { slug: 'architettura', name: 'Architettura fortificata', amount: 693 },
-  { slug: 'villa', name: 'Villa o palazzo di interesse storico o artistico', amount: 419 },
-  { slug: 'parco', name: 'Parco o giardino di interesse storico o artistico', amount: 421 },
-  { slug: 'chiesa', name: 'Chiesa o edificio di culto', amount: 7321 },
-  { slug: 'museo', name: 'Museo di archeologia industriale', amount: 49 },
-  { slug: 'altro', name: 'Altro', amount: 801 },
+  { name: 'Archivio', amount: 28 },
+  { name: 'Museo', amount: 9729 },
+  { name: 'Biblioteca', amount: 1239 },
+  { name: 'Monumento', amount: 29 },
+  { name: 'Architettura Civile', amount: 432 },
+  { name: 'Parco Archeologico', amount: 420 },
+  { name: 'Area archeologica', amount: 67 },
+  { name: 'Architettura fortificata', amount: 693 },
+  { name: 'Villa o palazzo di interesse storico o artistico', amount: 419 },
+  { name: 'Parco o giardino di interesse storico o artistico', amount: 421 },
+  { name: 'Chiesa o edificio di culto', amount: 7321 },
+  { name: 'Museo di archeologia industriale', amount: 49 },
+  { name: 'Altro', amount: 801 },
 ])
 const services = ref([
-  { slug: 'assistenza', name: 'Assistenza Disabili', amount: 28 },
-  { slug: 'audioguide', name: 'Audioguide', amount: 9729 },
-  { slug: 'biblioteca', name: 'Biblioteca', amount: 1239 },
-  { slug: 'bookshop', name: 'Bookshop', amount: 29 },
-  { slug: 'didascalie', name: 'Didascalie', amount: 432 },
-  { slug: 'fototeca', name: 'Fototeca', amount: 420 },
-  { slug: 'guardaroba', name: 'Guardaroba', amount: 67 },
-  { slug: 'guide', name: 'Guide e cataloghi', amount: 693 },
-  { slug: 'laboratorio', name: 'Laboratorio di restauro', amount: 419 },
-  { slug: 'percorsi', name: 'Percorsi segnalati', amount: 421 },
-  { slug: 'prestito', name: 'Prestito', amount: 7321 },
-  { slug: 'sala', name: 'Sala Convegni', amount: 49 },
-  { slug: 'sala', name: 'Sala didattica', amount: 28 },
-  { slug: 'spazi', name: 'Spazi espositivi', amount: 9729 },
-  { slug: 'visite', name: 'Visite guidate', amount: 1239 },
-  { slug: 'altro', name: 'Altro', amount: 29 },
+  { name: 'Assistenza Disabili', amount: 28 },
+  { name: 'Audioguide', amount: 9729 },
+  { name: 'Biblioteca', amount: 1239 },
+  { name: 'Bookshop', amount: 29 },
+  { name: 'Didascalie', amount: 432 },
+  { name: 'Fototeca', amount: 420 },
+  { name: 'Guardaroba', amount: 67 },
+  { name: 'Guide e cataloghi', amount: 693 },
+  { name: 'Laboratorio di restauro', amount: 419 },
+  { name: 'Percorsi segnalati', amount: 421 },
+  { name: 'Prestito', amount: 7321 },
+  { name: 'Sala Convegni', amount: 49 },
+  { name: 'Sala didattica', amount: 28 },
+  { name: 'Spazi espositivi', amount: 9729 },
+  { name: 'Visite guidate', amount: 1239 },
+  { name: 'Altro', amount: 29 },
 ])
 
 const updates = ref([

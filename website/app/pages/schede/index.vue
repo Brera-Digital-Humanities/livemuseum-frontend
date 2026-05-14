@@ -42,7 +42,7 @@
           <UiToggle
             v-for="service in records.services"
             :key="service"
-            :model-value="activeServices?.includes(service)"
+            :model-value="activeServices.includes(service)"
             size="sm"
             rounded
             padded
@@ -75,8 +75,8 @@ const q = computed(() => route.query.q ? String(route.query.q) : undefined)
 const activeType = computed(() => route.query.type ? String(route.query.type) : undefined)
 const activeServices = computed(() => {
   if (!route.query.services)
-    return undefined
-  return Array.isArray(route.query.services) ? route.query.services : [route.query.services]
+    return []
+  return (Array.isArray(route.query.services) ? route.query.services : [route.query.services]).map(String)
 })
 
 const page = computed(() => {
@@ -94,18 +94,29 @@ const { data: records } = await useFetch('/api/search', {
   },
 })
 
-async function toggleType(value: string) {
-  await navigateTo({ query: { ...route.query, type: value === activeType.value ? undefined : value } })
+function toggleType(value: string) {
+  navigateTo({
+    query: {
+      ...route.query,
+      type: value === activeType.value ? undefined : value,
+      page: undefined,
+    },
+  })
 }
-async function toggleServices(value: string) {
-  const services = activeServices.value ?? []
+function toggleServices(value: string) {
+  const services = [...activeServices.value]
   const index = services.indexOf(value)
-
   if (index === -1)
     services.push(value)
   else services.splice(index, 1)
 
-  await navigateTo({ query: { ...route.query, services } })
+  navigateTo({
+    query: {
+      ...route.query,
+      services: services.length ? services : undefined,
+      page: undefined,
+    },
+  })
 }
 
 watch(page, () => {

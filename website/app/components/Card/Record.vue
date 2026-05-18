@@ -6,9 +6,11 @@
       </div>
     </slot>
     <UiAspectRatio as="figure" :ratio="4 / 3">
-      <h2 class="title">
-        {{ title }}
-      </h2>
+      <NuxtLink to="/schede/castello-di-torrechiara" class="stretched-link">
+        <h2 class="title">
+          {{ title }}
+        </h2>
+      </NuxtLink>
       <img v-if="image_url" :src="image_url" :alt="title">
     </UiAspectRatio>
     <ul v-if="services?.length">
@@ -81,6 +83,12 @@ const slice = ref<number | undefined>(2)
     border-radius: var(--ui-radius);
     overflow: hidden;
 
+    @media (hover) {
+      &:hover img {
+        transform: scale(1.025);
+      }
+    }
+
     h2 {
       position: absolute;
       inset-inline: 8px;
@@ -92,12 +100,14 @@ const slice = ref<number | undefined>(2)
       }
       padding: 1px 3px;
       background-color: var(--ui-neutral-background);
+      z-index: 5;
     }
 
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 200ms ease-out;
     }
   }
 }

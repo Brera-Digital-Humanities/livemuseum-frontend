@@ -2,7 +2,7 @@
   "name": "livemuseum",
   "private": "true",
   "version": "0.0.2",
-  "packageManager": "pnpm@11.1.1",
+  "packageManager": "pnpm@11.1.2",
   "description": "",
   "repository": "https://github.com/nonlinearcom/livemuseum",
   "engines": {

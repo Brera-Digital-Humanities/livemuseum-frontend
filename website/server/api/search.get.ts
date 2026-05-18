@@ -5,9 +5,7 @@ let dataCache: Record[] | null = null
 let fuseIndex: Fuse<Record> | null = null
 async function getDataSource() {
   if (!dataCache) {
-    const response = await $fetch<Record[]>('https://livemuseum.it/api/culturalSites', {
-      method: 'POST',
-    })
+    const response = await $fetch<Record[]>('https://livemuseum.it/api/culturalSites')
     dataCache = response
 
     fuseIndex = new Fuse(dataCache, {

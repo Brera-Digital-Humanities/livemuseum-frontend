@@ -64,7 +64,7 @@ function formatNumber(n: number): { value: number, suffix: string } {
 }
 </script>
 
-<style lang="postcss">
+<style lang="postcss" scoped>
 section {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

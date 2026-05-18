@@ -47,15 +47,5 @@
     "scss",
     "pcss",
     "postcss"
-  ],
-  "i18n-ally.localesPaths": [
-    "i18n",
-    "i18n/locales"
-  ],
-  "i18n-ally.keystyle": "flat",
-  "i18n-ally.sourceLanguage": "en",
-  "i18n-ally.extract.ignored": [
-    "/v1/media/sign${operations ? `?${operations}` : ''}",
-    "?${operations}"
   ]
 }

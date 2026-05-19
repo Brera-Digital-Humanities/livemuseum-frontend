@@ -75,6 +75,7 @@ section {
 
     blockquote {
       font-size: clamp(36px, 6vw, 72px);
+      font-weight: var(--medium);
       line-height: 1.15;
       white-space: nowrap;
     }

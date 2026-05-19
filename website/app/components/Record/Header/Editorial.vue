@@ -1,21 +1,27 @@
 <template>
   <header ref="el" class="dark record-header">
-    <div class="record-header__container">
+    <div ref="containerRef" class="record-header__container">
       <h1 class="title app-padding">
         {{ editorial_title ?? title }}
       </h1>
       <div
         class="record-header-cover"
         :style="{
-          width: `${scrollPercentage * 100}%`,
-          height: `${scrollPercentage * 100}%`,
+          width: `${lerp(coverStartWidth, coverEndWidth, coverProgress)}px`,
+          height: `${lerp(coverStartHeight, coverEndHeight, coverProgress)}px`,
           opacity: Number.isNaN(scrollPercentage) ? 0 : 1,
         }"
         data-allow-mismatch="style"
       >
-        <img v-bind="header.image" :style="{ transform: `scale(${1 + scrollPercentage / 4})` }">
+        <!-- Remove load when we have DB sizes -->
+        <img
+          ref="imageRef"
+          v-bind="header.image"
+          :style="{ transform: `scale(${1 + coverProgress / 8})` }"
+          @load="onHeaderImageLoad"
+        >
       </div>
-      <div class="record-header__labels" :style="{ transform: `translateY(-${height * 2 * scrollPercentage}%)`, opacity: Math.max(1 - (Number(scrollPercentage) * 4), 0) }">
+      <div class="record-header__labels" :style="{ transform: `translateY(-${height * 2 * coverProgress}%)`, opacity: Math.max(1 - (coverProgress * 4), 0) }">
         <UiBadge v-if="editorial_title" :label="title" />
         <ul>
           <li v-for="item, key in address" :key>
@@ -37,11 +43,41 @@ defineProps<{
 }>()
 
 const el = useTemplateRef('el')
+const container = useTemplateRef('containerRef')
+const image = useTemplateRef<HTMLImageElement>('imageRef')
 const { height } = useElementSize(el)
+const { width: containerWidth, height: containerHeight } = useElementBounding(container)
 const { y } = useWindowScroll()
 
 const scrollPercentage = computed(() => Math.max(0, Math.min(y.value / (height.value / 2) * 100, 100)) / 100)
+const coverProgress = computed(() => Number.isNaN(scrollPercentage.value) ? 0 : scrollPercentage.value)
 const scrollOpacity = computed(() => 1 - (Number.isNaN(scrollPercentage.value) ? 0 : scrollPercentage.value))
+
+// Calculate from DB sizes
+const imageAspectRatio = shallowRef(1)
+const coverStartHeight = computed(() => Math.max(containerHeight.value * 0.5, 384))
+const coverStartWidth = computed(() => coverStartHeight.value * imageAspectRatio.value)
+const coverEndWidth = computed(() => Math.max(0, containerWidth.value - 32)) // --app-padding * 2
+const coverEndHeight = computed(() => Math.max(0, containerHeight.value - 24)) // --app-gap * 2
+
+function lerp(start: number, end: number, progress: number) {
+  return start + (end - start) * progress
+}
+
+/** Remove when we have DB sizes */
+function updateImageAspectRatio(img: HTMLImageElement | null | undefined) {
+  if (!img?.naturalWidth || !img.naturalHeight)
+    return
+
+  imageAspectRatio.value = img.naturalWidth / img.naturalHeight
+}
+
+function onHeaderImageLoad(event: Event) {
+  updateImageAspectRatio(event.currentTarget as HTMLImageElement | null)
+}
+
+onMounted(() => updateImageAspectRatio(image.value))
+/** Remove when we have DB sizes */
 </script>
 
 <style lang="postcss" scoped>
@@ -92,8 +128,6 @@ header {
     position: absolute;
     top: 50%;
     left: 50%;
-    min-width: min(25vw, 384px);
-    min-height: max(35vh, 384px);
     max-width: calc(100% - var(--app-padding) * 2);
     max-height: calc(100% - var(--app-gap) * 2);
     transform: translate(-50%, -50%);
@@ -118,10 +152,6 @@ header {
       height: 100%;
       object-fit: cover;
       transition: transform 200ms ease-out;
-    }
-
-    @media (min-width: 768px) {
-      min-height: max(50vh, 384px);
     }
   }
 

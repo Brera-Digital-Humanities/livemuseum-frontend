@@ -57,28 +57,33 @@
         </template>
         <AppNumbers />
       </AppBlock>
-      <AppBlock divider class="app-padding">
+      <AppBlock divider class="app-padding" style="overflow: hidden;">
         <template #header>
           <h2 class="text-small uppercase">
             Ultimi aggiornamenti
           </h2>
         </template>
-        <div class="updates">
+        <GalleryOverflow>
           <CardUpdate
             v-for="{ title, slug, labels } in updates"
             :key="slug"
             :to="`/schede/${slug}`"
             :labels
+            class="embla__slide"
           >
             <h2 class="title" v-html="title" />
           </CardUpdate>
-        </div>
+        </GalleryOverflow>
       </AppBlock>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
+// const { data: categories } = useFetch('/api/v1/pois/categories', {
+//   baseURL: 'https://platform.lovemuseum.quivi.it',
+// })
+
 const types = ref([
   { name: 'Archivio', amount: 28 },
   { name: 'Museo', amount: 9729 },
@@ -144,23 +149,9 @@ header {
   top: 0;
 }
 
-.updates {
-  display: flex;
-  gap: var(--app-gap);
-  overflow-x: auto;
-
-  h2 {
-    font-size: var(--text-large);
-    min-width: 30ch;
-  }
-}
-.news {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: var(--app-gap);
-
-  h3 {
-    font-size: var(--text-large);
-  }
+.card-update h2 {
+  font-size: var(--text-large);
+  min-width: 25ch;
+  max-width: 384px;
 }
 </style>

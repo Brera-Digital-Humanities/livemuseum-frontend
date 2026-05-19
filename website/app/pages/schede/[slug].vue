@@ -33,20 +33,13 @@
         </GalleryOverflow>
       </section>
 
-      <section style="position: relative; background-color: var(--bg-color);">
-        <Transition name="fade">
-          <ul v-show="activeId" class="editorial-navigation">
-            <li v-for="{ id } in pageData.editorial" :key="id">
-              <UiButton :label="id" :variant="activeId === snakeCase(id) ? 'primary' : 'ghost'" @click="smoothScrollTo(snakeCase(id))" />
-            </li>
-          </ul>
-        </Transition>
-        <RecordEditorial
-          v-for="value, key in pageData.editorial"
-          :key
-          ref="editorialSections"
-          v-bind="value"
-        />
+      <section ref="editorialWrapperRef" style="position: relative; background-color: var(--bg-color); overflow: hidden;">
+        <ul v-show="activeId" class="editorial-navigation">
+          <li v-for="{ id } in pageData.editorial" :key="snakeCase(id)">
+            <UiButton :label="id" :variant="activeId === snakeCase(id) ? 'primary' : 'ghost'" @click="smoothScrollTo(snakeCase(id))" />
+          </li>
+        </ul>
+        <RecordEditorial v-for="value, key in pageData.editorial" :key v-bind="value" />
       </section>
     </main>
   </div>
@@ -71,17 +64,42 @@ if (pageData.value.header.image)
 
 const [DefineTemplate, ReuseTemplate] = createReusableTemplate()
 
-const activeId = ref<string>()
-const editorialSections = ref<HTMLElement[]>([])
-useIntersectionObserver(editorialSections, (entries) => {
-  for (const entry of entries) {
-    if (entry.isIntersecting && entry.target instanceof HTMLElement)
-      activeId.value = entry.target.id
+const editorialWrapper = useTemplateRef('editorialWrapperRef')
+const { y } = useWindowScroll()
+const { height } = useWindowSize()
+const { top, bottom } = useElementBounding(editorialWrapper)
+const activeId = computed(() => {
+  if (!import.meta.client)
+    return undefined
+  if (!(top.value <= 0 && bottom.value >= height.value))
+    return undefined
+
+  const viewportTop = y.value
+  const viewportBottom = viewportTop + height.value
+
+  let currentId: string | undefined
+  let currentVisibleArea = 0
+
+  for (const { id } of pageData.value.editorial) {
+    const section = document.getElementById(snakeCase(id))
+    if (!section)
+      continue
+
+    const { top, bottom } = section.getBoundingClientRect()
+    const sectionTop = top + viewportTop
+    const sectionBottom = bottom + viewportTop
+    const visibleArea = Math.max(0, Math.min(sectionBottom, viewportBottom) - Math.max(sectionTop, viewportTop))
+    if (visibleArea > currentVisibleArea) {
+      currentId = snakeCase(id)
+      currentVisibleArea = visibleArea
+    }
   }
-}, { rootMargin: '-20% 0px -40% 0px', threshold: 0 })
+
+  return currentId
+})
 
 function smoothScrollTo(id: string) {
-  document.querySelector(`#${id}`)?.scrollIntoView({
+  document.getElementById(id)?.scrollIntoView({
     behavior: 'smooth',
   })
 }
@@ -151,13 +169,33 @@ main {
 }
 
 .editorial-navigation {
-  position: sticky;
-  top: calc(100% - var(--app-gap));
-  left: 50%;
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  @supports not (inset-inline: 0) {
+    left: 0;
+    right: 0;
+  }
   display: flex;
   justify-content: center;
   gap: 8px;
+  padding: var(--app-gap);
   font-size: 0;
-  transform: translateY(-100%);
+  z-index: 5;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    @supports not (inset-inline: 0) {
+      left: 0;
+      right: 0;
+    }
+    bottom: 0;
+    height: 125%;
+    background-color: var(--bg-color);
+    mask-image: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 1) 85%);
+    z-index: -1;
+  }
 }
 </style>

@@ -1,23 +1,11 @@
 import type { Record } from '#shared/types'
-import Fuse from 'fuse.js'
 
-let dataCache: Record[] | null = null
-let fuseIndex: Fuse<Record> | null = null
-async function getDataSource() {
-  if (!dataCache) {
-    const response = await $fetch<Record[]>('https://livemuseum.it/api/culturalSites')
-    dataCache = response
-
-    fuseIndex = new Fuse(dataCache, {
-      keys: ['title'],
-      threshold: 0.15,
-      ignoreLocation: true,
-      findAllMatches: true,
-    })
-  }
-
-  return { dataCache, fuseIndex }
-}
+const getDataSource = defineCachedFunction(async () => {
+  return await $fetch<Record[]>('https://livemuseum.it/api/culturalSites')
+}, {
+  maxAge: 60 * 60 * 24 * 30, // 30 days
+  swr: true,
+})
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -25,17 +13,16 @@ export default defineEventHandler(async (event) => {
     q,
     type: requestedType,
     services: requestedServices,
-    region: requestedRegion,
-    province: requestedProvince,
-    city: requestedCity,
+    // region: requestedRegion,
+    // province: requestedProvince,
+    // city: requestedCity,
   } = query
 
-  const { dataCache, fuseIndex } = await getDataSource()
-  let results: Record[] | undefined = []
-
-  if (q && typeof q === 'string')
-    results = fuseIndex?.search(q).map(result => result.item)
-  else results = [...dataCache]
+  let results = await getDataSource().then((results) => {
+    if (q && typeof q === 'string')
+      return (results || []).filter(item => item.title?.toLowerCase().includes(q.toLowerCase()))
+    return results ?? []
+  })
 
   const types = [...new Set(results?.map(({ type }) => type).filter(Boolean) ?? [])] as string[]
   const services = [...new Set(results?.flatMap(({ services }) => services).filter(Boolean) ?? [])] as string[]
@@ -51,12 +38,12 @@ export default defineEventHandler(async (event) => {
         return false
     }
 
-    if (requestedRegion && item.region !== requestedRegion)
-      return false
-    if (requestedProvince && item.province !== requestedProvince)
-      return false
-    if (requestedCity && item.city !== requestedCity)
-      return false
+    // if (requestedRegion && item.region !== requestedRegion)
+    //   return false
+    // if (requestedProvince && item.province !== requestedProvince)
+    //   return false
+    // if (requestedCity && item.city !== requestedCity)
+    //   return false
 
     return true
   })

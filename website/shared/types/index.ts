@@ -1,16 +1,55 @@
+interface UserData {
+  id: number
+  username: string
+  // avatar
+  // badges
+}
+
+interface Picture {
+  id: number
+  poi_id: number
+  user: UserData
+  picture: string
+  created_at: string
+  // likes_num:
+  // bookmarks_num:
+  // comments_num:
+  // likes
+  // comments
+  // bookmarks
+}
+
 export interface Record {
-  id: string
+  id: number
   id_opendata: string
+  code: string
+  slug: string
   type: string
   title: string
-  fulladdress: string | null
-  address: string | null
-  region: string
-  province: string
-  city: string
-  zipcode: string | null
-  lat: string | null
-  lng: string | null
-  image_url: string | null
-  services: string[] | null
+  fulladdress?: string
+  address?: string
+  region?: string
+  province?: string
+  city?: string
+  zipcode?: string
+  lat: number
+  lng: number
+  // distance:
+  // category:
+  descr?: string
+  image_url?: string
+  services?: string[]
+  // num_pictures:
+  // num_likes:
+  // num_bookmarks:
+  // num_comments:
+  days_open?: string[]
+  hours_open?: string
+  tickets_info?: string
+  booking_info?: string
+  // last_picture:
+  pictures?: Picture[]
+  // likes:
+  // comments:
+  // bookmarks:
 }

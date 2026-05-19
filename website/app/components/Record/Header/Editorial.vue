@@ -2,7 +2,7 @@
   <header ref="el" class="dark record-header">
     <div ref="containerRef" class="record-header__container">
       <h1 class="title app-padding">
-        {{ editorial_title ?? title }}
+        {{ title }}
       </h1>
       <div
         class="record-header-cover"
@@ -16,16 +16,20 @@
         <!-- Remove load when we have DB sizes -->
         <img
           ref="imageRef"
-          v-bind="header.image"
+          :src="image_url"
           :style="{ transform: `scale(${1 + coverProgress / 8})` }"
           @load="onHeaderImageLoad"
         >
       </div>
       <div class="record-header__labels" :style="{ transform: `translateY(-${height * 2 * coverProgress}%)`, opacity: Math.max(1 - (coverProgress * 4), 0) }">
-        <UiBadge v-if="editorial_title" :label="title" />
+        <UiBadge :label="type" />
         <ul>
-          <li v-for="item, key in address" :key>
-            <UiBadge :label="item" />
+          <li v-if="region">
+            <UiBadge :label="region" />
+          </li>
+          <li v-if="province || city">
+            <UiBadge v-if="province && province !== city" :label="province" />
+            <UiBadge v-if="city" :label="city" />
           </li>
         </ul>
       </div>
@@ -34,13 +38,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  title: string
-  // eslint-disable-next-line vue/prop-name-casing
-  editorial_title?: string
-  address: string[]
-  header: { image?: { src: string, alt?: string }, caption?: string }
-}>()
+import type { Record } from '#shared/types'
+
+defineProps<Pick<Record, 'title' | 'image_url' | 'type' | 'region' | 'province' | 'city'>>()
 
 const el = useTemplateRef('el')
 const container = useTemplateRef('containerRef')

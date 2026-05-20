@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Primitive :as="pageData.header.image ? RecordHeaderEditorial : RecordHeaderSimple" v-bind="headerProps" />
+    <Primitive :as="headerComponent" v-bind="headerProps" />
     <main>
       <DefineTemplate v-slot="{ item: { label, content } }">
         <RecordItem :label>
@@ -54,14 +54,24 @@
 
 <script setup lang="ts">
 import { snakeCase } from 'scule'
-import { RecordHeaderEditorial, RecordHeaderSimple } from '#components'
+import { RecordHeaderEditorial, RecordHeaderFootprint, RecordHeaderSimple } from '#components'
 
 const route = useRoute('schede-slug')
 const { data } = await useFetch(`/api/schede/${route.params.slug}`)
+
 if (!data.value)
   throw createError({ statusCode: 404, statusMessage: 'Pagina non trovata', fatal: true })
 
 const pageData = computed(() => data.value!)
+
+const headerComponent = computed(() => {
+  if (pageData.value.header.image)
+    return RecordHeaderEditorial
+  else if (pageData.value.header.footprint)
+    return RecordHeaderFootprint
+  else
+    return RecordHeaderSimple
+})
 
 const headerProps = reactivePick(pageData.value, 'title', 'editorial_title', 'address', 'header')
 

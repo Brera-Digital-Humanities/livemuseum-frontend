@@ -3,7 +3,6 @@
     <h1 class="title app-padding">
       {{ editorial_title ?? title }}
     </h1>
-    <RecordHeaderFootprint v-if="header.footprint" :footprint="header.footprint" />
     <div class="record-header__labels">
       <UiBadge v-if="editorial_title" :label="title" />
       <ul>
@@ -16,14 +15,12 @@
 </template>
 
 <script setup lang="ts">
-import { RecordHeaderFootprint } from '#components'
-
 defineProps<{
   title: string
   // eslint-disable-next-line vue/prop-name-casing
   editorial_title?: string
   address: string[]
-  header: { caption?: string, footprint?: Footprint }
+  header: { caption?: string }
 }>()
 </script>
 
@@ -33,7 +30,6 @@ header {
   flex-direction: column;
   height: 100vh;
   padding: 96px var(--app-padding) var(--app-gap);
-  background-color: var(--bg-color);
 
   h1 {
     max-width: 25ch;
@@ -41,6 +37,9 @@ header {
     font-size: clamp(var(--title-large), 5vw, 72px);
     text-align: center;
     line-height: 1;
+
+    position: relative;
+    z-index: 100;
   }
 
   .record-header__labels {

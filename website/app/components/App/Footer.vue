@@ -14,11 +14,9 @@ const year = new Date().getFullYear()
 footer {
   display: flex;
   justify-content: center;
-  text-align: center;
-  padding: 16px 32px;
+  padding: 28px var(--app-padding);
   font-size: var(--text-small);
+  text-align: center;
   border-top: 1px solid var(--ui-neutral-solid);
-
-  margin-top: auto;
 }
 </style>

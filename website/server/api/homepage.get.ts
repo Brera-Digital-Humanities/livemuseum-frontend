@@ -3,7 +3,7 @@ import type { Record } from '#shared/types'
 export default defineCachedEventHandler(async (_event) => {
   const response = await $fetch<Record[]>('/api/records')
   if (!Array.isArray(response))
-    return { types: [], services: [] }
+    return { types: [], services: [], numbers: {} }
 
   const typeMap = new Map<string, number>()
   const serviceMap = new Map<string, number>()
@@ -26,6 +26,12 @@ export default defineCachedEventHandler(async (_event) => {
   return {
     types: formatFacets(typeMap),
     services: formatFacets(serviceMap),
+    numbers: {
+      'Tipologie': 123,
+      'Servizi': 5054,
+      'Schede': 80429,
+      'Luoghi di interesse': 299399,
+    },
   }
 }, {
   maxAge: 60 * 60, // 1 hour

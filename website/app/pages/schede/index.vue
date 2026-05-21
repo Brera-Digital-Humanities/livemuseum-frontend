@@ -53,11 +53,21 @@
         </div>
       </AppBlock>
 
-      <div v-if="records?.data?.length" class="records__container app-padding">
-        <CardRecord v-for="record in records.data" :key="record.id" v-bind="record" />
-      </div>
+      <AppBlock divider class="app-padding">
+        <template #header>
+          <h2 class="text-small uppercase">
+            {{ pluralize('Risultato', records?.meta.total ?? 0, { inclusive: true }) }}
+          </h2>
+        </template>
+        <div v-if="records?.data?.length" class="records__container">
+          <CardRecord v-for="record in records.data" :key="record.id" v-bind="record" />
+        </div>
+        <h2 v-else style="margin: 96px auto; text-align: center;">
+          Nessun risultato
+        </h2>
+      </AppBlock>
 
-      <div style="display: flex; justify-content: flex-end; padding: var(--app-padding);">
+      <div v-if="records?.meta.total && records.meta.total > itemsPerPage" style="display: flex; justify-content: flex-end; padding: var(--app-padding);">
         <UiPagination
           v-model:page="page"
           :to="page => ({ query: { ...route.query, page } })"

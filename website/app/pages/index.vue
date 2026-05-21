@@ -65,7 +65,14 @@
             Database
           </h2>
         </template>
-        <AppNumbers />
+        <div v-if="data?.numbers" class="numbers">
+          <CardNumber
+            v-for="[label, value] in Object.entries<number>(data.numbers)"
+            :key="label"
+            :label
+            :value
+          />
+        </div>
       </AppBlock>
       <AppBlock divider class="app-padding" style="overflow: hidden;">
         <template #header>
@@ -121,6 +128,16 @@ header {
 }
 .services sup {
   top: 0;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--app-gap);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
 }
 
 .card-update h2 {

@@ -7,29 +7,6 @@ interface GalleryBlock {
   value: Array<ImageRef & { caption?: string }>
 }
 
-export interface Coords {
-  lat: number
-  lon: number
-}
-
-export interface Footprint {
-  id: number
-  bounds: {
-    minlat: number
-    minlon: number
-    maxlat: number
-    maxlon: number
-  }
-  type: 'way' | 'relation'
-  geometry?: Coords[]
-  members: Array<{
-    type: string
-    role: 'inner' | 'outer'
-    geometry: Coords[]
-  }>
-  tags: { [key: string]: string }
-}
-
 export interface StorySection {
   id: string
   title: string
@@ -64,19 +41,21 @@ export default defineEventHandler(async (event) => {
   if (!content)
     throw createError({ status: 404, statusText: 'Scheda non trovata' })
 
-  if (!content.header?.footprint) {
-    const footprint = await $fetch('/api/footprint', {
-      method: 'POST',
-      body: {
-        title: content.title,
-        address: content.address,
-      },
-    }) as Footprint
+  // if (!content.header?.footprint) {
+  //   const footprint = await $fetch('/api/footprint', {
+  //     method: 'POST',
+  //     body: {
+  //       title: content.title,
+  //       address: content.address,
+  //       location: content.location,
+  //     },
+  //   }) as Footprint
 
-    if (footprint) {
-      content.header.footprint = footprint
-    }
-  }
+  //   if (footprint) {
+  //     content.header.footprint = footprint
+  //     console.log(content)
+  //   }
+  // }
 
   return content
 })

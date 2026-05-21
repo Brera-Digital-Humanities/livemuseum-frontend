@@ -2,14 +2,41 @@
   <div ref="canvas" class="footprint" />
 </template>
 
+<script lang="ts">
+
+</script>
+
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
-import { AmbientLight, Box3, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshPhongMaterial, OrthographicCamera, Path, PerspectiveCamera, Scene, Shape, Vector3, WebGLRenderer } from 'three'
+import { AmbientLight, Box3, BufferGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshPhongMaterial, OrthographicCamera, Path, PerspectiveCamera, Scene, Shape, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+
+export interface Coords {
+  lat: number
+  lon: number
+}
+
+export interface Footprint {
+  id: number
+  bounds: {
+    minlat: number
+    minlon: number
+    maxlat: number
+    maxlon: number
+  }
+  type: 'way' | 'relation'
+  geometry?: Coords[]
+  members: Array<{
+    type: string
+    role: 'inner' | 'outer'
+    geometry: Coords[]
+  }>
+  tags: { [key: string]: string }
+}
 
 const props = defineProps<{
   footprint: Footprint
-  location: Coords
+  scroll: number
 }>()
 
 const { setTheme } = useNavigationTheme()
@@ -19,7 +46,10 @@ const canvas = ref<HTMLCanvasElement>()
 const { width, height } = useElementSize(canvas)
 
 const withControls = false
+
 let scene, camera, renderer, controls
+
+const footprintMaterial = new MeshPhongMaterial({ color: 0xF5AECD, side: DoubleSide, transparent: true, opacity: 0 })
 
 const parseFootprint = (el: Footprint) => {
   const rings = { outers: [], inners: [] }
@@ -44,10 +74,33 @@ const parseFootprint = (el: Footprint) => {
   }
 }
 
-const extrudeBuilding = (buildingData) => {
+const createShapeContour = (shape, color = 0xFFFFFF) => {
+  const group = new Group()
+  const material = new LineBasicMaterial({ color })
+
+  const outerPoints = shape.getPoints()
+  const outerGeometry = new BufferGeometry().setFromPoints(outerPoints)
+
+  const outerLine = new LineLoop(outerGeometry, material)
+  outerLine.rotation.x = -Math.PI / 2
+  group.add(outerLine)
+
+  if (shape.holes && shape.holes.length > 0) {
+    shape.holes.forEach((hole) => {
+      const holePoints = hole.getPoints()
+      const holeGeometry = new BufferGeometry().setFromPoints(holePoints)
+      const holeLine = new LineLoop(holeGeometry, material)
+      holeLine.rotation.x = -Math.PI / 2
+      group.add(holeLine)
+    })
+  }
+  return group
+}
+
+const makeShapes = (buildingData) => {
   if (!buildingData)
     return []
-  const { rings, properties, center } = buildingData
+  const { rings, center } = buildingData
   const scale = 100000 // Increased scale for better precision
 
   // Helper to convert lat/lon to local XY
@@ -57,9 +110,8 @@ const extrudeBuilding = (buildingData) => {
   ]
 
   // 1. Create the main shapes from outer rings
-  const meshes = rings.outers.map((outerCoords) => {
+  return rings.outers.map((outerCoords) => {
     const shape = new Shape()
-
     outerCoords.forEach((coord, i) => {
       const [x, y] = project(coord)
       if (i === 0)
@@ -78,21 +130,27 @@ const extrudeBuilding = (buildingData) => {
       })
       shape.holes.push(holePath)
     })
+    return shape
+  })
+}
 
-    // 3. Extrude
+const traceContours = shapes => shapes.map(shape => createShapeContour(shape))
+
+const extrudeBuilding = (buildingData, shapes) => {
+  const { properties } = buildingData
+
+  return shapes.map((shape) => {
     const height = Number.parseFloat(properties.height || properties['building:levels'] * 3 || 10)
     const geometry = new ExtrudeGeometry(shape, {
       depth: height,
       bevelEnabled: false,
     })
 
-    const material = new MeshPhongMaterial({ color: 0xF5AECD, side: DoubleSide })
-    const mesh = new Mesh(geometry, material)
+    const mesh = new Mesh(geometry, footprintMaterial)
     mesh.rotation.x = -Math.PI / 2 // Lay flat
+    mesh.userData.isFootprint = true
     return mesh
   })
-
-  return meshes
 }
 
 function setupScene() {
@@ -127,16 +185,38 @@ function setupScene() {
     controls.update()
 }
 
+const clamp = (value, min, max) => Math.max(min, Math.min(value, max))
+
+const Easing = {
+  linear: t => t,
+  easeInQuad: t => t * t,
+  easeOutQuad: t => t * (2 - t),
+  easeInOutQuad: t => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t,
+  easeOutCubic: t => (--t) * t * t + 1,
+}
+
+const mapAndClamp = (x, minIn, maxIn, minOut, maxOut, easingFn = Easing.linear) => {
+  const normalized = (x - minIn) / (maxIn - minIn)
+  const clampedProgress = clamp(normalized, 0, 1)
+  const easedProgress = easingFn(clampedProgress)
+  return minOut + (easedProgress * (maxOut - minOut))
+}
+
 let animationFrameId
 
 onMounted(() => {
   const buildingData = parseFootprint(props.footprint)
-  const meshes = extrudeBuilding(buildingData)
+
+  const shapes = makeShapes(buildingData)
+
+  const meshes = extrudeBuilding(buildingData, shapes)
+  const contours = traceContours(shapes)
 
   setupScene()
 
   const group = new Group()
-  for (const mesh of meshes) {
+
+  for (const mesh of [...meshes, ...contours]) {
     group.add(mesh)
   }
 
@@ -156,7 +236,19 @@ onMounted(() => {
 
   function animate() {
     animationFrameId = requestAnimationFrame(animate)
-    group.rotation.y += 0.0005
+    group.rotation.y += mapAndClamp(props.scroll, 0.75, 0.99, 0.0005, 0.001)
+
+    group.scale.x = mapAndClamp(props.scroll, 0, 0.25, 0, 1)
+    group.scale.z = mapAndClamp(props.scroll, 0, 0.25, 0, 1)
+    group.scale.y = mapAndClamp(props.scroll, 0.25, 0.75, 0, 1, Easing.easeInOutQuad)
+
+    group.traverse((obj) => {
+      if (!obj.userData.isFootprint) {
+        return
+      }
+      obj.material.opacity = mapAndClamp(props.scroll, 0.25, 0.50, 0, 1)
+    })
+
     renderer.render(scene, camera)
     if (withControls)
       controls.update()

@@ -30,6 +30,7 @@ header {
   flex-direction: column;
   height: 100vh;
   padding: 96px var(--app-padding) var(--app-gap);
+  background-color: var(--bg-color);
 
   h1 {
     max-width: 25ch;

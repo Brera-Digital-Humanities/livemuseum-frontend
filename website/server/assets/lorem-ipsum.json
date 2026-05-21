@@ -1,0 +1,22 @@
+{
+  "id": "c79cb7af-781e-42ce-b32a-e5d3c3ce3249",
+  "slug": "lorem-ipsum",
+  "editorial_title": "Lorem Ipsum Dolor Sit Amet",
+  "title": "Lorem Ipsum",
+  "address": ["Dolor", "Sit"],
+  "location": [8.4828, 44.3068],
+  "header": {},
+  "intro": "<p> Al momento della sua costituzione questo liceo venne fornito di un’ampia dotazione di strumenti per l’insegnamento della fisica, dotazione che fu successivamente ampliata e ammodernata sino ai primi decenni del ’900. Gli strumenti di tale raccolta ci sono, in gran parte, pervenuti grazie anche alla passione sia dei docenti che si sono succeduti, nel corso degli anni, nell’insegnamento della fisica, sia del personale tecnico. La collezione fornisce un interessantissimo quadro dell’insegnamento scientifico dell’epoca a cavallo fra il XIX e il XX secolo, anche attraverso i registri delle acquisizioni e le descrizioni delle esperienze svolte. Non meno interessante è l’aspetto che il materiale raccolto riveste per lo sviluppo della storia del costume in relazione all’influenza su quest’ultimo delle innovazioni scientifiche e tecniche: telefonia, radiofonia, cinematografia, fotografia, radioscopia ecc. La catalogazione e la sistemazione definitiva del materiale sono state attuate in collaborazione con il Dipartimento di Fisica dell’Università di Genova. </p>",
+  "details": [
+    { "label": "Sito Ufficiale", "content": [{ "to": "http://www.liceochiabrera.it", "label": "www.liceochiabrera.it" }] },
+    {
+      "label": "Indirizzo",
+      "content": [
+        "<p> Via Caboto, 2 - 17100 Savona </p>",
+        { "to": "https://maps.app.goo.gl/4Q9ZrU67TdoV6Pbo9", "label": "Naviga" }
+      ]
+    },
+    { "label": "Telefono", "content": [{ "to": "tel:+39019821277", "label": "+39 019821277" }], "type": "bottom" },
+    { "label": "Email", "content": [{ "to": "mailto:classico@liceochiabrera.it", "label": "classico@liceochiabrera.it" }], "type": "bottom" }
+  ]
+}

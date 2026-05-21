@@ -1,13 +1,17 @@
 <template>
   <header class="record-header">
     <h1 class="title app-padding">
-      {{ editorial_title ?? title }}
+      {{ title }}
     </h1>
     <div class="record-header__labels">
-      <UiBadge v-if="editorial_title" :label="title" />
+      <UiBadge :label="type" />
       <ul>
-        <li v-for="item, key in address" :key>
-          <UiBadge :label="item" />
+        <li v-if="region">
+          <UiBadge :label="region" />
+        </li>
+        <li v-if="province || city">
+          <UiBadge v-if="province && province !== city" :label="province" />
+          <UiBadge v-if="city" :label="city" />
         </li>
       </ul>
     </div>
@@ -15,13 +19,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  title: string
-  // eslint-disable-next-line vue/prop-name-casing
-  editorial_title?: string
-  address: string[]
-  header: { caption?: string }
-}>()
+import type { Record } from '#shared/types'
+
+defineProps<Pick<Record, 'title' | 'type' | 'region' | 'province' | 'city'>>()
 </script>
 
 <style lang="postcss" scoped>

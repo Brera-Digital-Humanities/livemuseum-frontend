@@ -1,52 +1,76 @@
 <template>
   <div>
-    <Primitive :as="pageData.header.image ? RecordHeaderEditorial : RecordHeaderSimple" v-bind="headerProps" />
+    <Primitive :as="pageData.image_url ? RecordHeaderEditorial : RecordHeaderSimple" v-bind="headerProps" />
     <main>
-      <DefineTemplate v-slot="{ item: { label, content } }">
-        <RecordItem :label>
-          <template v-for="value, key in content" :key>
-            <UiButton v-if="typeof value === 'object'" v-bind="value" size="sm" />
-            <span v-else v-html="value" />
-          </template>
-        </RecordItem>
-      </DefineTemplate>
-
-      <section class="app-padding record__intro prose" v-html="pageData.intro" />
+      <section class="app-padding record__intro prose" v-html="pageData.descr" />
       <section class="app-padding app-content" style="margin-top: 48px;">
         <dl class="record__info">
-          <ReuseTemplate v-for="item, key in pageData.details.filter(({ type }) => type !== 'bottom')" :key :item />
+          <RecordItem label="Tipologia">
+            <p v-html="pageData.type" />
+          </RecordItem>
+          <RecordItem label="Indirizzo">
+            <address style="font-style: unset;">
+              {{ pageData.fulladdress }}
+            </address>
+            <UiButton :to="`https://maps.google.com/?q=${pageData.lat},${pageData.lng}`" size="sm" label="Naviga" />
+          </RecordItem>
         </dl>
-        <RecordMap :center="pageData.location" :zoom="14" :marker="pageData.location" />
+        <RecordMap :center="[pageData.lng, pageData.lat]" :zoom="14" :marker="[pageData.lng, pageData.lat]" />
         <dl class="record__info">
-          <ReuseTemplate v-for="item, key in pageData.details.filter(({ type }) => type === 'bottom')" :key :item />
+          <RecordItem v-if="pageData.services?.length" label="Servizi">
+            <UiBadge
+              v-for="value, key in pageData.services"
+              :key
+              size="sm"
+              :label="value"
+            />
+          </RecordItem>
+          <RecordItem v-if="pageData.days_open?.length" label="Giorni di apertura">
+            <UiBadge
+              v-for="value, key in pageData.days_open"
+              :key
+              class="uppercase"
+              size="sm"
+              :label="value"
+            />
+          </RecordItem>
+          <RecordItem v-if="pageData.hours_open" label="Orari di apertura">
+            <p v-html="pageData.hours_open" />
+          </RecordItem>
+          <RecordItem v-if="pageData.tickets_info" label="Biglietti">
+            <p v-html="pageData.tickets_info" />
+          </RecordItem>
+          <RecordItem v-if="pageData.booking_info" label="Prenotazione">
+            <p v-html="pageData.booking_info" />
+          </RecordItem>
         </dl>
       </section>
 
-      <section style="overflow: hidden;">
+      <section v-if="pageData.pictures?.length" style="overflow: hidden;">
         <GalleryOverflow class="app-padding">
-          <figure v-for="item, key in pageData.gallery" :key class="embla__slide">
-            <img :src="item.src" :alt="item.alt">
-            <UiBadge v-if="item.username" as="figcaption" variant="secondary">
-              {{ item.username }}
+          <figure v-for="item, key in pageData.pictures" :key class="embla__slide">
+            <img :src="item.picture">
+            <UiBadge v-if="item.user" as="figcaption" variant="secondary">
+              {{ item.user.username }}
             </UiBadge>
           </figure>
         </GalleryOverflow>
       </section>
 
-      <section ref="editorialWrapperRef" style="position: relative; background-color: var(--bg-color); overflow: hidden;">
+      <!-- <section ref="editorialWrapperRef" style="position: relative; background-color: var(--bg-color); overflow: hidden;">
         <ul v-show="activeId" class="editorial-navigation">
           <li v-for="{ id } in pageData.editorial" :key="snakeCase(id)">
             <UiButton :label="id" :variant="activeId === snakeCase(id) ? 'primary' : 'ghost'" @click="smoothScrollTo(snakeCase(id))" />
           </li>
         </ul>
         <RecordEditorial v-for="value, key in pageData.editorial" :key v-bind="value" />
-      </section>
+      </section> -->
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { snakeCase } from 'scule'
+// import { snakeCase } from 'scule'
 import { RecordHeaderEditorial, RecordHeaderSimple } from '#components'
 
 const route = useRoute('schede-slug')
@@ -56,15 +80,13 @@ if (!data.value)
 
 const pageData = computed(() => data.value!)
 
-const headerProps = reactivePick(pageData.value, 'title', 'editorial_title', 'address', 'header')
+const headerProps = reactivePick(pageData.value, 'title', 'image_url', 'type', 'region', 'province', 'city')
 
 const { setTheme } = useNavigationTheme()
-if (pageData.value.header.image)
+if (pageData.value.image_url)
   setTheme('dark')
 
-const [DefineTemplate, ReuseTemplate] = createReusableTemplate()
-
-const editorialWrapper = useTemplateRef('editorialWrapperRef')
+/* const editorialWrapper = useTemplateRef('editorialWrapperRef')
 const { y } = useWindowScroll()
 const { height } = useWindowSize()
 const { top, bottom } = useElementBounding(editorialWrapper)
@@ -102,7 +124,7 @@ function smoothScrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({
     behavior: 'smooth',
   })
-}
+} */
 </script>
 
 <style lang="postcss" scoped>
@@ -114,6 +136,7 @@ main {
 
 .record__intro,
 .record__storytelling {
+  width: 100%;
   max-width: 65ch;
   margin: 96px auto;
 }

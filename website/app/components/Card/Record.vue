@@ -6,7 +6,7 @@
       </div>
     </slot>
     <UiAspectRatio as="figure" :ratio="4 / 3">
-      <NuxtLink to="/schede/castello-di-torrechiara" class="stretched-link">
+      <NuxtLink :to="`/schede/${slug}`" class="stretched-link">
         <h2 class="title">
           {{ title }}
         </h2>

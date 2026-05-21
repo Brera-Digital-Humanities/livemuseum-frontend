@@ -10,6 +10,7 @@ defineProps<{
 
 <style lang="postcss" scoped>
 div {
+  width: 100%;
   max-width: 65ch;
   margin: 96px auto;
 

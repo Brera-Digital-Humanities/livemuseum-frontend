@@ -1,13 +1,11 @@
 import { $fetch } from 'ofetch'
 
-export const api = $fetch.create({
-  baseURL: 'https://platform.lovemuseum.quivi.it/api/v1',
-  // headers: {
-  //   Authorization: `Bearer ${process.env.ACCESS_TOKEN}`,
-  // }
-})
+/**
+ * Default number of items to return when the `limit` query parameter
+ * is missing or invalid.
+ */
+export const DEFAULT_QUERY_LIMIT = 12
 
-// TODO
-export interface PaginationResult<T> {
-  data: T[]
-}
+export const api = $fetch.create({
+  baseURL: 'https://platform.staging.livemuseum.it/api/v1',
+})

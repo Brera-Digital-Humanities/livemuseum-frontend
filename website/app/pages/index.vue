@@ -4,7 +4,12 @@
       <AppSearch />
     </header>
     <main>
-      <AppBlock divider inline class="app-padding">
+      <AppBlock
+        v-if="data?.types.length"
+        divider
+        inline
+        class="app-padding"
+      >
         <template #header>
           <h2 class="text-small uppercase">
             Tipologia
@@ -13,16 +18,21 @@
 
         <div class="types">
           <UiButton
-            v-for="type in types"
-            :key="type.name"
-            :to="`/schede?type=${type.name}`"
+            v-for="{ label, amount }, key in data.types"
+            :key
+            :to="{ path: '/schede', query: { type: label } }"
             size="xl"
           >
-            <span class="truncate"> {{ type.name }} </span> <sup>({{ type.amount }})</sup>
+            <span class="truncate"> {{ label }} </span> <sup>({{ amount }})</sup>
           </UiButton>
         </div>
       </AppBlock>
-      <AppBlock divider inline class="app-padding">
+      <AppBlock
+        v-if="data?.services.length"
+        divider
+        inline
+        class="app-padding"
+      >
         <template #header>
           <h2 class="text-small uppercase">
             Servizi
@@ -30,15 +40,15 @@
         </template>
         <div class="services">
           <UiButton
-            v-for="service in services"
-            :key="service.name"
-            :to="`/schede?services=${service.name}`"
+            v-for="{ label, amount }, key in data.services"
+            :key
+            :to="{ path: '/schede', query: { services: [label] } }"
             size="sm"
             rounded
             padded
             variant="outline"
           >
-            <span class="truncate"> {{ service.name }} </span> <sup>({{ service.amount }})</sup>
+            <span class="truncate"> {{ label }} </span> <sup>({{ amount }})</sup>
           </UiButton>
         </div>
       </AppBlock>
@@ -80,43 +90,7 @@
 </template>
 
 <script setup lang="ts">
-// const { data: categories } = useFetch('/api/v1/pois/categories', {
-//   baseURL: 'https://platform.lovemuseum.quivi.it',
-// })
-
-const types = ref([
-  { name: 'Archivio', amount: 28 },
-  { name: 'Museo', amount: 9729 },
-  { name: 'Biblioteca', amount: 1239 },
-  { name: 'Monumento', amount: 29 },
-  { name: 'Architettura Civile', amount: 432 },
-  { name: 'Parco Archeologico', amount: 420 },
-  { name: 'Area archeologica', amount: 67 },
-  { name: 'Architettura fortificata', amount: 693 },
-  { name: 'Villa o palazzo di interesse storico o artistico', amount: 419 },
-  { name: 'Parco o giardino di interesse storico o artistico', amount: 421 },
-  { name: 'Chiesa o edificio di culto', amount: 7321 },
-  { name: 'Museo di archeologia industriale', amount: 49 },
-  { name: 'Altro', amount: 801 },
-])
-const services = ref([
-  { name: 'Assistenza Disabili', amount: 28 },
-  { name: 'Audioguide', amount: 9729 },
-  { name: 'Biblioteca', amount: 1239 },
-  { name: 'Bookshop', amount: 29 },
-  { name: 'Didascalie', amount: 432 },
-  { name: 'Fototeca', amount: 420 },
-  { name: 'Guardaroba', amount: 67 },
-  { name: 'Guide e cataloghi', amount: 693 },
-  { name: 'Laboratorio di restauro', amount: 419 },
-  { name: 'Percorsi segnalati', amount: 421 },
-  { name: 'Prestito', amount: 7321 },
-  { name: 'Sala Convegni', amount: 49 },
-  { name: 'Sala didattica', amount: 28 },
-  { name: 'Spazi espositivi', amount: 9729 },
-  { name: 'Visite guidate', amount: 1239 },
-  { name: 'Altro', amount: 29 },
-])
+const { data } = await useFetch('/api/homepage')
 
 const updates = ref([
   { slug: 'Villa-Monastero-un-complesso-eclettico-sul-lago-di-Como', title: 'Villa Monastero: un complesso eclettico sul lago di Como', labels: ['Varenna', 'Lecco', 'Lombardia'] },

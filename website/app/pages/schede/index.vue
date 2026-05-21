@@ -5,7 +5,7 @@
     </header>
     <main id="search-wrapper">
       <AppBlock
-        v-if="records?.types.length"
+        v-if="records?.meta.facets.types.length"
         divider
         inline
         class="app-padding"
@@ -18,7 +18,7 @@
 
         <div class="types">
           <UiToggle
-            v-for="type in records.types"
+            v-for="type in records.meta.facets.types"
             :key="type"
             :model-value="type === activeType"
             size="xl"
@@ -28,7 +28,7 @@
         </div>
       </AppBlock>
       <AppBlock
-        v-if="records?.services.length"
+        v-if="records?.meta.facets.services.length"
         divider
         inline
         class="app-padding"
@@ -40,7 +40,7 @@
         </template>
         <div class="services">
           <UiToggle
-            v-for="service in records.services"
+            v-for="service in records.meta.facets.services"
             :key="service"
             :model-value="activeServices.includes(service)"
             size="sm"
@@ -62,7 +62,7 @@
           v-model:page="page"
           :to="page => ({ query: { ...route.query, page } })"
           :items-per-page
-          :total="records?.total"
+          :total="records?.meta.total"
         />
       </div>
     </main>

@@ -32,7 +32,6 @@
         padded
         variant="outline"
         :icon="{ collection: 'app', name: 'plus' }"
-        style="margin-left: auto;"
         @click="slice = undefined"
       />
     </ul>

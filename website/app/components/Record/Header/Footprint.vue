@@ -60,7 +60,6 @@ header {
     height: 100%;
     z-index: -1;
     background-color: var(--ui-neutral-background);
-    opacity: v-bind(scrollOpacity);
   }
 }
 

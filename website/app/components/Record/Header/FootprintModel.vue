@@ -236,7 +236,9 @@ onMounted(() => {
 
   function animate() {
     animationFrameId = requestAnimationFrame(animate)
-    group.rotation.y += mapAndClamp(props.scroll, 0.75, 0.99, 0.0005, 0.001)
+    group.rotation.y
+
+      += mapAndClamp(props.scroll, 0.5, 1, 0.01, 0.00075, Easing.easeOutQuad)
 
     group.scale.x = mapAndClamp(props.scroll, 0, 0.25, 0, 1)
     group.scale.z = mapAndClamp(props.scroll, 0, 0.25, 0, 1)

@@ -38,7 +38,11 @@ defineProps<{
 const el = useTemplateRef('el')
 const { height } = useElementSize(el)
 const { y } = useWindowScroll()
-const scrollPercentage = computed(() => Math.max(0, Math.min(y.value / (height.value / 2) * 100, 100)) / 100)
+const scrollPercentage = computed(() => {
+  if (!height.value)
+    return 0
+  return Math.max(0, Math.min(y.value / (height.value / 2) * 100, 100)) / 100
+})
 </script>
 
 <style lang="postcss" scoped>

@@ -7,7 +7,7 @@
 </script>
 
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
+import { until, useElementSize } from '@vueuse/core'
 import { AmbientLight, Box3, BufferGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshPhongMaterial, Path, PerspectiveCamera, Scene, Shape, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
@@ -39,7 +39,7 @@ const props = defineProps<{
   scroll: number
 }>()
 
-const canvas = ref<HTMLCanvasElement>()
+const canvas = useTemplateRef<HTMLDivElement>('canvas')
 const { width, height } = useElementSize(canvas)
 
 const withControls = false
@@ -73,7 +73,7 @@ const parseFootprint = (el: Footprint) => {
 
 const createShapeContour = (shape, color = 0xFFFFFF) => {
   const group = new Group()
-  const material = new LineBasicMaterial({ color })
+  const material = new LineBasicMaterial({ color, transparent: true, opacity: 0 })
 
   const outerPoints = shape.getPoints()
   const outerGeometry = new BufferGeometry().setFromPoints(outerPoints)
@@ -160,7 +160,7 @@ function setupScene() {
 
   renderer = new WebGLRenderer({ antialias: true, alpha: true })
   renderer.setSize(width.value, height.value)
-  canvas.value.appendChild(renderer.domElement)
+  canvas.value!.appendChild(renderer.domElement)
 
   if (withControls)
     controls = new OrbitControls(camera, renderer.domElement)
@@ -201,7 +201,7 @@ const mapAndClamp = (x, minIn, maxIn, minOut, maxOut, easingFn = Easing.linear) 
 
 let animationFrameId
 
-onMounted(() => {
+onMounted(async () => {
   const buildingData = parseFootprint(props.footprint)
 
   const shapes = makeShapes(buildingData)
@@ -209,7 +209,23 @@ onMounted(() => {
   const meshes = extrudeBuilding(buildingData, shapes)
   const contours = traceContours(shapes)
 
+  await nextTick()
+
+  if (!canvas.value)
+    return
+
+  if (width.value === 0 || height.value === 0)
+    await until(() => width.value > 0 && height.value > 0).toBe(true)
+
   setupScene()
+
+  watch([width, height], ([w, h]) => {
+    if (!renderer || !camera || w === 0 || h === 0)
+      return
+    renderer.setSize(w, h)
+    camera.aspect = w / h
+    camera.updateProjectionMatrix()
+  })
 
   const group = new Group()
 
@@ -235,15 +251,14 @@ onMounted(() => {
     animationFrameId = requestAnimationFrame(animate)
     group.rotation.y += mapAndClamp(props.scroll, 0.5, 1, 0.01, 0.00075, Easing.easeOutQuad)
 
-    group.scale.x = mapAndClamp(props.scroll, 0, 0.25, 0, 1)
-    group.scale.z = mapAndClamp(props.scroll, 0, 0.25, 0, 1)
-    group.scale.y = mapAndClamp(props.scroll, 0.25, 0.75, 0, 1, Easing.easeInOutQuad)
+    group.scale.x = mapAndClamp(props.scroll, 0, 0.25, 0.8, 1)
+    group.scale.z = mapAndClamp(props.scroll, 0, 0.25, 0.8, 1)
+    group.scale.y = mapAndClamp(props.scroll, 0.25, 0.75, 0.8, 1, Easing.easeInOutQuad)
 
+    const opacity = mapAndClamp(props.scroll, 0.25, 0.50, 0, 1)
     group.traverse((obj) => {
-      if (!obj.userData.isFootprint) {
-        return
-      }
-      obj.material.opacity = mapAndClamp(props.scroll, 0.25, 0.50, 0, 1)
+      if (obj.material)
+        obj.material.opacity = opacity
     })
 
     renderer.render(scene, camera)

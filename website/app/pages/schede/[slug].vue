@@ -1,6 +1,7 @@
 <template>
   <div>
-    <Primitive :as="headerComponent" v-bind="headerProps" />
+    <component :is="headerComponent" v-bind="headerProps" />
+
     <main>
       <DefineTemplate v-slot="{ item: { label, content } }">
         <RecordItem :label>

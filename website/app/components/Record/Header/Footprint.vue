@@ -1,5 +1,5 @@
 <template>
-  <header ref="el" class="dark record-header">
+  <header ref="el" class="record-header">
     <div class="record-header__container">
       <h1 class="title app-padding">
         {{ editorial_title ?? title }}
@@ -14,11 +14,11 @@
       >
         <RecordHeaderFootprintModel :scroll="scrollPercentage" :footprint="header.footprint" />
       </div>
-      <div class="record-header__labels" :style="{ transform: `translateY(-${height * 2 * scrollPercentage}%)`, opacity: Math.max(1 - (Number(scrollPercentage) * 4), 0) }">
-        <UiBadge v-if="editorial_title" :label="title" />
+      <div class="record-header__labels" :style="{ opacity: Math.max(1 - (Number(scrollPercentage) * 4), 0) }">
+        <UiBadge v-if="editorial_title" :label="title" variant="secondary" />
         <ul>
           <li v-for="item, key in address" :key>
-            <UiBadge :label="item" />
+            <UiBadge :label="item" variant="secondary" />
           </li>
         </ul>
       </div>
@@ -59,7 +59,7 @@ header {
     width: 100%;
     height: 100%;
     z-index: -1;
-    background-color: var(--ui-neutral-background);
+    background-color: var(--bg-color);
   }
 }
 
@@ -104,7 +104,7 @@ header {
         right: 0;
         bottom: 0;
       }
-      background-color: var(--black-a3);
+      background-color: var(--bg-color);
     }
 
     @media (min-width: 768px) {

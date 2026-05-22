@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
-import { AmbientLight, Box3, BufferGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshPhongMaterial, OrthographicCamera, Path, PerspectiveCamera, Scene, Shape, Vector3, WebGLRenderer } from 'three'
+import { AmbientLight, Box3, BufferGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshPhongMaterial, Path, PerspectiveCamera, Scene, Shape, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
 export interface Coords {
@@ -38,9 +38,6 @@ const props = defineProps<{
   footprint: Footprint
   scroll: number
 }>()
-
-const { setTheme } = useNavigationTheme()
-setTheme('dark')
 
 const canvas = ref<HTMLCanvasElement>()
 const { width, height } = useElementSize(canvas)
@@ -134,7 +131,7 @@ const makeShapes = (buildingData) => {
   })
 }
 
-const traceContours = shapes => shapes.map(shape => createShapeContour(shape))
+const traceContours = shapes => shapes.map(shape => createShapeContour(shape, 0xE35B97))
 
 const extrudeBuilding = (buildingData, shapes) => {
   const { properties } = buildingData
@@ -169,13 +166,13 @@ function setupScene() {
     controls = new OrbitControls(camera, renderer.domElement)
 
   // Add lighting
-  const light = new DirectionalLight(0xECE2D7, 1.9)
+  const light = new DirectionalLight(0xECE2D7, 2)
   light.position.set(0, 100, 0)
 
-  const light2 = new DirectionalLight(0xC94982, 1.9)
+  const light2 = new DirectionalLight(0xC94982, 2)
   light2.position.set(50, 50, 0)
 
-  scene.add(light, light2, new AmbientLight(0xF0F0F0, 1.4), new AmbientLight(0xC94982, 0.9))
+  scene.add(light, light2, new AmbientLight(0xF0F0F0, 1.5), new AmbientLight(0xC94982, 1))
 
   camera.position.set(75, 75, 75)
   camera.updateProjectionMatrix()

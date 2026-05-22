@@ -2,10 +2,6 @@
   <div ref="canvas" class="footprint" />
 </template>
 
-<script lang="ts">
-
-</script>
-
 <script setup lang="ts">
 import { until, useElementSize } from '@vueuse/core'
 import { AmbientLight, Box3, BufferGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshPhongMaterial, Path, PerspectiveCamera, Scene, Shape, Vector3, WebGLRenderer } from 'three'
@@ -71,26 +67,18 @@ const parseFootprint = (el: Footprint) => {
   }
 }
 
-const createShapeContour = (shape, color = 0xFFFFFF) => {
+const createShapeContour = (shape, color = 0xE35B97) => {
   const group = new Group()
-  const material = new LineBasicMaterial({ color, transparent: true, opacity: 0 })
+  const material = new LineBasicMaterial({ color, transparent: true, opacity: 0, depthTest: false })
 
-  const outerPoints = shape.getPoints()
-  const outerGeometry = new BufferGeometry().setFromPoints(outerPoints)
-
-  const outerLine = new LineLoop(outerGeometry, material)
-  outerLine.rotation.x = -Math.PI / 2
-  group.add(outerLine)
-
-  if (shape.holes && shape.holes.length > 0) {
-    shape.holes.forEach((hole) => {
-      const holePoints = hole.getPoints()
-      const holeGeometry = new BufferGeometry().setFromPoints(holePoints)
-      const holeLine = new LineLoop(holeGeometry, material)
-      holeLine.rotation.x = -Math.PI / 2
-      group.add(holeLine)
-    })
+  const addLine = (points: any) => {
+    const line = new LineLoop(new BufferGeometry().setFromPoints(points), material)
+    line.rotation.x = -Math.PI / 2
+    group.add(line)
   }
+
+  addLine(shape.getPoints())
+  shape.holes?.forEach((hole: any) => addLine(hole.getPoints()))
   return group
 }
 
@@ -145,7 +133,6 @@ const extrudeBuilding = (buildingData, shapes) => {
 
     const mesh = new Mesh(geometry, footprintMaterial)
     mesh.rotation.x = -Math.PI / 2 // Lay flat
-    mesh.userData.isFootprint = true
     return mesh
   })
 }
@@ -186,10 +173,8 @@ const clamp = (value, min, max) => Math.max(min, Math.min(value, max))
 
 const Easing = {
   linear: t => t,
-  easeInQuad: t => t * t,
   easeOutQuad: t => t * (2 - t),
   easeInOutQuad: t => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t,
-  easeOutCubic: t => (--t) * t * t + 1,
 }
 
 const mapAndClamp = (x, minIn, maxIn, minOut, maxOut, easingFn = Easing.linear) => {
@@ -228,32 +213,21 @@ onMounted(async () => {
   })
 
   const group = new Group()
+  group.add(...meshes, ...contours)
 
-  for (const mesh of [...meshes, ...contours]) {
-    group.add(mesh)
-  }
-
-  // 1. Calculate the bounding box of the group
-  const box = new Box3().setFromObject(group)
   const center = new Vector3()
-  box.getCenter(center)
-
-  // 2. Offset every mesh inside the group by the negative center
-  group.children.forEach((mesh) => {
-    mesh.position.x -= center.x
-    mesh.position.y -= center.y
-    mesh.position.z -= center.z
-  })
+  new Box3().setFromObject(group).getCenter(center)
+  group.children.forEach(mesh => mesh.position.sub(center))
 
   scene.add(group)
 
   function animate() {
     animationFrameId = requestAnimationFrame(animate)
-    group.rotation.y += mapAndClamp(props.scroll, 0.5, 1, 0.01, 0.00075, Easing.easeOutQuad)
+    group.rotation.y += mapAndClamp(props.scroll, 0.5, 1, 0.005, 0.000375, Easing.easeOutQuad)
 
     group.scale.x = mapAndClamp(props.scroll, 0, 0.25, 0.8, 1)
     group.scale.z = mapAndClamp(props.scroll, 0, 0.25, 0.8, 1)
-    group.scale.y = mapAndClamp(props.scroll, 0.25, 0.75, 0.8, 1, Easing.easeInOutQuad)
+    group.scale.y = mapAndClamp(props.scroll, 0.25, 0.75, 0, 1, Easing.easeInOutQuad)
 
     const opacity = mapAndClamp(props.scroll, 0.25, 0.50, 0, 1)
     group.traverse((obj) => {

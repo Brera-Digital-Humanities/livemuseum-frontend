@@ -5,16 +5,10 @@
         {{ editorial_title ?? title }}
       </h1>
 
-      <div
-        class="record-header-cover"
-        :style="{
-          opacity: Number.isNaN(scrollPercentage) ? 0 : 1,
-        }"
-        data-allow-mismatch="style"
-      >
+      <div class="record-header-cover">
         <RecordHeaderFootprintModel :scroll="scrollPercentage" :footprint="header.footprint" />
       </div>
-      <div class="record-header__labels" :style="{ opacity: Math.max(1 - (Number(scrollPercentage) * 4), 0) }">
+      <div class="record-header__labels" :style="{ opacity: Math.max(1 - scrollPercentage * 4, 0) }">
         <UiBadge v-if="editorial_title" :label="title" variant="secondary" />
         <ul>
           <li v-for="item, key in address" :key>
@@ -38,17 +32,19 @@ defineProps<{
 const el = useTemplateRef('el')
 const { height } = useElementSize(el)
 const { y } = useWindowScroll()
+const { height: windowHeight } = useWindowSize()
 const scrollPercentage = computed(() => {
-  if (!height.value)
+  const range = height.value - windowHeight.value
+  if (range <= 0)
     return 0
-  return Math.max(0, Math.min(y.value / (height.value / 2) * 100, 100)) / 100
+  return Math.max(0, Math.min(y.value / range, 1))
 })
 </script>
 
 <style lang="postcss" scoped>
 header {
   position: relative;
-  height: 200vh;
+  height: 160vh;
   color: var(--ui-neutral-text);
   &::before {
     content: '';
@@ -92,7 +88,7 @@ header {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: calc(100% - var(--app-padding) * 2);
+    width: 100%;
     height: calc(100% - var(--app-gap) * 2);
     transform: translate(-50%, -50%);
     transition: all 200ms ease-out;

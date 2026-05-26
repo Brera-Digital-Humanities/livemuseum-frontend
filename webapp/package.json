@@ -1,5 +1,5 @@
 {
-  "name": "@livemuseum/app",
+  "name": "@livemuseum/webapp",
   "type": "module",
   "description": "",
   "scripts": {

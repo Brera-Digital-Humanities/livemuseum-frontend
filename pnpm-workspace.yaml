@@ -1,9 +1,13 @@
+minimumReleaseAgeExclude:
+  - '@vue/language-core@3.3.2'
+  - vue-tsc@3.3.2
 shamefullyHoist: true
 shellEmulator: true
 trustPolicy: no-downgrade
 trustPolicyExclude:
   - chokidar@4.0.3
   - semver@6.3.1
+  - tinyexec@1.2.2
 packages:
   - app
   - ui

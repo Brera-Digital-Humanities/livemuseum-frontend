@@ -19,9 +19,9 @@
 </template>
 
 <script setup lang="ts">
-import type { Record } from '#shared/types'
+import type { DatabaseRecord } from '#shared/types'
 
-defineProps<Pick<Record, 'title' | 'type' | 'region' | 'province' | 'city'>>()
+defineProps<Pick<DatabaseRecord, 'title' | 'type' | 'region' | 'province' | 'city'>>()
 </script>
 
 <style lang="postcss" scoped>

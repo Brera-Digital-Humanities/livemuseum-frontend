@@ -19,7 +19,7 @@ interface Picture {
   // bookmarks
 }
 
-export interface Record {
+export interface DatabaseRecord {
   id: number
   id_opendata: string
   code: string

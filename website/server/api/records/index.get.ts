@@ -1,7 +1,7 @@
-import type { Record } from '#shared/types'
+import type { DatabaseRecord } from '#shared/types'
 
 export default defineCachedEventHandler(async (_event) => {
-  const { data } = await api<{ data: Record[] }>('/pois/all', {
+  const { data } = await api<{ data: DatabaseRecord[] }>('/pois/all', {
     headers: {
       'X-Api-Key': process.env.NUXT_API_SECRET!,
     },

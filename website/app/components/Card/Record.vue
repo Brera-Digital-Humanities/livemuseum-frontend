@@ -39,9 +39,9 @@
 </template>
 
 <script setup lang="ts">
-import type { Record } from '#shared/types'
+import type { DatabaseRecord } from '#shared/types'
 
-const props = defineProps<Record>()
+const props = defineProps<DatabaseRecord>()
 
 const address = computed(() => {
   const parts: string[] = []

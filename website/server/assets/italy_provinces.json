@@ -1,0 +1,430 @@
+[
+  {
+    "sigla": "AG",
+    "provincia": "Agrigento"
+  },
+  {
+    "sigla": "AL",
+    "provincia": "Alessandria"
+  },
+  {
+    "sigla": "AN",
+    "provincia": "Ancona"
+  },
+  {
+    "sigla": "AO",
+    "provincia": "Aosta"
+  },
+  {
+    "sigla": "AP",
+    "provincia": "Ascoli Piceno"
+  },
+  {
+    "sigla": "AQ",
+    "provincia": "L'Aquila"
+  },
+  {
+    "sigla": "AR",
+    "provincia": "Arezzo"
+  },
+  {
+    "sigla": "AT",
+    "provincia": "Asti"
+  },
+  {
+    "sigla": "AV",
+    "provincia": "Avellino"
+  },
+  {
+    "sigla": "BA",
+    "provincia": "Bari"
+  },
+  {
+    "sigla": "BG",
+    "provincia": "Bergamo"
+  },
+  {
+    "sigla": "BI",
+    "provincia": "Biella"
+  },
+  {
+    "sigla": "BL",
+    "provincia": "Belluno"
+  },
+  {
+    "sigla": "BN",
+    "provincia": "Benevento"
+  },
+  {
+    "sigla": "BO",
+    "provincia": "Bologna"
+  },
+  {
+    "sigla": "BR",
+    "provincia": "Brindisi"
+  },
+  {
+    "sigla": "BS",
+    "provincia": "Brescia"
+  },
+  {
+    "sigla": "BT",
+    "provincia": "Barletta-Andria-Trani"
+  },
+  {
+    "sigla": "BZ",
+    "provincia": "Bolzano"
+  },
+  {
+    "sigla": "CA",
+    "provincia": "Cagliari"
+  },
+  {
+    "sigla": "CB",
+    "provincia": "Campobasso"
+  },
+  {
+    "sigla": "CE",
+    "provincia": "Caserta"
+  },
+  {
+    "sigla": "CH",
+    "provincia": "Chieti"
+  },
+  {
+    "sigla": "CL",
+    "provincia": "Caltanissetta"
+  },
+  {
+    "sigla": "CN",
+    "provincia": "Cuneo"
+  },
+  {
+    "sigla": "CO",
+    "provincia": "Como"
+  },
+  {
+    "sigla": "CR",
+    "provincia": "Cremona"
+  },
+  {
+    "sigla": "CS",
+    "provincia": "Cosenza"
+  },
+  {
+    "sigla": "CT",
+    "provincia": "Catania"
+  },
+  {
+    "sigla": "CZ",
+    "provincia": "Catanzaro"
+  },
+  {
+    "sigla": "EN",
+    "provincia": "Enna"
+  },
+  {
+    "sigla": "FC",
+    "provincia": "Forlì-Cesena"
+  },
+  {
+    "sigla": "FE",
+    "provincia": "Ferrara"
+  },
+  {
+    "sigla": "FG",
+    "provincia": "Foggia"
+  },
+  {
+    "sigla": "FI",
+    "provincia": "Firenze"
+  },
+  {
+    "sigla": "FM",
+    "provincia": "Fermo"
+  },
+  {
+    "sigla": "FR",
+    "provincia": "Frosinone"
+  },
+  {
+    "sigla": "GE",
+    "provincia": "Genova"
+  },
+  {
+    "sigla": "GO",
+    "provincia": "Gorizia"
+  },
+  {
+    "sigla": "GR",
+    "provincia": "Grosseto"
+  },
+  {
+    "sigla": "IM",
+    "provincia": "Imperia"
+  },
+  {
+    "sigla": "IS",
+    "provincia": "Isernia"
+  },
+  {
+    "sigla": "KR",
+    "provincia": "Crotone"
+  },
+  {
+    "sigla": "LC",
+    "provincia": "Lecco"
+  },
+  {
+    "sigla": "LE",
+    "provincia": "Lecce"
+  },
+  {
+    "sigla": "LI",
+    "provincia": "Livorno"
+  },
+  {
+    "sigla": "LO",
+    "provincia": "Lodi"
+  },
+  {
+    "sigla": "LT",
+    "provincia": "Latina"
+  },
+  {
+    "sigla": "LU",
+    "provincia": "Lucca"
+  },
+  {
+    "sigla": "MB",
+    "provincia": "Monza e della Brianza"
+  },
+  {
+    "sigla": "MC",
+    "provincia": "Macerata"
+  },
+  {
+    "sigla": "ME",
+    "provincia": "Messina"
+  },
+  {
+    "sigla": "MI",
+    "provincia": "Milano"
+  },
+  {
+    "sigla": "MN",
+    "provincia": "Mantova"
+  },
+  {
+    "sigla": "MO",
+    "provincia": "Modena"
+  },
+  {
+    "sigla": "MS",
+    "provincia": "Massa e Carrara"
+  },
+  {
+    "sigla": "MT",
+    "provincia": "Matera"
+  },
+  {
+    "sigla": "NA",
+    "provincia": "Napoli"
+  },
+  {
+    "sigla": "NO",
+    "provincia": "Novara"
+  },
+  {
+    "sigla": "NU",
+    "provincia": "Nuoro"
+  },
+  {
+    "sigla": "OR",
+    "provincia": "Oristano"
+  },
+  {
+    "sigla": "PA",
+    "provincia": "Palermo"
+  },
+  {
+    "sigla": "PC",
+    "provincia": "Piacenza"
+  },
+  {
+    "sigla": "PD",
+    "provincia": "Padova"
+  },
+  {
+    "sigla": "PE",
+    "provincia": "Pescara"
+  },
+  {
+    "sigla": "PG",
+    "provincia": "Perugia"
+  },
+  {
+    "sigla": "PI",
+    "provincia": "Pisa"
+  },
+  {
+    "sigla": "PN",
+    "provincia": "Pordenone"
+  },
+  {
+    "sigla": "PO",
+    "provincia": "Prato"
+  },
+  {
+    "sigla": "PR",
+    "provincia": "Parma"
+  },
+  {
+    "sigla": "PT",
+    "provincia": "Pistoia"
+  },
+  {
+    "sigla": "PU",
+    "provincia": "Pesaro e Urbino"
+  },
+  {
+    "sigla": "PV",
+    "provincia": "Pavia"
+  },
+  {
+    "sigla": "PZ",
+    "provincia": "Potenza"
+  },
+  {
+    "sigla": "RA",
+    "provincia": "Ravenna"
+  },
+  {
+    "sigla": "RC",
+    "provincia": "Reggio Calabria"
+  },
+  {
+    "sigla": "RE",
+    "provincia": "Reggio Emilia"
+  },
+  {
+    "sigla": "RG",
+    "provincia": "Ragusa"
+  },
+  {
+    "sigla": "RI",
+    "provincia": "Rieti"
+  },
+  {
+    "sigla": "RM",
+    "provincia": "Roma"
+  },
+  {
+    "sigla": "RN",
+    "provincia": "Rimini"
+  },
+  {
+    "sigla": "RO",
+    "provincia": "Rovigo"
+  },
+  {
+    "sigla": "SA",
+    "provincia": "Salerno"
+  },
+  {
+    "sigla": "SI",
+    "provincia": "Siena"
+  },
+  {
+    "sigla": "SO",
+    "provincia": "Sondrio"
+  },
+  {
+    "sigla": "SP",
+    "provincia": "La spezia"
+  },
+  {
+    "sigla": "SR",
+    "provincia": "Siracusa"
+  },
+  {
+    "sigla": "SS",
+    "provincia": "Sassari"
+  },
+  {
+    "sigla": "SU",
+    "provincia": "Sud Sardegna"
+  },
+  {
+    "sigla": "SV",
+    "provincia": "Savona"
+  },
+  {
+    "sigla": "TA",
+    "provincia": "Taranto"
+  },
+  {
+    "sigla": "TE",
+    "provincia": "Teramo"
+  },
+  {
+    "sigla": "TN",
+    "provincia": "Trento"
+  },
+  {
+    "sigla": "TO",
+    "provincia": "Torino"
+  },
+  {
+    "sigla": "TP",
+    "provincia": "Trapani"
+  },
+  {
+    "sigla": "TR",
+    "provincia": "Terni"
+  },
+  {
+    "sigla": "TS",
+    "provincia": "Trieste"
+  },
+  {
+    "sigla": "TV",
+    "provincia": "Treviso"
+  },
+  {
+    "sigla": "UD",
+    "provincia": "Udine"
+  },
+  {
+    "sigla": "VA",
+    "provincia": "Varese"
+  },
+  {
+    "sigla": "VB",
+    "provincia": "Verbano Cusio Ossola"
+  },
+  {
+    "sigla": "VC",
+    "provincia": "Vercelli"
+  },
+  {
+    "sigla": "VE",
+    "provincia": "Venezia"
+  },
+  {
+    "sigla": "VI",
+    "provincia": "Vicenza"
+  },
+  {
+    "sigla": "VR",
+    "provincia": "Verona"
+  },
+  {
+    "sigla": "VT",
+    "provincia": "Viterbo"
+  },
+  {
+    "sigla": "VV",
+    "provincia": "Vibo Valentia"
+  }
+]

@@ -1,4 +1,4 @@
-import type { Record } from '#shared/types'
+import type { DatabaseRecord } from '#shared/types'
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Slug non valido' })
 
   try {
-    const poi = await api<Record>(`/pois/${slug}/view`)
+    const poi = await api<DatabaseRecord>(`/pois/${slug}/view`)
     return poi
   }
   catch (error) {

@@ -38,9 +38,9 @@
 </template>
 
 <script setup lang="ts">
-import type { Record } from '#shared/types'
+import type { DatabaseRecord } from '#shared/types'
 
-defineProps<Pick<Record, 'title' | 'image_url' | 'type' | 'region' | 'province' | 'city'>>()
+defineProps<Pick<DatabaseRecord, 'title' | 'image_url' | 'type' | 'region' | 'province' | 'city'>>()
 
 const el = useTemplateRef('el')
 const container = useTemplateRef('containerRef')

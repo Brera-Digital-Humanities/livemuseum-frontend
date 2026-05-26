@@ -5,6 +5,28 @@
     </header>
     <main id="search-wrapper">
       <AppBlock
+        v-if="records?.meta.facets.location"
+        divider
+        inline
+        class="app-padding"
+      >
+        <template #header>
+          <h2 class="text-small uppercase">
+            Localizzazione
+          </h2>
+        </template>
+
+        <div class="location">
+          {{ records.meta.facets.location.provincia ? `Provincia di ${records.meta.facets.location.provincia}` : records.meta.facets.location.regione || records.meta.facets.location.comune }}
+          <UiButton
+            :to="{ query: { ...route.query, location: undefined, page: undefined } }"
+            variant="accent"
+            label="Rimuovi"
+            icon="cross"
+          />
+        </div>
+      </AppBlock>
+      <AppBlock
         v-if="records?.meta.facets.types.length"
         divider
         inline
@@ -88,6 +110,7 @@ const activeServices = computed(() => {
     return []
   return (Array.isArray(route.query.services) ? route.query.services : [route.query.services]).map(String)
 })
+const activeLocation = computed(() => route.query.location ? String(route.query.location) : undefined)
 
 const page = computed(() => {
   const p = Number.parseInt(String(route.query.page))
@@ -101,6 +124,7 @@ const { data: records } = await useFetch('/api/search', {
     q,
     type: activeType,
     services: activeServices,
+    location: activeLocation,
   },
 })
 
@@ -145,6 +169,12 @@ header {
   justify-content: center;
   min-height: clamp(384px, 50vh, 640px);
   padding-top: 64px;
+}
+
+.location {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .types,

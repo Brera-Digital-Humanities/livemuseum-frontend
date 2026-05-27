@@ -5,11 +5,12 @@ interface UserData {
   // badges
 }
 
-interface Picture {
+export interface Picture {
   id: number
   poi_id: number
   user: UserData
   picture: string
+  alt: string
   created_at: string
   // likes_num:
   // bookmarks_num:

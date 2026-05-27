@@ -1,4 +1,4 @@
-import type { Place } from '~/types/place'
+import type { Place } from '#shared/types/place'
 
 export const usePlaces = () => {
   const places = useState<Place[]>('places:list', () => [])

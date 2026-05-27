@@ -1,7 +1,7 @@
 <template>
   <div class="list">
     <div v-if="candidates.length === 0" class="empty">
-      <p>Nessun luogo nel raggio di 50 m.</p>
+      <p>Nessun luogo nel raggio di {{ RULES.CANDIDATES_RADIUS_M }} m.</p>
       <UiButton
         variant="outline"
         size="md"
@@ -46,6 +46,7 @@
 
 <script setup lang="ts">
 import type { CandidatePlace } from '~/composables/usePlaceMatch'
+import { RULES } from '~/utils/rules'
 
 const props = defineProps<{
   candidates: CandidatePlace[]
@@ -66,7 +67,7 @@ function chipFor(p: CandidatePlace): { label: string, kind: 'preselect' | 'unloc
   if (p.id === props.unlockableInRangeId && p.schedaType === 'unlockable') {
     return { label: 'da sbloccare', kind: 'unlock' }
   }
-  if (p.distance <= 10 && p.id === props.selectedId) {
+  if (p.distance <= RULES.STRONG_MATCH_M && p.id === props.selectedId) {
     return { label: 'preselezionato', kind: 'preselect' }
   }
   return null

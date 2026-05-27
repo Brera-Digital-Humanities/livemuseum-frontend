@@ -85,6 +85,7 @@
 <script setup lang="ts">
 import { extractExifGps } from '~/composables/useExif'
 import { heicToJpeg, isHeic } from '~/utils/heic'
+import { PHOTO_MAX_BYTES, RULES } from '~/utils/rules'
 
 definePageMeta({ name: 'capture' })
 
@@ -158,8 +159,8 @@ onChange(async (files) => {
   if (files.length > 1)
     showToast('Solo una foto alla volta')
   const file = files[0]!
-  if (file.size > 10 * 1024 * 1024) {
-    uploadAlert.value = 'Il file supera 10 MB.'
+  if (file.size > PHOTO_MAX_BYTES) {
+    uploadAlert.value = `Il file supera ${RULES.PHOTO_MAX_MB} MB.`
     return
   }
   busy.value = true

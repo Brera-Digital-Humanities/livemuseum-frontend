@@ -1,4 +1,4 @@
-import type { GpsFix } from '~/types/capture'
+import type { GpsFix } from '#shared/types/capture'
 
 export async function extractExifGps(file: File | Blob): Promise<GpsFix | null> {
   const exifr = await import('exifr')

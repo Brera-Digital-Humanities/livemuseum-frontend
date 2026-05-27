@@ -1,8 +1,7 @@
-import type { GpsFix } from '~/types/capture'
+import type { GpsFix } from '#shared/types/capture'
+import { RULES } from '~/utils/rules'
 
 export type GeoStatus = 'idle' | 'requesting' | 'active' | 'denied' | 'unavailable' | 'low-accuracy'
-
-const ACCURACY_THRESHOLD_M = 50
 
 export const useAppGeolocation = () => {
   const fix = useState<GpsFix | null>('geo:fix', () => null)
@@ -36,7 +35,7 @@ export const useAppGeolocation = () => {
             accuracy: pos.coords.accuracy,
             timestamp: pos.timestamp,
           }
-          status.value = pos.coords.accuracy > ACCURACY_THRESHOLD_M ? 'low-accuracy' : 'active'
+          status.value = pos.coords.accuracy > RULES.GPS_ACCURACY_THRESHOLD_M ? 'low-accuracy' : 'active'
           if (!resolved) {
             resolved = true
             resolve()

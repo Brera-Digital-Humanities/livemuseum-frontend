@@ -34,7 +34,7 @@
         />
       </div>
       <p class="hint">
-        Puoi spostare il pin per maggiore precisione (max 30 m).
+        Puoi spostare il pin per maggiore precisione (max {{ RULES.PIN_DRAG_MAX_M }} m).
         <span v-if="pinDistanceFromOrigin > 0" class="hint-meta">
           spostamento: {{ Math.round(pinDistanceFromOrigin) }} m
         </span>
@@ -43,7 +43,7 @@
 
     <section class="block">
       <div class="caplet">
-        candidati entro 50 m
+        candidati entro {{ RULES.CANDIDATES_RADIUS_M }} m
       </div>
       <CandidateList
         :candidates="candidates"
@@ -81,6 +81,8 @@
 </template>
 
 <script setup lang="ts">
+import { RULES } from '~/utils/rules'
+
 definePageMeta({ name: 'capture-confirm' })
 
 const session = useCaptureSession()
@@ -121,7 +123,7 @@ function onMapMove(c: { lat: number, lng: number }) {
   session.updatePinPosition(c)
 }
 function onMapClamp() {
-  showToast('Limite massimo 30 m dalla posizione originale')
+  showToast(`Limite massimo ${RULES.PIN_DRAG_MAX_M} m dalla posizione originale`)
 }
 function onCancel() {
   session.reset()

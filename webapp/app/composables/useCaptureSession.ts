@@ -1,7 +1,8 @@
-import type { CaptureSession, GpsFix } from '~/types/capture'
-import type { Post } from '~/types/post'
+import type { CaptureSession, GpsFix } from '#shared/types/capture'
+import type { Post } from '#shared/types/post'
 import { compressImage } from '~/utils/blob'
 import { distanceMeters } from '~/utils/haversine'
+import { RULES } from '~/utils/rules'
 
 function emptySession(): CaptureSession {
   return {
@@ -47,7 +48,7 @@ export const useCaptureSession = () => {
   }
 
   function setCaption(text: string) {
-    session.value.caption = text.slice(0, 500)
+    session.value.caption = text.slice(0, RULES.CAPTION_MAX_CHARS)
   }
 
   function setPrivacy(p: 'public' | 'private') {
@@ -73,7 +74,7 @@ export const useCaptureSession = () => {
     return distanceMeters(o, c)
   })
 
-  const pinIsWithinRadius = computed(() => pinDistanceFromOrigin.value <= 30)
+  const pinIsWithinRadius = computed(() => pinDistanceFromOrigin.value <= RULES.PIN_DRAG_MAX_M)
 
   async function publish(): Promise<Post> {
     if (!canPublish.value)
@@ -83,20 +84,20 @@ export const useCaptureSession = () => {
     const place = places.getById(session.value.selectedPlaceId!)
     const current = session.value.currentCoords!
 
-    const triggeredUnlock
+    const isFirstPhoto
       = place?.schedaType === 'unlockable'
-        && distanceMeters(current, place.coords) <= 20
+        && distanceMeters(current, place.coordinates) <= RULES.UNLOCK_RADIUS_M
 
     const compressed = await compressImage(session.value.photoBlob!)
 
     const post: Post = {
       id: crypto.randomUUID(),
       placeId: session.value.selectedPlaceId!,
-      coords: current,
+      exifGps: current,
       caption: session.value.caption,
       privacy: session.value.privacy,
       createdAt: new Date().toISOString(),
-      triggeredUnlock,
+      isFirstPhoto,
     }
 
     await posts.add(post, compressed)

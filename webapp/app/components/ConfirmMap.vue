@@ -8,6 +8,7 @@ import type { CandidatePlace } from '~/composables/usePlaceMatch'
 import maplibregl, { LngLat } from 'maplibre-gl'
 import { distanceMeters, pointAtMaxRadius } from '~/utils/haversine'
 import { circlePolygonGeoJSON, osmRasterStyle } from '~/utils/mapStyle'
+import { RULES } from '~/utils/rules'
 
 const props = defineProps<{
   origin: { lat: number, lng: number }
@@ -22,7 +23,7 @@ const emit = defineEmits<{
   clamp: []
 }>()
 
-const MAX = computed(() => props.maxRadiusMeters ?? 30)
+const MAX = computed(() => props.maxRadiusMeters ?? RULES.PIN_DRAG_MAX_M)
 
 const container = ref<HTMLDivElement | null>(null)
 let map: maplibregl.Map | null = null
@@ -125,7 +126,7 @@ function addCandidateMarkers() {
     if (c.id === props.selectedPlaceId)
       el.classList.add('selected')
     const m = new maplibregl.Marker({ element: el })
-      .setLngLat([c.coords.lng, c.coords.lat])
+      .setLngLat([c.coordinates.lng, c.coordinates.lat])
       .addTo(map)
     candidateMarkers.push(m)
   }

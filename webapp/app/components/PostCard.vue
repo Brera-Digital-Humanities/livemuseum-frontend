@@ -5,7 +5,7 @@
       <div v-else class="thumb-loading">
         …
       </div>
-      <span v-if="post.triggeredUnlock" class="unlock-tag">sbloccato</span>
+      <span v-if="post.isFirstPhoto" class="unlock-tag">sbloccato</span>
       <span v-if="post.privacy === 'private'" class="priv-tag">
         <Icon name="lucide:lock" size="12" />
       </span>
@@ -20,14 +20,14 @@
       <div class="meta">
         <span>{{ when }}</span>
         <span class="sep">·</span>
-        <span>{{ place?.city }}</span>
+        <span>{{ place?.municipality }}</span>
       </div>
     </div>
   </article>
 </template>
 
 <script setup lang="ts">
-import type { Post } from '~/types/post'
+import type { Post } from '#shared/types/post'
 
 const props = defineProps<{ post: Post }>()
 

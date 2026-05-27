@@ -12,8 +12,8 @@
 </template>
 
 <script setup lang="ts">
+import type { GpsFix } from '#shared/types/capture'
 import type { GeoStatus } from '~/composables/useGeolocation'
-import type { GpsFix } from '~/types/capture'
 
 const props = defineProps<{
   fix: GpsFix | null

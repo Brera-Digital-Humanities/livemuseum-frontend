@@ -4,9 +4,9 @@
     "slug": "geneva-test",
     "name": "Geneva-test",
     "category": "monumento",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 46.218098432290496, "lng": 6.14712897751909 },
-    "city": "Geneva",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 46.218098432290496, "lng": 6.14712897751909 },
+    "municipality": "Geneva",
     "region": "Geneva",
     "hook": "non-linear studio"
   },
@@ -15,9 +15,9 @@
     "slug": "pantheon",
     "name": "Pantheon",
     "category": "monumento",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 41.8986, "lng": 12.4769 },
-    "city": "Roma",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 41.8986, "lng": 12.4769 },
+    "municipality": "Roma",
     "region": "Lazio",
     "hook": "Il tempio di tutti gli dèi, sopravvissuto a quasi due millenni con la sua cupola intatta."
   },
@@ -27,8 +27,8 @@
     "name": "Piazza della Rotonda",
     "category": "piazza",
     "schedaType": "base",
-    "coords": { "lat": 41.8989, "lng": 12.4768 },
-    "city": "Roma",
+    "coordinates": { "lat": 41.8989, "lng": 12.4768 },
+    "municipality": "Roma",
     "region": "Lazio"
   },
   {
@@ -36,9 +36,9 @@
     "slug": "fontana-di-trevi",
     "name": "Fontana di Trevi",
     "category": "monumento",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 41.9009, "lng": 12.4833 },
-    "city": "Roma",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 41.9009, "lng": 12.4833 },
+    "municipality": "Roma",
     "region": "Lazio",
     "hook": "Tre monete, tre desideri. La fontana barocca che chiude un acquedotto romano del 19 a.C."
   },
@@ -48,8 +48,8 @@
     "name": "Palazzo Poli",
     "category": "palazzo",
     "schedaType": "base",
-    "coords": { "lat": 41.9011, "lng": 12.4831 },
-    "city": "Roma",
+    "coordinates": { "lat": 41.9011, "lng": 12.4831 },
+    "municipality": "Roma",
     "region": "Lazio"
   },
   {
@@ -57,9 +57,9 @@
     "slug": "colosseo",
     "name": "Colosseo",
     "category": "archeologico",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 41.8902, "lng": 12.4922 },
-    "city": "Roma",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 41.8902, "lng": 12.4922 },
+    "municipality": "Roma",
     "region": "Lazio",
     "hook": "Cinquantamila spettatori, gladiatori e venationes: l'anfiteatro più grande mai costruito."
   },
@@ -69,8 +69,8 @@
     "name": "Arco di Costantino",
     "category": "monumento",
     "schedaType": "base",
-    "coords": { "lat": 41.8898, "lng": 12.4914 },
-    "city": "Roma",
+    "coordinates": { "lat": 41.8898, "lng": 12.4914 },
+    "municipality": "Roma",
     "region": "Lazio"
   },
   {
@@ -78,9 +78,9 @@
     "slug": "foro-romano",
     "name": "Foro Romano",
     "category": "archeologico",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 41.8925, "lng": 12.4853 },
-    "city": "Roma",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 41.8925, "lng": 12.4853 },
+    "municipality": "Roma",
     "region": "Lazio",
     "hook": "Il cuore politico dell'antica Roma, oggi rovine eloquenti tra il Palatino e il Campidoglio."
   },
@@ -90,8 +90,8 @@
     "name": "Fontana del Tritone",
     "category": "monumento",
     "schedaType": "unlockable",
-    "coords": { "lat": 41.9067, "lng": 12.4892 },
-    "city": "Roma",
+    "coordinates": { "lat": 41.9067, "lng": 12.4892 },
+    "municipality": "Roma",
     "region": "Lazio"
   },
   {
@@ -100,8 +100,8 @@
     "name": "Chiesa di Sant'Ignazio",
     "category": "chiesa",
     "schedaType": "unlockable",
-    "coords": { "lat": 41.8989, "lng": 12.4798 },
-    "city": "Roma",
+    "coordinates": { "lat": 41.8989, "lng": 12.4798 },
+    "municipality": "Roma",
     "region": "Lazio"
   },
   {
@@ -109,9 +109,9 @@
     "slug": "uffizi",
     "name": "Galleria degli Uffizi",
     "category": "museo",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 43.7678, "lng": 11.2553 },
-    "city": "Firenze",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 43.7678, "lng": 11.2553 },
+    "municipality": "Firenze",
     "region": "Toscana",
     "hook": "Da Botticelli a Leonardo a Caravaggio: uno dei musei d'arte più importanti al mondo."
   },
@@ -120,9 +120,9 @@
     "slug": "palazzo-vecchio",
     "name": "Palazzo Vecchio",
     "category": "palazzo",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 43.7696, "lng": 11.2558 },
-    "city": "Firenze",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 43.7696, "lng": 11.2558 },
+    "municipality": "Firenze",
     "region": "Toscana",
     "hook": "Sede del governo fiorentino dal Trecento, custode del David di Michelangelo per tre secoli."
   },
@@ -132,8 +132,8 @@
     "name": "Loggia dei Lanzi",
     "category": "monumento",
     "schedaType": "base",
-    "coords": { "lat": 43.7691, "lng": 11.2558 },
-    "city": "Firenze",
+    "coordinates": { "lat": 43.7691, "lng": 11.2558 },
+    "municipality": "Firenze",
     "region": "Toscana"
   },
   {
@@ -142,8 +142,8 @@
     "name": "Piazza della Signoria",
     "category": "piazza",
     "schedaType": "base",
-    "coords": { "lat": 43.7693, "lng": 11.2558 },
-    "city": "Firenze",
+    "coordinates": { "lat": 43.7693, "lng": 11.2558 },
+    "municipality": "Firenze",
     "region": "Toscana"
   },
   {
@@ -151,9 +151,9 @@
     "slug": "duomo-firenze",
     "name": "Cattedrale di Santa Maria del Fiore",
     "category": "chiesa",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 43.7731, "lng": 11.2560 },
-    "city": "Firenze",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 43.7731, "lng": 11.2560 },
+    "municipality": "Firenze",
     "region": "Toscana",
     "hook": "La cupola di Brunelleschi, ingegneria del Quattrocento ancora insuperata in muratura."
   },
@@ -163,8 +163,8 @@
     "name": "Battistero di San Giovanni",
     "category": "chiesa",
     "schedaType": "base",
-    "coords": { "lat": 43.7729, "lng": 11.2546 },
-    "city": "Firenze",
+    "coordinates": { "lat": 43.7729, "lng": 11.2546 },
+    "municipality": "Firenze",
     "region": "Toscana"
   },
   {
@@ -172,9 +172,9 @@
     "slug": "santa-croce",
     "name": "Basilica di Santa Croce",
     "category": "chiesa",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 43.7686, "lng": 11.2624 },
-    "city": "Firenze",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 43.7686, "lng": 11.2624 },
+    "municipality": "Firenze",
     "region": "Toscana",
     "hook": "Tombe di Michelangelo, Galileo, Machiavelli: il Pantheon laico d'Italia."
   },
@@ -183,9 +183,9 @@
     "slug": "duomo-milano",
     "name": "Duomo di Milano",
     "category": "chiesa",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 45.4641, "lng": 9.1919 },
-    "city": "Milano",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 45.4641, "lng": 9.1919 },
+    "municipality": "Milano",
     "region": "Lombardia",
     "hook": "Sei secoli di cantiere, 3.400 statue, e una guglia che ha fatto da rifugio a un'aquila reale."
   },
@@ -195,8 +195,8 @@
     "name": "Galleria Vittorio Emanuele II",
     "category": "monumento",
     "schedaType": "base",
-    "coords": { "lat": 45.4659, "lng": 9.1899 },
-    "city": "Milano",
+    "coordinates": { "lat": 45.4659, "lng": 9.1899 },
+    "municipality": "Milano",
     "region": "Lombardia"
   },
   {
@@ -204,9 +204,9 @@
     "slug": "pinacoteca-di-brera",
     "name": "Pinacoteca di Brera",
     "category": "museo",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 45.4719, "lng": 9.1881 },
-    "city": "Milano",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 45.4719, "lng": 9.1881 },
+    "municipality": "Milano",
     "region": "Lombardia",
     "hook": "Cinque secoli di pittura italiana, dalla Pala di Piero della Francesca al Bacio di Hayez."
   },
@@ -216,8 +216,8 @@
     "name": "Castello Sforzesco",
     "category": "castello",
     "schedaType": "base",
-    "coords": { "lat": 45.4707, "lng": 9.1791 },
-    "city": "Milano",
+    "coordinates": { "lat": 45.4707, "lng": 9.1791 },
+    "municipality": "Milano",
     "region": "Lombardia"
   },
   {
@@ -225,9 +225,9 @@
     "slug": "teatro-alla-scala",
     "name": "Teatro alla Scala",
     "category": "teatro",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 45.4674, "lng": 9.1894 },
-    "city": "Milano",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 45.4674, "lng": 9.1894 },
+    "municipality": "Milano",
     "region": "Lombardia",
     "hook": "Dal 1778: il palcoscenico più temuto e più sognato dai cantanti d'opera del mondo."
   },
@@ -236,9 +236,9 @@
     "slug": "san-marco-venezia",
     "name": "Basilica di San Marco",
     "category": "chiesa",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 45.4341, "lng": 12.3398 },
-    "city": "Venezia",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 45.4341, "lng": 12.3398 },
+    "municipality": "Venezia",
     "region": "Veneto",
     "hook": "Mosaici d'oro su 8.000 metri quadri: Bisanzio trapiantata in laguna."
   },
@@ -247,9 +247,9 @@
     "slug": "palazzo-ducale",
     "name": "Palazzo Ducale",
     "category": "palazzo",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 45.4337, "lng": 12.3402 },
-    "city": "Venezia",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 45.4337, "lng": 12.3402 },
+    "municipality": "Venezia",
     "region": "Veneto",
     "hook": "Sede del Doge per quasi mille anni, con la Sala del Maggior Consiglio dipinta dal Tintoretto."
   },
@@ -259,8 +259,8 @@
     "name": "Campanile di San Marco",
     "category": "monumento",
     "schedaType": "base",
-    "coords": { "lat": 45.4339, "lng": 12.3389 },
-    "city": "Venezia",
+    "coordinates": { "lat": 45.4339, "lng": 12.3389 },
+    "municipality": "Venezia",
     "region": "Veneto"
   },
   {
@@ -269,8 +269,8 @@
     "name": "Ponte di Rialto",
     "category": "monumento",
     "schedaType": "base",
-    "coords": { "lat": 45.4380, "lng": 12.3360 },
-    "city": "Venezia",
+    "coordinates": { "lat": 45.4380, "lng": 12.3360 },
+    "municipality": "Venezia",
     "region": "Veneto"
   },
   {
@@ -279,8 +279,8 @@
     "name": "Casa di Carlo Goldoni",
     "category": "museo",
     "schedaType": "unlockable",
-    "coords": { "lat": 45.4364, "lng": 12.3275 },
-    "city": "Venezia",
+    "coordinates": { "lat": 45.4364, "lng": 12.3275 },
+    "municipality": "Venezia",
     "region": "Veneto"
   },
   {
@@ -288,9 +288,9 @@
     "slug": "mole-antonelliana",
     "name": "Mole Antonelliana",
     "category": "monumento",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 45.0689, "lng": 7.6932 },
-    "city": "Torino",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 45.0689, "lng": 7.6932 },
+    "municipality": "Torino",
     "region": "Piemonte",
     "hook": "Doveva essere una sinagoga, è diventata il simbolo di Torino e il Museo del Cinema."
   },
@@ -299,9 +299,9 @@
     "slug": "museo-egizio",
     "name": "Museo Egizio",
     "category": "museo",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 45.0681, "lng": 7.6843 },
-    "city": "Torino",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 45.0681, "lng": 7.6843 },
+    "municipality": "Torino",
     "region": "Piemonte",
     "hook": "Seconda solo al Cairo: 30.000 reperti, dalle mummie predinastiche al tempio di Ellesija."
   },
@@ -311,8 +311,8 @@
     "name": "Palazzo Reale di Torino",
     "category": "palazzo",
     "schedaType": "base",
-    "coords": { "lat": 45.0735, "lng": 7.6864 },
-    "city": "Torino",
+    "coordinates": { "lat": 45.0735, "lng": 7.6864 },
+    "municipality": "Torino",
     "region": "Piemonte"
   },
   {
@@ -321,8 +321,8 @@
     "name": "Le Due Torri",
     "category": "monumento",
     "schedaType": "base",
-    "coords": { "lat": 44.4943, "lng": 11.3464 },
-    "city": "Bologna",
+    "coordinates": { "lat": 44.4943, "lng": 11.3464 },
+    "municipality": "Bologna",
     "region": "Emilia-Romagna"
   },
   {
@@ -331,8 +331,8 @@
     "name": "Piazza Maggiore",
     "category": "piazza",
     "schedaType": "base",
-    "coords": { "lat": 44.4938, "lng": 11.3429 },
-    "city": "Bologna",
+    "coordinates": { "lat": 44.4938, "lng": 11.3429 },
+    "municipality": "Bologna",
     "region": "Emilia-Romagna"
   },
   {
@@ -340,9 +340,9 @@
     "slug": "san-petronio",
     "name": "Basilica di San Petronio",
     "category": "chiesa",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 44.4929, "lng": 11.3425 },
-    "city": "Bologna",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 44.4929, "lng": 11.3425 },
+    "municipality": "Bologna",
     "region": "Emilia-Romagna",
     "hook": "Doveva superare San Pietro. Roma fermò il cantiere a metà; resta una facciata incompiuta e un'enorme meridiana di Cassini."
   },
@@ -352,8 +352,8 @@
     "name": "Archiginnasio",
     "category": "biblioteca",
     "schedaType": "base",
-    "coords": { "lat": 44.4928, "lng": 11.3438 },
-    "city": "Bologna",
+    "coordinates": { "lat": 44.4928, "lng": 11.3438 },
+    "municipality": "Bologna",
     "region": "Emilia-Romagna"
   },
   {
@@ -361,9 +361,9 @@
     "slug": "teatro-san-carlo",
     "name": "Teatro di San Carlo",
     "category": "teatro",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 40.8377, "lng": 14.2497 },
-    "city": "Napoli",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 40.8377, "lng": 14.2497 },
+    "municipality": "Napoli",
     "region": "Campania",
     "hook": "Il più antico teatro d'opera ancora attivo al mondo. Inaugurato nel 1737 da Carlo di Borbone."
   },
@@ -373,8 +373,8 @@
     "name": "Galleria Umberto I",
     "category": "monumento",
     "schedaType": "base",
-    "coords": { "lat": 40.8378, "lng": 14.2502 },
-    "city": "Napoli",
+    "coordinates": { "lat": 40.8378, "lng": 14.2502 },
+    "municipality": "Napoli",
     "region": "Campania"
   },
   {
@@ -383,8 +383,8 @@
     "name": "Piazza del Plebiscito",
     "category": "piazza",
     "schedaType": "base",
-    "coords": { "lat": 40.8358, "lng": 14.2492 },
-    "city": "Napoli",
+    "coordinates": { "lat": 40.8358, "lng": 14.2492 },
+    "municipality": "Napoli",
     "region": "Campania"
   },
   {
@@ -392,9 +392,9 @@
     "slug": "castel-dellovo",
     "name": "Castel dell'Ovo",
     "category": "castello",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 40.8283, "lng": 14.2479 },
-    "city": "Napoli",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 40.8283, "lng": 14.2479 },
+    "municipality": "Napoli",
     "region": "Campania",
     "hook": "Leggenda: Virgilio nascose nelle sue fondamenta un uovo magico. Se si rompe, Napoli cade."
   },
@@ -404,8 +404,8 @@
     "name": "Murales dei Quartieri Spagnoli",
     "category": "altro",
     "schedaType": "community",
-    "coords": { "lat": 40.8398, "lng": 14.2480 },
-    "city": "Napoli",
+    "coordinates": { "lat": 40.8398, "lng": 14.2480 },
+    "municipality": "Napoli",
     "region": "Campania"
   },
   {
@@ -413,9 +413,9 @@
     "slug": "cattedrale-palermo",
     "name": "Cattedrale di Palermo",
     "category": "chiesa",
-    "schedaType": "lovemuseum",
-    "coords": { "lat": 38.1141, "lng": 13.3563 },
-    "city": "Palermo",
+    "schedaType": "livemuseum",
+    "coordinates": { "lat": 38.1141, "lng": 13.3563 },
+    "municipality": "Palermo",
     "region": "Sicilia",
     "hook": "Normanni, arabi, gotici, barocchi: nove secoli stratificati in un'unica facciata."
   },
@@ -425,8 +425,8 @@
     "name": "Teatro Massimo",
     "category": "teatro",
     "schedaType": "base",
-    "coords": { "lat": 38.1199, "lng": 13.3565 },
-    "city": "Palermo",
+    "coordinates": { "lat": 38.1199, "lng": 13.3565 },
+    "municipality": "Palermo",
     "region": "Sicilia"
   }
 ]

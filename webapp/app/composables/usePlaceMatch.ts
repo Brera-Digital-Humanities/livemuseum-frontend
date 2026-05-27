@@ -1,19 +1,23 @@
 import type { Ref } from 'vue'
-import type { Place } from '~/types/place'
+import type { Place } from '#shared/types/place'
 import { distanceMeters } from '~/utils/haversine'
+import { RULES } from '~/utils/rules'
 
 export interface CandidatePlace extends Place {
   distance: number
 }
 
-const RADIUS_M = 50
-const STRONG_M = 10
-const UNLOCK_M = 20
-
 export const usePlaceMatch = (
   coords: Ref<{ lat: number, lng: number } | null>,
 ) => {
-  const { places } = usePlaces()
+  const { places, loadNearby } = usePlaces()
+
+  // Populate the candidate pool around the capture point (API mode fetches
+  // pois/list; mock mode ensures the eager load ran).
+  watch(coords, (c) => {
+    if (c)
+      void loadNearby(c)
+  }, { immediate: true })
 
   const candidates = computed<CandidatePlace[]>(() => {
     const c = coords.value
@@ -21,8 +25,8 @@ export const usePlaceMatch = (
       return []
     const list: CandidatePlace[] = []
     for (const p of places.value) {
-      const d = distanceMeters(c, p.coords)
-      if (d <= RADIUS_M)
+      const d = distanceMeters(c, p.coordinates)
+      if (d <= RULES.CANDIDATES_RADIUS_M)
         list.push({ ...p, distance: d })
     }
     list.sort((a, b) => {
@@ -34,13 +38,13 @@ export const usePlaceMatch = (
   })
 
   const strongMatch = computed<Place | null>(() => {
-    const close = candidates.value.filter(p => p.distance <= STRONG_M)
+    const close = candidates.value.filter(p => p.distance <= RULES.STRONG_MATCH_M)
     return close.length === 1 ? close[0]! : null
   })
 
   const unlockableInRange = computed<Place | null>(() => {
     const u = candidates.value.find(
-      p => p.schedaType === 'unlockable' && p.distance <= UNLOCK_M,
+      p => p.schedaType === 'unlockable' && p.distance <= RULES.UNLOCK_RADIUS_M,
     )
     return u ?? null
   })

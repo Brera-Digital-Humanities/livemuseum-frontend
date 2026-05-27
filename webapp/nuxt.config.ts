@@ -7,9 +7,19 @@ export default defineNuxtConfig({
     '@nuxt/fonts',
   ],
   ssr: false,
+  runtimeConfig: {
+    public: {
+      // Empty by default → usePlaces serves mock-places.json (offline/dev).
+      // Set NUXT_PUBLIC_API_BASE (e.g. http://localhost:8091 or the staging URL)
+      // to switch to the live Winter CMS API.
+      apiBase: '',
+      // Override with NUXT_PUBLIC_POIS_API_KEY in deployed envs.
+      poisApiKey: 'livemuseum-pois-dev-key',
+    },
+  },
   app: {
     head: {
-      title: 'lovemuseum',
+      title: 'livemuseum',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },

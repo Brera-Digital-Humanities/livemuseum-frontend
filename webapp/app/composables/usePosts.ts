@@ -1,9 +1,9 @@
-import type { Post } from '~/types/post'
+import type { Post } from '#shared/types/post'
 import { useStorage } from '@vueuse/core'
 import { del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval'
 
 export const usePosts = () => {
-  const posts = useStorage<Post[]>('lovemuseum:posts:v1', [], undefined, {
+  const posts = useStorage<Post[]>('livemuseum:posts:v1', [], undefined, {
     mergeDefaults: true,
     onError: (e: unknown) => {
       console.warn('[posts] storage error', e)

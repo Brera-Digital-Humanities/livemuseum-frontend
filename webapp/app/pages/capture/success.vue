@@ -15,7 +15,7 @@
       a {{ place.name }}
     </p>
 
-    <p v-if="post?.triggeredUnlock && place" class="unlock">
+    <p v-if="post?.isFirstPhoto && place" class="unlock">
       Hai sbloccato <strong>{{ place.name }}</strong>!
     </p>
 

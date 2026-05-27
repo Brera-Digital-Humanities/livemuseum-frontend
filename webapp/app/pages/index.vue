@@ -2,7 +2,7 @@
   <main class="home">
     <header class="header">
       <h1 class="brand title">
-        lovemuseum
+        livemuseum
       </h1>
       <span class="badge">pre-MVP</span>
     </header>

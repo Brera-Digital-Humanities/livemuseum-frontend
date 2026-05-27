@@ -27,7 +27,8 @@ export interface CatalogData {
 }
 
 export interface VisitInfo {
-  hours?: string
+  hours?: string // display + parseable range, e.g. "09:00-19:00"
+  daysOpen?: string[] // weekday codes: mon/tue/wed/thu/fri/sat/sun (for "open now")
   tickets?: string
   reservation?: string
   contacts?: { phone?: string, email?: string, website?: string }

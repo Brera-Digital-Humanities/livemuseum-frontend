@@ -16,17 +16,22 @@
         </div>
       </div>
 
-      <form class="search" @submit.prevent="onSearch">
-        <Icon name="lucide:search" size="18" class="search-icon" />
-        <input
-          v-model="query"
-          class="search-input"
-          type="search"
-          enterkeyhint="search"
-          placeholder="Cerca luogo, città, categoria…"
-          aria-label="Cerca"
-        >
-      </form>
+      <div class="search-row">
+        <form class="search" @submit.prevent="onSearch">
+          <Icon name="lucide:search" size="18" class="search-icon" />
+          <input
+            v-model="query"
+            class="search-input"
+            type="search"
+            enterkeyhint="search"
+            placeholder="Cerca luogo, città, categoria…"
+            aria-label="Cerca"
+          >
+        </form>
+        <NuxtLink to="/explore" class="map-btn" aria-label="Esplora la mappa">
+          <Icon name="lucide:map" size="20" />
+        </NuxtLink>
+      </div>
     </header>
 
     <div class="geo-bar">
@@ -221,10 +226,28 @@ useIntersectionObserver(
   background: var(--bg-elev);
   color: var(--fg-mute);
 }
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .search {
   position: relative;
   display: flex;
   align-items: center;
+  flex: 1;
+}
+.map-btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: var(--fg);
+  display: grid;
+  place-items: center;
+  text-decoration: none;
 }
 .search-icon {
   position: absolute;

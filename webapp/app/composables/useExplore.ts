@@ -1,0 +1,147 @@
+import type { ApiEnvelope, ApiPoi } from '#shared/types/api'
+import type { CategoryRef, Place } from '#shared/types/place'
+import { poiToPlace } from '~/utils/adapters'
+import { poisApiKeyHeader, useApiClient } from '~/utils/api'
+import { distanceMeters } from '~/utils/haversine'
+
+export interface ExploreFilters {
+  category: string | null // matches Place.category (Italian label)
+  radius: number | null // metres; null = off
+  openNow: boolean
+  toUnlock: boolean // schedaType === 'unlockable'
+  enhanced: boolean // schedaType === 'livemuseum'
+}
+
+export type ExploreSort = 'closest' | 'photos' | 'reviews' | 'visits' | 'recent' | 'unlock'
+
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+
+function defaultFilters(): ExploreFilters {
+  return { category: null, radius: null, openNow: false, toUnlock: false, enhanced: false }
+}
+
+// "open now": the place has a weekday list + an "HH:MM-HH:MM" range, today is in
+// the list, and the current time falls in the range.
+function isOpenNow(place: Place, now = new Date()): boolean {
+  const v = place.scheda?.visitInfo
+  if (!v?.hours || !v.daysOpen?.length)
+    return false
+  if (!v.daysOpen.includes(WEEKDAYS[now.getDay()]!))
+    return false
+  const m = v.hours.match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/)
+  if (!m)
+    return false
+  const mins = now.getHours() * 60 + now.getMinutes()
+  const start = Number(m[1]) * 60 + Number(m[2])
+  const end = Number(m[3]) * 60 + Number(m[4])
+  return mins >= start && mins <= end
+}
+
+export const useExplore = () => {
+  const filters = useState<ExploreFilters>('explore:filters', defaultFilters)
+  const places = useState<Place[]>('explore:places', () => [])
+  const categories = useState<CategoryRef[]>('explore:categories', () => [])
+  const loaded = useState<boolean>('explore:loaded', () => false)
+  const loading = useState<boolean>('explore:loading', () => false)
+  const error = useState<string | null>('explore:error', () => null)
+
+  const geo = useAppGeolocation()
+  const userCoords = computed(() => geo.fix.value)
+
+  async function load() {
+    if (loaded.value || loading.value)
+      return
+    loading.value = true
+    error.value = null
+    try {
+      const api = useApiClient()
+      const [poisRes, catsRes] = await Promise.all([
+        api<ApiEnvelope<ApiPoi[]>>('/pois/all', { headers: poisApiKeyHeader() }),
+        api<ApiEnvelope<CategoryRef[]>>('/pois/categories').catch(() => ({ data: [] as CategoryRef[] })),
+      ])
+      places.value = (poisRes.data ?? []).map(poiToPlace)
+      categories.value = catsRes.data ?? []
+      loaded.value = true
+    }
+    catch (err) {
+      console.error('[explore] load failed', err)
+      error.value = 'Errore nel caricamento dei luoghi'
+    }
+    finally {
+      loading.value = false
+    }
+  }
+
+  function distanceOf(place: Place): number | null {
+    const u = userCoords.value
+    return u ? distanceMeters(u, place.coordinates) : null
+  }
+
+  const filtered = computed<Place[]>(() => {
+    const f = filters.value
+    const u = userCoords.value
+    return places.value.filter((p) => {
+      if (f.category && p.category !== f.category)
+        return false
+      if (f.toUnlock && p.schedaType !== 'unlockable')
+        return false
+      if (f.enhanced && p.schedaType !== 'livemuseum')
+        return false
+      if (f.openNow && !isOpenNow(p))
+        return false
+      if (f.radius && u && distanceMeters(u, p.coordinates) > f.radius)
+        return false
+      return true
+    })
+  })
+
+  function sortedBy(sort: ExploreSort): Place[] {
+    const list = sort === 'unlock'
+      ? filtered.value.filter(p => p.schedaType === 'unlockable')
+      : [...filtered.value]
+    const u = userCoords.value
+    switch (sort) {
+      case 'closest':
+        if (!u)
+          return list
+        return list.sort((a, b) => distanceMeters(u, a.coordinates) - distanceMeters(u, b.coordinates))
+      case 'photos':
+        return list.sort((a, b) => (b.stats?.photos ?? 0) - (a.stats?.photos ?? 0))
+      case 'reviews':
+        return list.sort((a, b) => (b.stats?.reviews ?? b.stats?.comments ?? 0) - (a.stats?.reviews ?? a.stats?.comments ?? 0))
+      case 'visits':
+        return list.sort((a, b) => (b.stats?.visits ?? 0) - (a.stats?.visits ?? 0))
+      case 'recent':
+        return list.sort((a, b) => Number(b.id) - Number(a.id))
+      default:
+        return list
+    }
+  }
+
+  const activeFilterCount = computed(() => {
+    const f = filters.value
+    return [f.category, f.radius, f.openNow || null, f.toUnlock || null, f.enhanced || null]
+      .filter(Boolean).length
+  })
+
+  function reset() {
+    filters.value = defaultFilters()
+  }
+
+  return {
+    filters,
+    places,
+    categories,
+    loaded,
+    loading,
+    error,
+    userCoords,
+    filtered,
+    sortedBy,
+    distanceOf,
+    isOpenNow,
+    activeFilterCount,
+    load,
+    reset,
+  }
+}

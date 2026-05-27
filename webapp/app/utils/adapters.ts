@@ -47,6 +47,7 @@ function buildScheda(poi: ApiPoi, schedaType: SchedaType): Scheda | undefined {
     editorialText: poi.descr,
     visitInfo: {
       hours: poi.hours_open,
+      daysOpen: poi.days_open,
       tickets: poi.tickets_info,
       reservation: poi.booking_info,
     },

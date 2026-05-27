@@ -13,10 +13,17 @@ export const usePlaceMatch = (
   const { places, loadNearby } = usePlaces()
 
   // Populate the candidate pool around the capture point (API mode fetches
-  // pois/list; mock mode ensures the eager load ran).
+  // pois/list; mock mode ensures the eager load ran). Only refetch when the
+  // point moves beyond the candidate radius — a ≤30 m pin drag must not spam
+  // pois/list on every nudge.
+  const loadedCenter = ref<{ lat: number, lng: number } | null>(null)
   watch(coords, (c) => {
-    if (c)
-      void loadNearby(c)
+    if (!c)
+      return
+    if (loadedCenter.value && distanceMeters(loadedCenter.value, c) < RULES.CANDIDATES_RADIUS_M)
+      return
+    loadedCenter.value = c
+    void loadNearby(c)
   }, { immediate: true })
 
   const candidates = computed<CandidatePlace[]>(() => {

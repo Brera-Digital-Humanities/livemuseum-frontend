@@ -11,6 +11,7 @@ import type { Collection } from '#shared/types/collection'
 import type { Comment } from '#shared/types/comment'
 import type { Photo } from '#shared/types/photo'
 import type { Place, Scheda, SchedaType } from '#shared/types/place'
+import type { FeedItem } from '#shared/types/stream'
 import type { User } from '#shared/types/user'
 
 const LIVEMUSEUM_DESCR_MIN = 400
@@ -65,7 +66,84 @@ export function poiToPlace(poi: ApiPoi): Place {
     region: poi.region,
     schedaType,
     scheda: buildScheda(poi, schedaType),
+    stats: {
+      photos: poi.num_pictures ?? 0,
+      likes: poi.num_likes ?? 0,
+      comments: poi.num_comments ?? 0,
+      bookmarks: poi.num_bookmarks ?? 0,
+    },
     institutionalSource: poi.id_opendata,
+  }
+}
+
+/**
+ * Build a feed item from a recent picture (GET /pictures/list). The joined
+ * `poi` is only a summary (no category object / counters), so the place is
+ * minimal: a photo exists, so it's never `unlockable` → default `base`.
+ */
+export function pictureToFeedItem(pic: ApiPicture): FeedItem {
+  const poi = pic.poi
+  const place: Place = {
+    id: String(poi?.id ?? pic.poi_id ?? pic.id),
+    slug: poi?.slug ?? '',
+    name: poi?.title ?? '',
+    category: poi?.type ?? '',
+    coordinates: { lat: poi?.lat ?? 0, lng: poi?.lng ?? 0 },
+    municipality: poi?.city ?? '',
+    region: poi?.region ?? '',
+    schedaType: 'base',
+    institutionalSource: poi?.id_opendata,
+  }
+  return {
+    id: `pic-${pic.id}`,
+    place,
+    triggerEvent: {
+      kind: 'photo_uploaded',
+      actor: pic.user?.username,
+      actorAvatar: pic.user?.avatar,
+      at: pic.created_at,
+      photoUrl: pic.picture,
+    },
+  }
+}
+
+/** Wrap a place as a (trigger-less) feed item, e.g. for the geo-on local stream. */
+export function placeToFeedItem(place: Place): FeedItem {
+  return { id: `place-${place.id}`, place }
+}
+
+// Flat offline/dev shape from public/data/mock-places.json (no nested scheda).
+export interface RawMockPlace {
+  id: string
+  slug: string
+  name: string
+  category: string
+  schedaType: SchedaType
+  coordinates: { lat: number, lng: number }
+  municipality: string
+  region: string
+  hook?: string
+  description?: string
+}
+
+/** Lift the flat mock shape into the nested spec `Place` (scheda hook/text). */
+export function mockToPlace(m: RawMockPlace): Place {
+  const scheda: Scheda | undefined = m.schedaType === 'community'
+    ? undefined
+    : {
+        editorialHook: m.schedaType === 'livemuseum' ? m.hook : undefined,
+        editorialText: m.schedaType === 'livemuseum' ? m.description : undefined,
+      }
+  return {
+    id: m.id,
+    slug: m.slug,
+    name: m.name,
+    category: m.category,
+    coordinates: m.coordinates,
+    municipality: m.municipality,
+    region: m.region,
+    schedaType: m.schedaType,
+    scheda,
   }
 }
 

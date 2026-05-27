@@ -1,6 +1,7 @@
 import type { ApiEnvelope, ApiPoi } from '#shared/types/api'
 import type { Place } from '#shared/types/place'
-import { poiToPlace } from '~/utils/adapters'
+import type { RawMockPlace } from '~/utils/adapters'
+import { mockToPlace, poiToPlace } from '~/utils/adapters'
 import { useApiClient } from '~/utils/api'
 
 export const usePlaces = () => {
@@ -19,8 +20,8 @@ export const usePlaces = () => {
   }
 
   async function loadMock() {
-    const data = await $fetch<Place[]>('/data/mock-places.json')
-    places.value = data
+    const raw = await $fetch<RawMockPlace[]>('/data/mock-places.json')
+    places.value = raw.map(mockToPlace)
   }
 
   // Eager load. Mock mode fills the whole pool; API mode defers to per-coords

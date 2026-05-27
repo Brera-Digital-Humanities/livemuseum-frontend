@@ -33,6 +33,18 @@ export interface VisitInfo {
   contacts?: { phone?: string, email?: string, website?: string }
 }
 
+// Engagement snapshot for SnippetCard signals (E) and stats row (I). Not part
+// of the core spec domain model — populated by the adapter from the API's
+// num_* counters. `visits` / `reviews` have no API source yet (backend gap).
+export interface PlaceStats {
+  photos: number
+  likes: number
+  comments: number
+  bookmarks: number
+  visits?: number
+  reviews?: number
+}
+
 // `Scheda` is intentionally Italian — see CLAUDE.md §9, no clean English equivalent.
 export interface Scheda {
   editorialText?: string
@@ -53,6 +65,7 @@ export interface Place {
   region: string
   schedaType: SchedaType
   scheda?: Scheda
+  stats?: PlaceStats
   institutionalSource?: string
   lastUpdated?: string
   license?: string

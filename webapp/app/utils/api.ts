@@ -1,4 +1,7 @@
-const DEFAULT_BASE = 'http://localhost:8091'
+// Same-origin path — Nitro proxies /api/v1/** to the real backend (see
+// nuxt.config routeRules). Keeps the browser off the cross-origin API, which
+// rejects requests with an Origin header.
+const API_PREFIX = '/api/v1'
 
 type ApiClient = ReturnType<typeof $fetch.create>
 
@@ -44,11 +47,8 @@ export function useApiClient(): ApiClient {
   if (client)
     return client
 
-  const config = useRuntimeConfig()
-  const base = config.public.apiBase || DEFAULT_BASE
-
   client = $fetch.create({
-    baseURL: `${base}/api/v1`,
+    baseURL: API_PREFIX,
     onRequest({ options }) {
       const token = getAuthToken()
       const headers = new Headers(options.headers)

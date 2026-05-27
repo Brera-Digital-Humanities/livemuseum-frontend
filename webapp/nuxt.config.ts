@@ -11,7 +11,8 @@ export default defineNuxtConfig({
     public: {
       // Empty by default → usePlaces serves mock-places.json (offline/dev).
       // Set NUXT_PUBLIC_API_BASE (e.g. http://localhost:8091 or the staging URL)
-      // to switch to the live Winter CMS API.
+      // to switch to the live Winter CMS API. The browser never calls it
+      // directly (it 403s on an Origin header); server/api/v1/[...].ts proxies.
       apiBase: '',
       // Override with NUXT_PUBLIC_POIS_API_KEY in deployed envs.
       poisApiKey: 'livemuseum-pois-dev-key',

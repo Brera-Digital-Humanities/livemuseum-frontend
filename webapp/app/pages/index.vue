@@ -1,23 +1,87 @@
 <template>
   <main class="home">
     <header class="header">
-      <h1 class="brand title">
-        livemuseum
-      </h1>
-      <span class="badge">pre-MVP</span>
+      <div class="brand-row">
+        <h1 class="brand title">
+          livemuseum
+        </h1>
+        <span class="badge">MVP</span>
+      </div>
+
+      <form class="search" @submit.prevent="onSearch">
+        <Icon name="lucide:search" size="18" class="search-icon" />
+        <input
+          v-model="query"
+          class="search-input"
+          type="search"
+          enterkeyhint="search"
+          placeholder="Cerca luogo, città, categoria…"
+          aria-label="Cerca"
+        >
+      </form>
     </header>
 
-    <div v-if="!loaded" class="loading">
-      Caricamento luoghi…
+    <div class="geo-bar">
+      <button
+        class="geo-toggle"
+        :class="{ on: geoEnabled }"
+        type="button"
+        @click="toggleGeo"
+      >
+        <Icon :name="geoEnabled ? 'lucide:navigation' : 'lucide:navigation-off'" size="15" />
+        solo vicino a me
+      </button>
+
+      <div v-if="geoEnabled" class="radii">
+        <button
+          v-for="r in RULES.GEO_RADII_M"
+          :key="r"
+          class="radius"
+          :class="{ active: radius === r }"
+          type="button"
+          @click="setRadius(r)"
+        >
+          {{ r < 1000 ? `${r} m` : `${r / 1000} km` }}
+        </button>
+      </div>
     </div>
 
-    <section v-else>
-      <div v-if="posts.length === 0" class="empty">
-        <p>Nessuna foto caricata. Inizia da +.</p>
+    <p v-if="geoError" class="notice notice-warn">
+      {{ geoError }}
+    </p>
+
+    <!-- Stream -->
+    <section class="stream">
+      <template v-if="items.length">
+        <SnippetCard
+          v-for="item in items"
+          :key="item.id"
+          :place="item.place"
+          context="feed"
+          :trigger-event="item.triggerEvent"
+          :show-distance="geoEnabled"
+          :distance-m="item.distanceM"
+        />
+      </template>
+
+      <div v-else-if="loading" class="state">
+        Caricamento stream…
       </div>
-      <div v-else class="grid">
-        <PostCard v-for="p in posts" :key="p.id" :post="p" />
+      <div v-else-if="error" class="state state-error">
+        {{ error }}
+        <UiButton variant="outline" size="sm" rounded label="Riprova" @click="refresh" />
       </div>
+      <div v-else-if="geoEnabled" class="state">
+        Nessuna attività entro {{ radius < 1000 ? `${radius} m` : `${radius / 1000} km` }}. Allarga il raggio o disattiva il filtro.
+      </div>
+      <div v-else class="state">
+        Lo stream è vuoto. Inizia da <NuxtLink to="/capture">+</NuxtLink>.
+      </div>
+
+      <div v-if="loading && items.length" class="state">
+        Carico altro…
+      </div>
+      <div ref="sentinel" class="sentinel" />
     </section>
 
     <NuxtLink to="/capture" class="fab" aria-label="Nuova cattura">
@@ -27,22 +91,93 @@
 </template>
 
 <script setup lang="ts">
+import { useIntersectionObserver } from '@vueuse/core'
+import { RULES } from '~/utils/rules'
+
 definePageMeta({ name: 'home' })
 
-const { posts } = usePosts()
-const { loaded } = usePlaces()
+const stream = useStream()
+const { items, loading, done, error, geoEnabled, radius, refresh, loadMore, ensureLoaded } = stream
+
+const geo = useAppGeolocation()
+const geoError = ref<string | null>(null)
+
+// Pre-fill last search query.
+const lastQuery = useState<string>('search:lastQuery', () => '')
+const query = ref(lastQuery.value)
+
+function onSearch() {
+  const q = query.value.trim()
+  if (!q)
+    return
+  lastQuery.value = q
+  navigateTo({ path: '/explore/list', query: { q } })
+}
+
+async function toggleGeo() {
+  geoError.value = null
+  if (geoEnabled.value) {
+    geoEnabled.value = false
+    geo.stop()
+    await refresh()
+    return
+  }
+  // turning on → need a fix first
+  try {
+    await geo.start()
+  }
+  catch {
+    geoError.value = geo.error.value ?? 'Impossibile ottenere la posizione'
+    return
+  }
+  if (!geo.fix.value) {
+    geoError.value = geo.error.value ?? 'Posizione non disponibile'
+    return
+  }
+  geoEnabled.value = true
+  await refresh()
+}
+
+async function setRadius(r: number) {
+  if (radius.value === r)
+    return
+  radius.value = r
+  await refresh()
+}
+
+onMounted(() => {
+  void ensureLoaded()
+})
+
+// Infinite scroll — load more when the sentinel approaches the viewport.
+const sentinel = ref<HTMLElement | null>(null)
+useIntersectionObserver(
+  sentinel,
+  ([entry]) => {
+    if (entry?.isIntersecting && !loading.value && !done.value)
+      loadMore()
+  },
+  { rootMargin: '600px 0px' },
+)
 </script>
 
 <style scoped>
 .home {
   min-height: 100dvh;
-  padding: max(20px, env(safe-area-inset-top)) 16px 96px;
+  padding: 0 16px 96px;
 }
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  padding: max(16px, env(safe-area-inset-top)) 0 12px;
+}
+.brand-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
 }
 .brand {
   font-size: 18px;
@@ -54,28 +189,114 @@ const { loaded } = usePlaces()
   text-transform: uppercase;
   color: var(--fg-dim);
 }
-.loading {
-  color: var(--fg-mute);
-  text-align: center;
-  padding: 60px 0;
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
-.empty {
-  text-align: center;
+.search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--fg-dim);
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px 0 42px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: var(--fg);
+  font-size: 14px;
+  font-family: inherit;
+}
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.geo-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}
+.geo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
   color: var(--fg-mute);
-  padding: 60px 24px;
-  border: 1px dashed var(--line);
+  font-size: 13px;
+  font-weight: var(--bold);
+}
+.geo-toggle.on {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+.radii {
+  display: flex;
+  gap: 6px;
+}
+.radius {
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: var(--fg-mute);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.radius.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.notice {
+  margin: 0 0 12px;
+  padding: 10px 14px;
   border-radius: var(--radius);
+  font-size: 13px;
 }
-.grid {
+.notice-warn {
+  background: rgba(255, 90, 90, 0.12);
+  color: var(--danger);
+}
+.stream {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 @media (min-width: 720px) {
-  .grid {
+  .stream {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
+    align-items: start;
   }
+}
+.state {
+  text-align: center;
+  color: var(--fg-mute);
+  padding: 48px 24px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+.state a {
+  color: var(--accent);
+}
+.state-error {
+  color: var(--danger);
+}
+.sentinel {
+  height: 1px;
 }
 .fab {
   position: fixed;

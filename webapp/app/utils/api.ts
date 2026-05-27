@@ -1,9 +1,12 @@
 // Same-origin path — Nitro proxies /api/v1/** to the real backend (see
-// nuxt.config routeRules). Keeps the browser off the cross-origin API, which
+// server/api/v1/[...].ts). Keeps the browser off the cross-origin API, which
 // rejects requests with an Origin header.
 const API_PREFIX = '/api/v1'
+const TOKEN_KEY = 'auth:token'
 
 type ApiClient = ReturnType<typeof $fetch.create>
+type ApiOptions = Parameters<ApiClient>[1]
+export type ApiFetch = <T = unknown>(url: string, options?: ApiOptions) => Promise<T>
 
 /** Typed error surfaced by the API client for non-2xx responses. */
 export class ApiError extends Error {
@@ -29,25 +32,25 @@ export class ApiError extends Error {
   }
 }
 
-/** SPA-only: the bearer token lives in localStorage (written by useAuth, Phase 3). */
-function getAuthToken(): string | null {
-  if (!import.meta.client)
-    return null
-  return localStorage.getItem('auth:token')
+// SPA-only token storage (the bearer lives in localStorage; useAuth owns writes).
+export function getAuthToken(): string | null {
+  return import.meta.client ? localStorage.getItem(TOKEN_KEY) : null
+}
+export function setAuthToken(token: string) {
+  if (import.meta.client)
+    localStorage.setItem(TOKEN_KEY, token)
+}
+export function clearAuthToken() {
+  if (import.meta.client)
+    localStorage.removeItem(TOKEN_KEY)
 }
 
-let client: ApiClient | null = null
+let base: ApiClient | null = null
+let wrapped: ApiFetch | null = null
+let refreshing: Promise<boolean> | null = null
 
-/**
- * Authenticated client for `/api/v1/*`. Injects `Authorization: Bearer` when a
- * token is present and maps response errors to `ApiError`. Module-scoped
- * singleton — safe here because the app runs SPA-only (`ssr: false`).
- */
-export function useApiClient(): ApiClient {
-  if (client)
-    return client
-
-  client = $fetch.create({
+function buildClient(): ApiClient {
+  return $fetch.create({
     baseURL: API_PREFIX,
     onRequest({ options }) {
       const token = getAuthToken()
@@ -67,8 +70,58 @@ export function useApiClient(): ApiClient {
       )
     },
   })
+}
 
-  return client
+// One in-flight refresh, shared across concurrent 401s.
+async function refreshToken(): Promise<boolean> {
+  if (refreshing)
+    return refreshing
+  refreshing = (async () => {
+    try {
+      const res = await base!<{ access_token?: string }>('/users/refresh', { method: 'POST' })
+      if (res?.access_token) {
+        setAuthToken(res.access_token)
+        return true
+      }
+      clearAuthToken()
+      return false
+    }
+    catch {
+      clearAuthToken()
+      return false
+    }
+  })()
+  try {
+    return await refreshing
+  }
+  finally {
+    refreshing = null
+  }
+}
+
+/**
+ * Authenticated client for `/api/v1/*`. Injects `Authorization: Bearer`, maps
+ * errors to `ApiError`, and transparently refreshes + retries once on a 401.
+ * Module-scoped singleton — safe here because the app is SPA-only (`ssr: false`).
+ */
+export function useApiClient(): ApiFetch {
+  if (wrapped)
+    return wrapped
+  base = buildClient()
+  wrapped = async <T>(url: string, options?: ApiOptions): Promise<T> => {
+    try {
+      return await base!<T>(url, options)
+    }
+    catch (err) {
+      const isAuthCall = url.includes('/users/refresh') || url.includes('/users/login')
+      if (err instanceof ApiError && err.isUnauthorized && getAuthToken() && !isAuthCall) {
+        if (await refreshToken())
+          return await base!<T>(url, options)
+      }
+      throw err
+    }
+  }
+  return wrapped
 }
 
 /** Header bag for the API-key-gated public POI list (`pois/all`). */

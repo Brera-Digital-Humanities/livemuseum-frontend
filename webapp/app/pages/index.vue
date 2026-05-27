@@ -5,7 +5,15 @@
         <h1 class="brand title">
           livemuseum
         </h1>
-        <span class="badge">MVP</span>
+        <div class="account">
+          <template v-if="auth.isLoggedIn.value">
+            <span class="me">@{{ auth.account.value?.username }}</span>
+            <button class="logout" type="button" aria-label="Esci" @click="auth.logout()">
+              <Icon name="lucide:log-out" size="16" />
+            </button>
+          </template>
+          <NuxtLink v-else to="/auth/login" class="enter">Entra</NuxtLink>
+        </div>
       </div>
 
       <form class="search" @submit.prevent="onSearch">
@@ -96,6 +104,8 @@ import { RULES } from '~/utils/rules'
 
 definePageMeta({ name: 'home' })
 
+const auth = useAuth()
+
 const stream = useStream()
 const { items, loading, done, error, geoEnabled, radius, refresh, loadMore, ensureLoaded } = stream
 
@@ -183,11 +193,33 @@ useIntersectionObserver(
   font-size: 18px;
   margin: 0;
 }
-.badge {
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fg-dim);
+.account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.enter {
+  font-size: 13px;
+  font-weight: var(--bold);
+  color: var(--accent-fg);
+  background: var(--accent);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+.me {
+  font-size: 13px;
+  color: var(--fg-mute);
+  font-weight: var(--bold);
+}
+.logout {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg-elev);
+  color: var(--fg-mute);
 }
 .search {
   position: relative;

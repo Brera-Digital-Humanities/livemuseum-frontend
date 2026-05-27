@@ -51,6 +51,7 @@
         :unlockable-in-range-id="unlockableInRange?.id ?? null"
         @select="session.selectPlace"
         @cancel="onCancel"
+        @propose="onPropose"
       />
     </section>
 
@@ -128,6 +129,10 @@ function onMapClamp() {
 function onCancel() {
   session.reset()
   void navigateTo('/capture')
+}
+function onPropose() {
+  // Keep the session (position + photo) so /capture/new can default to it.
+  void navigateTo('/capture/new')
 }
 
 const publishing = ref(false)

@@ -16,6 +16,7 @@ const props = defineProps<{
   candidates: CandidatePlace[]
   selectedPlaceId: string | null
   maxRadiusMeters?: number
+  constrain?: boolean // false → free drag (SCR-08 new place); default true (capture)
 }>()
 
 const emit = defineEmits<{
@@ -24,6 +25,7 @@ const emit = defineEmits<{
 }>()
 
 const MAX = computed(() => props.maxRadiusMeters ?? RULES.PIN_DRAG_MAX_M)
+const constrain = computed(() => props.constrain !== false)
 
 const container = ref<HTMLDivElement | null>(null)
 let map: maplibregl.Map | null = null
@@ -51,29 +53,31 @@ onMounted(() => {
     if (!map)
       return
 
-    map.addSource('radius', {
-      type: 'geojson',
-      data: circlePolygonGeoJSON(props.origin, MAX.value),
-    })
-    map.addLayer({
-      id: 'radius-fill',
-      type: 'fill',
-      source: 'radius',
-      paint: {
-        'fill-color': '#ffd84a',
-        'fill-opacity': 0.12,
-      },
-    })
-    map.addLayer({
-      id: 'radius-line',
-      type: 'line',
-      source: 'radius',
-      paint: {
-        'line-color': '#ffd84a',
-        'line-width': 1.5,
-        'line-dasharray': [2, 2],
-      },
-    })
+    if (constrain.value) {
+      map.addSource('radius', {
+        type: 'geojson',
+        data: circlePolygonGeoJSON(props.origin, MAX.value),
+      })
+      map.addLayer({
+        id: 'radius-fill',
+        type: 'fill',
+        source: 'radius',
+        paint: {
+          'fill-color': '#ffd84a',
+          'fill-opacity': 0.12,
+        },
+      })
+      map.addLayer({
+        id: 'radius-line',
+        type: 'line',
+        source: 'radius',
+        paint: {
+          'line-color': '#ffd84a',
+          'line-width': 1.5,
+          'line-dasharray': [2, 2],
+        },
+      })
+    }
 
     addCandidateMarkers()
 
@@ -105,6 +109,8 @@ onMounted(() => {
 })
 
 function clampToRadius(target: { lat: number, lng: number }) {
+  if (!constrain.value)
+    return { coords: target, clamped: false }
   const d = distanceMeters(props.origin, target)
   if (d <= MAX.value)
     return { coords: target, clamped: false }

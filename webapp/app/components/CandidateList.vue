@@ -3,6 +3,14 @@
     <div v-if="candidates.length === 0" class="empty">
       <p>Nessun luogo nel raggio di {{ RULES.CANDIDATES_RADIUS_M }} m.</p>
       <UiButton
+        variant="accent"
+        size="md"
+        rounded
+        label="Proponi nuovo luogo"
+        icon="lucide:map-pin-plus"
+        @click="$emit('propose')"
+      />
+      <UiButton
         variant="outline"
         size="md"
         rounded
@@ -57,6 +65,7 @@ const props = defineProps<{
 defineEmits<{
   select: [id: string]
   cancel: []
+  propose: []
 }>()
 
 function categoryLabel(c: string) {

@@ -10,7 +10,14 @@ export interface CandidatePlace extends Place {
 export const usePlaceMatch = (
   coords: Ref<{ lat: number, lng: number } | null>,
 ) => {
-  const { places } = usePlaces()
+  const { places, loadNearby } = usePlaces()
+
+  // Populate the candidate pool around the capture point (API mode fetches
+  // pois/list; mock mode ensures the eager load ran).
+  watch(coords, (c) => {
+    if (c)
+      void loadNearby(c)
+  }, { immediate: true })
 
   const candidates = computed<CandidatePlace[]>(() => {
     const c = coords.value

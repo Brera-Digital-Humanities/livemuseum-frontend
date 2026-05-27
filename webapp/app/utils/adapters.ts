@@ -1,0 +1,154 @@
+import type {
+  ApiBadge,
+  ApiComment,
+  ApiFolder,
+  ApiPicture,
+  ApiPoi,
+  ApiUser,
+} from '#shared/types/api'
+import type { Badge } from '#shared/types/badge'
+import type { Collection } from '#shared/types/collection'
+import type { Comment } from '#shared/types/comment'
+import type { Photo } from '#shared/types/photo'
+import type { Place, Scheda, SchedaType } from '#shared/types/place'
+import type { User } from '#shared/types/user'
+
+const LIVEMUSEUM_DESCR_MIN = 400
+
+/**
+ * Provisional client-side `schedaType` — the API has no such field yet.
+ * Rules (per PLAN, refine against production data; tracked as a backend gap):
+ *  - `unlockable`  — no photos yet (the community can unlock it)
+ *  - `livemuseum`  — rich editorial descr + services present
+ *  - `community`   — no institutional backing (no `id_opendata`)
+ *  - `base`        — institutional, not yet valorized
+ */
+export function deriveSchedaType(poi: ApiPoi): SchedaType {
+  if ((poi.num_pictures ?? 0) === 0)
+    return 'unlockable'
+  if ((poi.descr?.length ?? 0) > LIVEMUSEUM_DESCR_MIN && (poi.services?.length ?? 0) > 0)
+    return 'livemuseum'
+  if (!poi.id_opendata)
+    return 'community'
+  return 'base'
+}
+
+function buildScheda(poi: ApiPoi, schedaType: SchedaType): Scheda | undefined {
+  if (schedaType === 'community')
+    return undefined
+
+  const hasCover = schedaType !== 'unlockable' && !!poi.image_url
+
+  return {
+    editorialText: schedaType === 'livemuseum' ? poi.descr : undefined,
+    visitInfo: {
+      hours: poi.hours_open,
+      tickets: poi.tickets_info,
+      reservation: poi.booking_info,
+    },
+    coverUrl: hasCover ? poi.image_url : undefined,
+    coverCredit: hasCover
+      ? { kind: 'db', source: poi.id_opendata ?? 'opendata' }
+      : undefined,
+  }
+}
+
+export function poiToPlace(poi: ApiPoi): Place {
+  const schedaType = deriveSchedaType(poi)
+  return {
+    id: String(poi.id),
+    slug: poi.slug,
+    name: poi.title,
+    category: poi.category?.name_it ?? poi.type,
+    coordinates: { lat: poi.lat, lng: poi.lng },
+    municipality: poi.city,
+    region: poi.region,
+    schedaType,
+    scheda: buildScheda(poi, schedaType),
+    institutionalSource: poi.id_opendata,
+  }
+}
+
+/**
+ * Picture → Photo. The API exposes no GPS or caption on pictures (backend gap,
+ * Phase 5), so `exifGps` falls back to the place's coordinates when known.
+ */
+export function pictureToPhoto(
+  pic: ApiPicture,
+  fallbackCoords?: { lat: number, lng: number },
+): Photo {
+  const coords = fallbackCoords
+    ?? (pic.poi ? { lat: pic.poi.lat, lng: pic.poi.lng } : { lat: 0, lng: 0 })
+  return {
+    id: String(pic.id),
+    placeId: String(pic.poi_id ?? pic.poi?.id ?? ''),
+    authorUsername: pic.user?.username ?? '',
+    url: pic.picture,
+    exifGps: coords,
+    privacy: 'public',
+    isHero: false,
+    isFirstPhoto: false,
+    createdAt: pic.created_at,
+  }
+}
+
+export function apiCommentToComment(c: ApiComment, parentId?: string): Comment {
+  return {
+    id: String(c.id),
+    parentId,
+    authorUsername: c.user?.username ?? '',
+    text: c.comment_text,
+    likes: c.likes_num ?? 0,
+    reports: 0, // no reports field on the API
+    removed: false,
+    createdAt: c.comment_date,
+  }
+}
+
+/** Flatten a 1-level comment thread into a parent + replies list. */
+export function flattenComments(comments: ApiComment[]): Comment[] {
+  const out: Comment[] = []
+  for (const c of comments) {
+    out.push(apiCommentToComment(c))
+    for (const reply of c.comments ?? [])
+      out.push(apiCommentToComment(reply, String(c.id)))
+  }
+  return out
+}
+
+export function apiBadgeToBadge(b: ApiBadge): Badge {
+  return {
+    id: String(b.id),
+    family: b.category, // live grouping; spec's `explorer` family doesn't exist server-side yet
+    name: b.name,
+    condition: b.descr,
+    state: b.earned ? 'unlocked' : 'in_progress',
+    unlockedAt: b.earned_at ?? undefined,
+    progress: { current: b.progress, target: b.target },
+  }
+}
+
+export function apiUserToUser(u: ApiUser): User {
+  const displayName = [u.name, u.surname].filter(Boolean).join(' ') || u.username
+  return {
+    username: u.username,
+    displayName,
+    ranking: { authority: 0, photography: 0 }, // no ranking on the API
+    counts: { photos: 0, reviews: 0, friends: 0, badges: u.badges?.length ?? 0 },
+  }
+}
+
+/**
+ * Folder → Collection. Shape is from the Postman docs (not yet verified live).
+ * Items are populated separately from the bookmark lists; visibility/owner are
+ * not in the folder payload.
+ */
+export function folderToCollection(f: ApiFolder, ownerUsername = ''): Collection {
+  return {
+    id: String(f.id),
+    name: f.name,
+    ownerUsername,
+    visibility: 'private',
+    items: [],
+  }
+}

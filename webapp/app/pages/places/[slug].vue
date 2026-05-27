@@ -1,41 +1,61 @@
 <template>
-  <main class="place-stub">
-    <NuxtLink to="/" class="back">
-      <Icon name="lucide:arrow-left" size="20" /> home
-    </NuxtLink>
-    <h1>{{ slug }}</h1>
-    <p>Scheda luogo — in arrivo (SCR-02 / 03 / 04).</p>
+  <main class="place">
+    <div v-if="pending && !place" class="state">
+      Caricamento luogo…
+    </div>
+
+    <div v-else-if="error || !place" class="state state-error">
+      <p>{{ error ?? 'Luogo non trovato' }}</p>
+      <UiButton to="/" variant="outline" size="sm" rounded label="Torna alla home" />
+    </div>
+
+    <!-- Dispatch on schedaType (SCR-02/03/04). base + livemuseum share SchedaLivemuseum. -->
+    <CommunityPlace
+      v-else-if="place.schedaType === 'community'"
+      :place="place"
+      :photos="photos"
+      :comments="comments"
+    />
+    <SchedaUnlockable
+      v-else-if="place.schedaType === 'unlockable'"
+      :place="place"
+    />
+    <SchedaLivemuseum
+      v-else
+      :place="place"
+      :photos="photos"
+      :comments="comments"
+    />
   </main>
 </template>
 
 <script setup lang="ts">
-// Minimal stub so SnippetCard links resolve. Replaced in Phase 2 with the
-// schedaType-dispatched place card (SchedaLivemuseum / SchedaUnlockable / CommunityPlace).
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
+
+const { place, photos, comments, pending, error, load } = usePlace(slug)
+
+// immediate → load() runs synchronously in setup, flipping `pending` true before
+// first paint (so the loading state shows, not a "not found" flash); re-runs on nav.
+watch(slug, () => load(), { immediate: true })
 </script>
 
 <style scoped>
-.place-stub {
+.place {
   min-height: 100dvh;
-  padding: max(20px, env(safe-area-inset-top)) 16px 96px;
+}
+.state {
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-.back {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  padding: 24px;
   color: var(--fg-mute);
-  text-decoration: none;
-  font-size: 13px;
+  text-align: center;
 }
-h1 {
-  font-size: 20px;
-  margin: 0;
-}
-p {
-  color: var(--fg-mute);
+.state-error {
+  color: var(--danger);
 }
 </style>

@@ -41,7 +41,10 @@ function buildScheda(poi: ApiPoi, schedaType: SchedaType): Scheda | undefined {
   const hasCover = schedaType !== 'unlockable' && !!poi.image_url
 
   return {
-    editorialText: schedaType === 'livemuseum' ? poi.descr : undefined,
+    // The API only provides `descr` (no structured catalogData). We carry it
+    // for base/unlockable too; the place page renders the *editorial treatment*
+    // (heading, signature, expand) only for livemuseum, plain info otherwise.
+    editorialText: poi.descr,
     visitInfo: {
       hours: poi.hours_open,
       tickets: poi.tickets_info,
@@ -161,12 +164,16 @@ export function pictureToPhoto(
     id: String(pic.id),
     placeId: String(pic.poi_id ?? pic.poi?.id ?? ''),
     authorUsername: pic.user?.username ?? '',
+    authorAvatar: pic.user?.avatar,
     url: pic.picture,
     exifGps: coords,
     privacy: 'public',
     isHero: false,
     isFirstPhoto: false,
     createdAt: pic.created_at,
+    likes: pic.likes_num ?? 0,
+    commentsCount: pic.comments_num ?? 0,
+    bookmarks: pic.bookmarks_num ?? 0,
   }
 }
 

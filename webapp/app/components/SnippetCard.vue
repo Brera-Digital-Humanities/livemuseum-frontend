@@ -78,6 +78,7 @@
 <script setup lang="ts">
 import type { Place } from '#shared/types/place'
 import type { TriggerEvent } from '#shared/types/stream'
+import { categoryIconFor } from '~/utils/category'
 import { compactNumber, formatDistance, timeAgo } from '~/utils/format'
 
 const props = withDefaults(defineProps<{
@@ -161,23 +162,7 @@ const distanceLabel = computed(() =>
   props.showDistance && typeof props.distanceM === 'number' ? formatDistance(props.distanceM) : null,
 )
 
-const CATEGORY_ICONS: Record<string, string> = {
-  museo: 'lucide:landmark',
-  chiesa: 'lucide:church',
-  monumento: 'lucide:landmark',
-  palazzo: 'lucide:building-2',
-  castello: 'lucide:castle',
-  teatro: 'lucide:drama',
-  parco: 'lucide:trees',
-  biblioteca: 'lucide:library-big',
-  piazza: 'lucide:map-pin',
-  galleria: 'lucide:image',
-  'sito storico': 'lucide:landmark',
-  archeologico: 'lucide:pickaxe',
-}
-const categoryIcon = computed(() =>
-  CATEGORY_ICONS[props.place.category?.toLowerCase?.() ?? ''] ?? 'lucide:map-pin',
-)
+const categoryIcon = computed(() => categoryIconFor(props.place.category))
 
 // E · engagement signals (likes + bookmarks — visits not in API yet).
 const signals = computed(() => {

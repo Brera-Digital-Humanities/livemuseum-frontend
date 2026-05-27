@@ -1,4 +1,4 @@
-import type { EditorialSection } from './editorial'
+import type { Editorial } from './editorial'
 
 interface UserData {
   id: number
@@ -52,7 +52,7 @@ export interface DatabaseRecord {
   booking_info?: string
   // last_picture:
   pictures?: Picture[]
-  editorial?: EditorialSection[]
+  editorial?: Editorial
   // likes:
   // comments:
   // bookmarks:

@@ -14,7 +14,7 @@ interface RichTextBlock {
 
 type EditorialBlock = RichTextBlock | GalleryBlock
 
-export interface EditorialSection {
+interface EditorialSection {
   id: number
   title: string
   navigation: {
@@ -22,12 +22,15 @@ export interface EditorialSection {
     anchor: string
   }
   blocks: EditorialBlock[]
+}
+
+export interface Editorial {
+  sections: EditorialSection[]
   credits: {
     colophon: string
     sources: {
       label: string
       url: string
     }[]
-
   }
 }

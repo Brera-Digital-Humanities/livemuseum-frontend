@@ -1,3 +1,5 @@
+import type { EditorialSection } from './editorial'
+
 interface UserData {
   id: number
   username: string
@@ -50,6 +52,7 @@ export interface DatabaseRecord {
   booking_info?: string
   // last_picture:
   pictures?: Picture[]
+  editorial?: EditorialSection[]
   // likes:
   // comments:
   // bookmarks:

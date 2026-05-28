@@ -2,7 +2,7 @@
   <div ref="emblaRef" class="embla gallery-single">
     <div class="embla__container">
       <figure
-        v-for="{ src, alt, caption }, key in value"
+        v-for="{ src, alt, caption }, key in gallery"
         :key
         class="embla__slide"
         :class="{ 'is-active': key === activeIndex, 'is-prev': key === activeIndex - 1, 'is-next': key === activeIndex + 1 }"
@@ -38,7 +38,7 @@ import type { EmblaCarouselType } from 'embla-carousel'
 import useEmblaCarousel from 'embla-carousel-vue'
 
 defineProps<{
-  value: Array<{ src: string, alt?: string, caption?: string }>
+  gallery: Array<{ src: string, alt?: string, caption?: string }>
 }>()
 
 const activeIndex = ref(0)

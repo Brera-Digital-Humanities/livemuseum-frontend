@@ -1,32 +1,31 @@
 <template>
-  <article :id="snakeCase(id)" class="app-padding">
+  <article :id="navigation?.anchor" class="app-padding">
     <h2 class="title title-large">
       {{ title }}
     </h2>
     <Primitive
-      v-for="{ type, value }, key in blocks"
+      v-for="block, key in blocks"
       :key
-      :as="resolveComponent(type)"
-      :value
+      :as="resolveComponent(block.type)"
+      v-bind="block"
     />
   </article>
 </template>
 
 <script setup lang="ts">
-import { snakeCase } from 'scule'
 import { RecordEditorialGallery, RecordEditorialRichText } from '#components'
 
-defineProps<{
-  id: string
+interface EditorialSection {
+  id: number
   title: string
-  blocks: Array<{
-    type: 'richtext'
-    value: string
-  } | {
-    type: 'gallery'
-    value: { src: string, alt?: string, caption?: string }[]
-  }>
-}>()
+  navigation: {
+    label: string
+    anchor: string
+  }
+  blocks: EditorialBlock[]
+}
+
+defineProps<EditorialSection>()
 
 function resolveComponent(type: 'richtext' | 'gallery') {
   if (type === 'richtext')
@@ -47,7 +46,7 @@ article {
     margin-bottom: 96px;
   }
   padding-block: 96px;
-  @supports not (margin-block: 0) {
+  @supports not (padding-block: 0) {
     padding-top: 96px;
     padding-bottom: 96px;
   }

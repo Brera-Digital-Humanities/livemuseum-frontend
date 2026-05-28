@@ -3,23 +3,27 @@
     <Primitive :as="pageData.image_url ? RecordHeaderEditorial : RecordHeaderSimple" v-bind="headerProps" />
     <main>
       <section class="app-padding record__intro prose" v-html="pageData.descr" />
-      <section class="app-padding app-content" style="margin-top: 48px;">
+      <section class="app-padding app-content" style="margin-top: 48px">
         <dl class="record__info">
           <RecordItem label="Tipologia">
             <p v-html="pageData.type" />
           </RecordItem>
           <RecordItem label="Indirizzo">
-            <address style="font-style: unset;">
+            <address style="font-style: unset">
               {{ pageData.fulladdress }}
             </address>
-            <UiButton :to="`https://maps.google.com/?q=${pageData.lat},${pageData.lng}`" size="sm" label="Naviga" />
+            <UiButton
+              :to="`https://maps.google.com/?q=${pageData.lat},${pageData.lng}`"
+              size="sm"
+              label="Naviga"
+            />
           </RecordItem>
         </dl>
         <RecordMap :center="[pageData.lng, pageData.lat]" :zoom="14" :marker="[pageData.lng, pageData.lat]" />
         <dl class="record__info">
           <RecordItem v-if="pageData.services?.length" label="Servizi">
             <UiBadge
-              v-for="value, key in pageData.services"
+              v-for="(value, key) in pageData.services"
               :key
               size="sm"
               :label="value"
@@ -27,7 +31,7 @@
           </RecordItem>
           <RecordItem v-if="pageData.days_open?.length" label="Giorni di apertura">
             <UiBadge
-              v-for="value, key in pageData.days_open"
+              v-for="(value, key) in pageData.days_open"
               :key
               class="uppercase"
               size="sm"
@@ -46,9 +50,9 @@
         </dl>
       </section>
 
-      <section v-if="pageData.pictures?.length" style="overflow: hidden;">
+      <section v-if="pageData.pictures?.length" style="overflow: hidden">
         <GalleryOverflow class="app-padding">
-          <figure v-for="item, key in pageData.pictures" :key class="embla__slide">
+          <figure v-for="(item, key) in pageData.pictures" :key class="embla__slide">
             <img :src="item.picture">
             <UiBadge v-if="item.user" as="figcaption" variant="secondary">
               {{ item.user.username }}
@@ -57,40 +61,59 @@
         </GalleryOverflow>
       </section>
 
-      <!-- <section ref="editorialWrapperRef" style="position: relative; background-color: var(--bg-color); overflow: hidden;">
-        <ul v-show="activeId" class="editorial-navigation">
-          <li v-for="{ id } in pageData.editorial" :key="snakeCase(id)">
-            <UiButton :label="id" :variant="activeId === snakeCase(id) ? 'primary' : 'ghost'" @click="smoothScrollTo(snakeCase(id))" />
+      <section ref="editorialWrapperRef" style="position: relative; background-color: var(--bg-color); overflow: hidden;">
+        <ul
+          v-show="activeAnchor"
+          class="editorial-navigation"
+          role="navigation"
+          aria-label="Editorial table of contents"
+        >
+          <li v-for="{ navigation } in pageData.editorial.sections" :key="navigation.anchor">
+            <UiButton :label="navigation.label" :variant="activeAnchor === navigation.anchor ? 'primary' : 'ghost'" @click="smoothScrollTo(navigation.anchor)" />
           </li>
         </ul>
-        <RecordEditorial v-for="value, key in pageData.editorial" :key v-bind="value" />
-      </section> -->
+        <RecordEditorial v-for="section, key in pageData.editorial.sections" :key v-bind="section" />
+        <RecordEditorialCredits v-if="pageData?.editorial?.credits" v-bind="pageData.editorial.credits" />
+      </section>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-// import { snakeCase } from 'scule'
 import { RecordHeaderEditorial, RecordHeaderSimple } from '#components'
 
 const route = useRoute('schede-slug')
 const { data } = await useFetch(`/api/records/${route.params.slug}`)
-if (!data.value)
-  throw createError({ statusCode: 404, statusMessage: 'Pagina non trovata', fatal: true })
+if (!data.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Pagina non trovata',
+    fatal: true,
+  })
+}
 
 const pageData = computed(() => data.value!)
 
-const headerProps = reactivePick(pageData.value, 'title', 'image_url', 'type', 'region', 'province', 'city')
+const headerProps = reactivePick(
+  pageData.value,
+  'title',
+  'image_url',
+  'type',
+  'region',
+  'province',
+  'city',
+)
 
 const { setTheme } = useNavigationTheme()
 if (pageData.value.image_url)
   setTheme('dark')
 
-/* const editorialWrapper = useTemplateRef('editorialWrapperRef')
+const editorialWrapper = useTemplateRef('editorialWrapperRef')
 const { y } = useWindowScroll()
 const { height } = useWindowSize()
 const { top, bottom } = useElementBounding(editorialWrapper)
-const activeId = computed(() => {
+
+const activeAnchor = computed(() => {
   if (!import.meta.client)
     return undefined
   if (!(top.value <= 0 && bottom.value >= height.value))
@@ -99,11 +122,11 @@ const activeId = computed(() => {
   const viewportTop = y.value
   const viewportBottom = viewportTop + height.value
 
-  let currentId: string | undefined
+  let currentAnchor: string | undefined
   let currentVisibleArea = 0
 
-  for (const { id } of pageData.value.editorial) {
-    const section = document.getElementById(snakeCase(id))
+  for (const { navigation } of pageData.value.editorial.sections) {
+    const section = document.getElementById(navigation.anchor)
     if (!section)
       continue
 
@@ -112,19 +135,18 @@ const activeId = computed(() => {
     const sectionBottom = bottom + viewportTop
     const visibleArea = Math.max(0, Math.min(sectionBottom, viewportBottom) - Math.max(sectionTop, viewportTop))
     if (visibleArea > currentVisibleArea) {
-      currentId = snakeCase(id)
+      currentAnchor = navigation.anchor
       currentVisibleArea = visibleArea
     }
   }
-
-  return currentId
+  return currentAnchor
 })
 
 function smoothScrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({
     behavior: 'smooth',
   })
-} */
+}
 </script>
 
 <style lang="postcss" scoped>
@@ -153,6 +175,7 @@ main {
   figure {
     position: relative;
     margin: 0;
+
     &:focus-within {
       figcaption {
         opacity: 1;
@@ -174,6 +197,7 @@ main {
       @media (min-width: 768px) {
         height: 480px;
       }
+
       @media (min-width: 1024px) {
         height: 640px;
       }
@@ -195,10 +219,12 @@ main {
   position: fixed;
   bottom: 0;
   inset-inline: 0;
+
   @supports not (inset-inline: 0) {
     left: 0;
     right: 0;
   }
+
   display: flex;
   justify-content: center;
   gap: 8px;
@@ -210,10 +236,12 @@ main {
     content: '';
     position: absolute;
     inset-inline: 0;
+
     @supports not (inset-inline: 0) {
       left: 0;
       right: 0;
     }
+
     bottom: 0;
     height: 125%;
     background-color: var(--bg-color);

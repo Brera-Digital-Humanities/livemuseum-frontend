@@ -1,10 +1,10 @@
 <template>
-  <div class="prose" v-html="value" />
+  <div class="prose" v-html="content" />
 </template>
 
 <script setup lang="ts">
 defineProps<{
-  value: string
+  content: string
 }>()
 </script>
 

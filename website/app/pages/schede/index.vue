@@ -111,7 +111,6 @@ const activeServices = computed(() => {
   return (Array.isArray(route.query.services) ? route.query.services : [route.query.services]).map(String)
 })
 const activeLocation = computed(() => route.query.location ? String(route.query.location) : undefined)
-
 const page = computed(() => {
   const p = Number.parseInt(String(route.query.page))
   return (Number.isNaN(p) || p <= 1) ? 1 : p

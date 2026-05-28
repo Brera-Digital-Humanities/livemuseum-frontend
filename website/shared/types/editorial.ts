@@ -23,14 +23,15 @@ interface EditorialSection {
   }
   blocks: EditorialBlock[]
 }
+interface Credits {
+  colophon: string
+  sources: {
+    label: string
+    url: string
+  }[]
+}
 
 export interface Editorial {
   sections: EditorialSection[]
-  credits: {
-    colophon: string
-    sources: {
-      label: string
-      url: string
-    }[]
-  }
+  credits: Credits
 }

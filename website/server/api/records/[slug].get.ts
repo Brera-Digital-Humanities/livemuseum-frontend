@@ -7,6 +7,9 @@ export default defineEventHandler(async (event) => {
 
   try {
     const poi = await api<DatabaseRecord>(`/pois/${slug}/view`)
+    // Temp add editorial section
+    const editorial = await useStorage('assets:server').getItem<Editorial>(`editorial.json`)
+    poi.editorial = editorial!
     return poi
   }
   catch (error) {

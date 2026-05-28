@@ -7,9 +7,19 @@ export default defineEventHandler(async (event) => {
 
   try {
     const poi = await api<DatabaseRecord>(`/pois/${slug}/view`)
-    // Temp add editorial section
-    const editorial = await useStorage('assets:server').getItem<Editorial>(`editorial.json`)
-    poi.editorial = editorial!
+    if (slug === 'duomo-milano') {
+      // Temp add editorial section
+      const editorial = await useStorage('assets:server').getItem<Editorial>(`editorial.json`)
+      poi.editorial = editorial!
+    }
+
+    if (slug === 'castello-sforzesco') {
+      // Temp add footprint section
+      const footprint = await useStorage('assets:server').getItem<Footprint>(`footprint.json`)
+      poi.footprint = footprint!
+      delete poi.image_url
+    }
+
     return poi
   }
   catch (error) {

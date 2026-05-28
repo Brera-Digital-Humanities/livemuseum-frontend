@@ -1,6 +1,7 @@
 <template>
   <div>
-    <Primitive :as="pageData.image_url ? RecordHeaderEditorial : RecordHeaderSimple" v-bind="headerProps" />
+    <!-- <Primitive :as="pageData.image_url ? RecordHeaderEditorial : RecordHeaderSimple" v-bind="headerProps" /> -->
+    <Primitive :as="headerComponent" v-bind="headerProps" />
     <main>
       <section class="app-padding record__intro prose" v-html="pageData.descr" />
       <section class="app-padding app-content" style="margin-top: 48px">
@@ -61,7 +62,7 @@
         </GalleryOverflow>
       </section>
 
-      <section ref="editorialWrapperRef" style="position: relative; background-color: var(--bg-color); overflow: hidden;">
+      <section v-if="pageData.editorial" ref="editorialWrapperRef" style="position: relative; background-color: var(--bg-color); overflow: hidden;">
         <ul
           v-show="activeAnchor"
           class="editorial-navigation"
@@ -80,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { RecordHeaderEditorial, RecordHeaderSimple } from '#components'
+import { RecordHeaderEditorial, RecordHeaderFootprint, RecordHeaderSimple } from '#components'
 
 const route = useRoute('schede-slug')
 const { data } = await useFetch(`/api/records/${route.params.slug}`)
@@ -94,6 +95,14 @@ if (!data.value) {
 
 const pageData = computed(() => data.value!)
 
+const headerComponent = computed(() => {
+  if (pageData.value.image_url)
+    return RecordHeaderEditorial
+  else if (pageData.value.footprint)
+    return RecordHeaderFootprint
+  else
+    return RecordHeaderSimple
+})
 const headerProps = reactivePick(
   pageData.value,
   'title',
@@ -102,6 +111,7 @@ const headerProps = reactivePick(
   'region',
   'province',
   'city',
+  'footprint',
 )
 
 const { setTheme } = useNavigationTheme()

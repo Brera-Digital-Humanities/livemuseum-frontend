@@ -1,4 +1,5 @@
 import type { Editorial } from './editorial'
+import type { Footprint } from './footprint'
 
 interface UserData {
   id: number
@@ -41,6 +42,7 @@ export interface DatabaseRecord {
   // category:
   descr?: string
   image_url?: string
+  footprint?: Footprint
   services?: string[]
   // num_pictures:
   // num_likes:

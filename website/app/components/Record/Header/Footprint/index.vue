@@ -6,7 +6,7 @@
       </h1>
 
       <div class="record-header-cover">
-        <RecordHeaderFootprintModel :scroll="scrollPercentage" :footprint="footprint" />
+        <RecordHeaderFootprintModel rotate :scroll="scrollPercentage" :footprint="footprint" />
       </div>
       <div class="record-header__labels" :style="{ opacity: Math.max(1 - scrollPercentage * 4, 0) }">
         <UiBadge v-if="editorial_title" :label="title" variant="secondary" />

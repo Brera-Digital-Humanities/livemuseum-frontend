@@ -1,6 +1,11 @@
 <template>
   <Primitive :as class="app-block" :class="{ divider, inline }">
-    <svg preserveAspectRatio="none" aria-hidden="true" role="presentation">
+    <svg
+      v-if="divider"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      role="presentation"
+    >
       <line
         x1="0"
         y1="0.5"

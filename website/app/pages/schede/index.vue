@@ -127,6 +127,8 @@ const { data: records } = await useFetch('/api/search', {
   },
 })
 
+console.log(records.value)
+
 function toggleType(value: string) {
   navigateTo({
     query: {

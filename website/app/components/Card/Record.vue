@@ -12,6 +12,14 @@
         </h2>
       </NuxtLink>
       <img v-if="image_url" :src="image_url" :alt="title">
+      <RecordHeaderFootprintModel
+        v-else-if="footprint"
+        :footprint="footprint"
+        :scroll="1"
+        :camera="[0, 10, 0]"
+        :zoom="5"
+        :color="0xFFFFFF"
+      />
     </UiAspectRatio>
     <ul v-if="services?.length">
       <UiBadge

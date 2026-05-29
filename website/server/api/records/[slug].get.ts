@@ -20,6 +20,12 @@ export default defineEventHandler(async (event) => {
       delete poi.image_url
     }
 
+    if (!poi.related_records) {
+      // Temp add related records section
+      const related = await useStorage('assets:server').getItem<DatabaseRecord['related_records']>(`related.json`)
+      poi.related_records = related!
+    }
+
     return poi
   }
   catch (error) {

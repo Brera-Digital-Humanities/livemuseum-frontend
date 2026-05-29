@@ -76,6 +76,19 @@
         <RecordEditorial v-for="section, key in pageData.editorial.sections" :key v-bind="section" />
         <RecordEditorialCredits v-if="pageData?.editorial?.credits" v-bind="pageData.editorial.credits" />
       </section>
+      <AppBlock
+        inline
+        class="app-padding"
+      >
+        <template #header>
+          <h2 class="text-small uppercase">
+            Schede correlate
+          </h2>
+        </template>
+        <div v-if="pageData.related_records" class="records__container">
+          <CardRecord v-for="record in pageData.related_records" :key="record.id" v-bind="record" />
+        </div>
+      </AppBlock>
     </main>
   </div>
 </template>
@@ -258,5 +271,13 @@ main {
     mask-image: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 1) 85%);
     z-index: -1;
   }
+}
+
+.records__container {
+  display: grid;
+  column-gap: var(--app-gap);
+  row-gap: 48px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 384px), 1fr));
+  margin: 0 64px 48px;
 }
 </style>

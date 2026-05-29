@@ -6,12 +6,16 @@
 import type { Footprint } from '#shared/types/footprint'
 
 import { until, useElementSize } from '@vueuse/core'
-import { AmbientLight, Box3, BufferGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshPhongMaterial, Path, PerspectiveCamera, Scene, Shape, Vector3, WebGLRenderer } from 'three'
+import { AmbientLight, Box3, BufferGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshPhongMaterial, OrthographicCamera, Path, PerspectiveCamera, Scene, Shape, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
 const props = defineProps<{
   footprint: Footprint
   scroll: number
+  color?: string | number
+  camera?: [number, number, number]
+  zoom?: number
+  rotate?: boolean
 }>()
 
 const canvas = useTemplateRef<HTMLDivElement>('canvas')
@@ -21,7 +25,7 @@ const withControls = false
 
 let scene, camera, renderer, controls
 
-const footprintMaterial = new MeshPhongMaterial({ color: 0xF5AECD, side: DoubleSide, transparent: true, opacity: 0 })
+const footprintMaterial = new MeshPhongMaterial({ color: props.color ?? 0xF5AECD, side: DoubleSide, transparent: true, opacity: 0 })
 
 const parseFootprint = (el: Footprint) => {
   const rings = { outers: [], inners: [] }
@@ -38,7 +42,6 @@ const parseFootprint = (el: Footprint) => {
         rings.inners.push(coords)
     })
   }
-  console.log(el)
   return {
     rings,
     properties: el.tags,
@@ -117,11 +120,11 @@ const extrudeBuilding = (buildingData, shapes) => {
 
 function setupScene() {
   scene = new Scene()
-  camera = new PerspectiveCamera(30, width.value / height.value, 0.1, 1000)
+  // camera = new PerspectiveCamera(30, width.value / height.value, 0.1, 1000)
 
   // Also the ortographic camera looks cool
-  // camera = new OrthographicCamera(width.value / -2, width.value / 2, height.value / 2, height.value / -2, 1, 1000)
-  // camera.zoom = 15
+  camera = new OrthographicCamera(width.value / -2, width.value / 2, height.value / 2, height.value / -2, 1, 1000)
+  camera.zoom = props.zoom ?? 15
 
   renderer = new WebGLRenderer({ antialias: true, alpha: true })
   renderer.setSize(width.value, height.value)
@@ -139,7 +142,7 @@ function setupScene() {
 
   scene.add(light, light2, new AmbientLight(0xF0F0F0, 1.5), new AmbientLight(0xC94982, 1))
 
-  camera.position.set(75, 75, 75)
+  camera.position.set(...(props.camera ?? [75, 75, 75]))
   camera.updateProjectionMatrix()
   camera.lookAt(0, 0, 0)
 
@@ -198,9 +201,12 @@ onMounted(async () => {
   group.children.forEach(mesh => mesh.position.sub(center))
 
   scene.add(group)
+  renderer.render(scene, camera)
 
   function animate() {
-    animationFrameId = requestAnimationFrame(animate)
+    if (props.rotate)
+      animationFrameId = requestAnimationFrame(animate)
+
     group.rotation.y += mapAndClamp(props.scroll, 0.5, 1, 0.005, 0.000375, Easing.easeOutQuad)
 
     group.scale.x = mapAndClamp(props.scroll, 0, 0.25, 0.8, 1)

@@ -55,6 +55,14 @@ export interface DatabaseRecord {
   // last_picture:
   pictures?: Picture[]
   editorial?: Editorial
+  related_records?: {
+    id: number
+    title: string
+    slug: string
+    fulladdress: string
+    image_url?: string
+    footprint?: Footprint
+  }[]
   // likes:
   // comments:
   // bookmarks:

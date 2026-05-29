@@ -77,6 +77,7 @@
         <RecordEditorialCredits v-if="pageData?.editorial?.credits" v-bind="pageData.editorial.credits" />
       </section>
       <AppBlock
+        :divider="!pageData.editorial"
         inline
         class="app-padding"
       >

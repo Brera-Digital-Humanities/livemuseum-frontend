@@ -1,38 +1,69 @@
 <template>
-  <form class="app-padding" @submit="onSubmit">
-    <span v-if="route.query.q" class="text-small"> Risultati ricerca per </span>
-    <UiInput
-      v-model="searchInput"
-      size="xl"
-      :variant="route.query.q ? 'primary' : 'outline'"
-      placeholder="Search…"
-    />
-    <UiButton
-      type="submit"
-      size="xl"
-      variant="accent"
-      :icon="{ collection: 'app', name: 'search' }"
-    />
-    <ul v-if="data.length">
+  <div class="app-padding app-search">
+    <UiPopover :as-child="false" :open="!!searchInput?.trim().length" @open-auto-focus="(e) => { e.preventDefault() }">
+      <template #trigger>
+        <UiInput
+          v-model="searchInput"
+          size="xl"
+          variant="primary"
+          placeholder="Search…"
+        >
+          <template v-if="!!searchInput?.trim()" #trailing>
+            <UiButton icon="cross" variant="ghost" @click="reset()" />
+          </template>
+        </UiInput>
+      </template>
+
+      <ul v-if="searchInput?.trim()">
+        <UiButton
+          as="li"
+          size="lg"
+          variant="secondary"
+          @click="onSubmit"
+        >
+          Cerca “{{ searchInput.trim() }}”
+        </UiButton>
+      </ul>
+      <template v-if="data.length">
+        <h6 class="text-small">
+          Trova a
+        </h6>
+        <ul>
+          <UiButton
+            v-for="item in data"
+            :key="item.value"
+            as="li"
+            size="lg"
+            variant="secondary"
+            @click="onGeolocalize(item)"
+          >
+            {{ item.type === 'province' ? `Provincia di ${item.value}` : item.value }}
+          </UiButton>
+        </ul>
+      </template>
+    </UiPopover>
+    <div class="active__wrapper">
       <UiButton
-        v-for="item in data"
-        :key="item.value"
-        as="li"
-        size="sm"
-        :disabled="!item.value"
-        rounded
-        padded
-        variant="outline"
-        :label="item.type === 'province' ? `Provincia di ${item.value}` : item.value"
-        @click="onGeolocalize(item)"
+        v-if="route.query.q"
+        :to="{ name: 'schede', query: { ...route.query, q: undefined, page: undefined } }"
+        variant="accent"
+        :label="String(route.query.q)"
+        icon="cross"
       />
-    </ul>
-  </form>
+      <UiButton
+        v-if="route.query.location"
+        :to="{ name: 'schede', query: { ...route.query, location: undefined, page: undefined } }"
+        variant="accent"
+        :label="String(route.query.location)"
+        icon="cross"
+      />
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
 const route = useRoute()
-const searchInput = ref(route.query.q ? String(route.query.q) : undefined)
+const searchInput = ref<string>()
 
 const debouncedQuery = refDebounced(searchInput, 400)
 const { data } = await useFetch('/api/geolocate', {
@@ -41,55 +72,65 @@ const { data } = await useFetch('/api/geolocate', {
   server: false,
 })
 
-function onSubmit(e: any) {
+function reset() {
+  searchInput.value = undefined
+}
+
+async function onSubmit(e: any) {
   e.preventDefault()
   navigateTo({
     name: 'schede',
-    ...(searchInput.value && { query: { q: searchInput.value } }),
+    ...(searchInput.value?.trim() && { query: { q: searchInput.value } }),
   })
+
+  reset()
 }
-
-function onGeolocalize(item: any) {
-  if (!route.query.q)
-    searchInput.value = undefined
-
-  navigateTo({
+async function onGeolocalize(item: any) {
+  await navigateTo({
     name: 'schede',
     query: { ...route.query, location: item.type === 'province' ? (item as any).sigla : item.value },
   })
+
+  reset()
 }
 </script>
 
 <style lang="postcss" scoped>
-form {
+.app-search {
   position: relative;
-  display: flex;
-  gap: 4px;
+  width: min(480px, 85vw);
 
-  span,
-  ul {
+  .active__wrapper {
     position: absolute;
+    top: 100%;
+    display: flex;
+    gap: 4px;
     padding-block: 10px;
     @supports not (padding-block: 0) {
       padding-top: 10px;
       padding-bottom: 10px;
     }
-  }
-  span {
-    bottom: 100%;
-  }
-  ul {
-    top: 100%;
-    display: flex;
-    gap: 4px;
-    flex-wrap: wrap;
     max-width: 100%;
-    margin-right: calc(var(--app-padding) * 2);
     font-size: 0;
+  }
+}
 
-    :deep(li) {
-      cursor: pointer;
-    }
+h6 {
+  padding: 7px 3px 1px;
+  color: var(--ui-neutral-solid);
+  font-weight: var(--regular);
+}
+ul {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding-block: 4px;
+  gap: 4px;
+
+  :deep(li) {
+    justify-content: flex-start;
+    cursor: pointer;
+    user-select: none;
   }
 }
 </style>

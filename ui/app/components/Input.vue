@@ -140,7 +140,7 @@ export interface Input {
       --size: 13px;
     }
 
-    .ui-icon {
+    & > .ui-icon {
       width: 7px;
       height: 7px;
     }
@@ -160,7 +160,7 @@ export interface Input {
       --size: 15px;
     }
 
-    .ui-icon {
+    & > .ui-icon {
       width: 9px;
       height: 9px;
     }
@@ -180,7 +180,7 @@ export interface Input {
       --size: 18px;
     }
 
-    .ui-icon {
+    & > .ui-icon {
       width: 12px;
       height: 12px;
     }
@@ -200,7 +200,7 @@ export interface Input {
       --size: 24px;
     }
 
-    .ui-icon {
+    & > .ui-icon {
       width: 17px;
       height: 17px;
     }
@@ -220,7 +220,7 @@ export interface Input {
       --size: 34px;
     }
 
-    .ui-icon {
+    & > .ui-icon {
       width: 23px;
       height: 23px;
     }
@@ -299,7 +299,6 @@ export interface Input {
 
     .ui-icon {
       flex-shrink: 0;
-      color: var(--ui-neutral-text);
     }
   }
   .leading__wrapper {

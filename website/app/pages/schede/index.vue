@@ -5,28 +5,6 @@
     </header>
     <main id="search-wrapper">
       <AppBlock
-        v-if="records?.meta.facets.location"
-        divider
-        inline
-        class="app-padding"
-      >
-        <template #header>
-          <h2 class="text-small uppercase">
-            Localizzazione
-          </h2>
-        </template>
-
-        <div class="location">
-          {{ records.meta.facets.location.provincia ? `Provincia di ${records.meta.facets.location.provincia}` : records.meta.facets.location.regione || records.meta.facets.location.comune }}
-          <UiButton
-            :to="{ query: { ...route.query, location: undefined, page: undefined } }"
-            variant="accent"
-            label="Rimuovi"
-            icon="cross"
-          />
-        </div>
-      </AppBlock>
-      <AppBlock
         v-if="records?.meta.facets.types.length"
         divider
         inline
@@ -79,6 +57,12 @@
         <template #header>
           <h2 class="text-small uppercase">
             {{ pluralize('Risultato', records?.meta.total ?? 0, { inclusive: true }) }}
+            <template v-if="route.query.q">
+              per “{{ q }}”
+            </template>
+            <template v-if="records?.meta.facets.location">
+              a “{{ records.meta.facets.location.provincia ? `Provincia di ${records.meta.facets.location.provincia}` : records.meta.facets.location.regione || records.meta.facets.location.comune }}”
+            </template>
           </h2>
         </template>
         <div v-if="records?.data?.length" class="records__container">

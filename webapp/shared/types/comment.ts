@@ -7,4 +7,6 @@ export interface Comment {
   reports: number
   removed: boolean
   createdAt: string
+  // Current viewer's like state, from the comment's inline likes.users[].
+  viewer?: { liked?: boolean }
 }

@@ -3,7 +3,7 @@ import type { ApiPoi } from '#shared/types/api'
 import type { Comment } from '#shared/types/comment'
 import type { Photo } from '#shared/types/photo'
 import type { Place } from '#shared/types/place'
-import { apiCommentToComment, pictureToPhoto, poiToPlace } from '~/utils/adapters'
+import { flattenComments, pictureToPhoto, poiToPlace } from '~/utils/adapters'
 import { useApiClient } from '~/utils/api'
 
 // SCR-02/03/04/05 data source. pois/{slug}/view returns the place plus its
@@ -36,12 +36,10 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
           p.viewer = { bookmarked: !!poi.bookmarks?.users?.some(u => u.id === userId.value) }
         place.value = p
         const coords = place.value.coordinates
-        photos.value = (poi.pictures ?? []).map(p => pictureToPhoto(p, coords))
+        const viewerId = userId.value ?? undefined
+        photos.value = (poi.pictures ?? []).map(pic => pictureToPhoto(pic, coords, viewerId))
         // Place-level comments: parent + 1 level of replies (flattened with parentId).
-        comments.value = (poi.comments?.comments ?? []).flatMap((c) => {
-          const replies = (c.comments ?? []).map(r => apiCommentToComment(r, String(c.id)))
-          return [apiCommentToComment(c), ...replies]
-        })
+        comments.value = flattenComments(poi.comments?.comments ?? [], viewerId)
       }
       else {
         const places = usePlaces()

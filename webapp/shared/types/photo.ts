@@ -14,4 +14,7 @@ export interface Photo {
   likes?: number
   commentsCount?: number
   bookmarks?: number
+  // Current viewer's engagement, derived from the picture's inline
+  // likes.users[] / bookmarks.users[] (only meaningful when logged in).
+  viewer?: { liked?: boolean, bookmarked?: boolean }
 }

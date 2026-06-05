@@ -8,39 +8,82 @@
     </header>
 
     <div class="sorts">
-      <button :class="{ active: sort === 'top' }" @click="sort = 'top'">più amate</button>
-      <button :class="{ active: sort === 'recent' }" @click="sort = 'recent'">recenti</button>
-      <button :class="{ active: sort === 'mine' }" @click="sort = 'mine'">mie</button>
+      <button :class="{ active: uiSort === 'top' }" @click="uiSort = 'top'">
+        più amate
+      </button>
+      <button :class="{ active: uiSort === 'recent' }" @click="uiSort = 'recent'">
+        recenti
+      </button>
+      <button :class="{ active: uiSort === 'mine' }" @click="uiSort = 'mine'">
+        mie
+      </button>
     </div>
 
-    <div v-if="pending" class="state">Caricamento foto…</div>
-
-    <div v-else-if="sort === 'mine'" class="state">
-      Accedi per vedere le tue foto.
+    <div v-if="pending && !photos.length" class="state">
+      <span class="spinner" aria-hidden="true" />
+      Caricamento foto…
     </div>
 
-    <div v-else-if="!sorted.length" class="state">
-      <p>Ancora nessuna foto.</p>
-      <UiButton to="/capture" variant="accent" size="md" rounded label="Aggiungi la prima foto" icon="lucide:camera" />
+    <div v-else-if="uiSort === 'mine' && !auth.isLoggedIn.value" class="state">
+      <p>Accedi per vedere le tue foto.</p>
+      <UiButton
+        :to="loginLink"
+        variant="outline"
+        size="sm"
+        rounded
+        label="Entra"
+      />
+    </div>
+
+    <div v-else-if="error" class="state state-error">
+      <p>{{ error }}</p>
+      <UiButton
+        variant="outline"
+        size="sm"
+        rounded
+        label="Riprova"
+        @click="loadPhotos"
+      />
+    </div>
+
+    <div v-else-if="!displayed.length" class="state">
+      <p>{{ uiSort === 'mine' ? 'Non hai ancora caricato foto di questo luogo.' : 'Ancora nessuna foto.' }}</p>
+      <UiButton
+        to="/capture"
+        variant="accent"
+        size="md"
+        rounded
+        label="Aggiungi la prima foto"
+        icon="lucide:camera"
+      />
     </div>
 
     <template v-else>
-      <p v-if="isSample" class="sample-note">
-        <Icon name="lucide:info" size="13" />
-        Anteprima: l'API non espone ancora tutte le foto del luogo.
-      </p>
       <div class="grid">
-      <button
-        v-for="p in sorted"
-        :key="p.id"
-        class="cell"
-        :title="`Foto di @${p.authorUsername}`"
-        @click="selected = p"
-      >
-        <img :src="p.url" :alt="`Foto di ${p.authorUsername}`" loading="lazy">
-        <span v-if="p.likes" class="like"><Icon name="lucide:heart" size="11" />{{ compactNumber(p.likes) }}</span>
-      </button>
+        <button
+          v-for="p in displayed"
+          :key="p.id"
+          class="cell"
+          :title="`Foto di @${p.authorUsername}`"
+          @click="selected = p"
+        >
+          <img :src="p.url" :alt="`Foto di ${p.authorUsername}`" loading="lazy">
+          <span v-if="p.likes" class="like" :class="{ liked: p.viewer?.liked }">
+            <Icon name="lucide:heart" size="11" />{{ compactNumber(p.likes) }}
+          </span>
+        </button>
       </div>
+      <div v-if="hasMore" class="more">
+        <UiButton
+          variant="outline"
+          size="sm"
+          rounded
+          :label="pending ? 'Carico…' : 'Carica altre foto'"
+          :disabled="pending"
+          @click="loadMore"
+        />
+      </div>
+      <div ref="sentinel" class="sentinel" />
     </template>
 
     <NuxtLink to="/capture" class="fab" aria-label="Aggiungi foto">
@@ -58,55 +101,131 @@
           <span class="author">@{{ selected.authorUsername }}</span>
           <span class="date">{{ timeAgo(selected.createdAt) }}</span>
         </div>
+        <p v-if="selected.caption" class="detail-caption">
+          {{ selected.caption }}
+        </p>
         <div class="detail-stats">
           <span><Icon name="lucide:heart" size="14" />{{ compactNumber(selected.likes ?? 0) }}</span>
           <span><Icon name="lucide:message-circle" size="14" />{{ compactNumber(selected.commentsCount ?? 0) }}</span>
         </div>
         <div class="detail-actions">
-          <button @click="stub('Salvataggio disponibile a breve')"><Icon name="lucide:bookmark" size="16" />Salva</button>
-          <button @click="stub('Segnalazione disponibile a breve')"><Icon name="lucide:flag" size="16" />Segnala</button>
+          <button :class="{ active: selected.viewer?.liked }" @click="toggleLike(selected)">
+            <Icon name="lucide:heart" size="16" />{{ selected.viewer?.liked ? 'Ti piace' : 'Mi piace' }}
+          </button>
+          <button :class="{ active: selected.viewer?.bookmarked }" @click="toggleBookmark(selected)">
+            <Icon :name="selected.viewer?.bookmarked ? 'lucide:bookmark-check' : 'lucide:bookmark'" size="16" />Salva
+          </button>
+          <button @click="stub('Segnalazione disponibile a breve')">
+            <Icon name="lucide:flag" size="16" />Segnala
+          </button>
         </div>
       </div>
     </div>
 
     <Transition name="fade">
-      <div v-if="toast" class="toast">{{ toast }}</div>
+      <div v-if="toast" class="toast">
+        {{ toast }}
+      </div>
     </Transition>
   </main>
 </template>
 
 <script setup lang="ts">
 import type { Photo } from '#shared/types/photo'
+import { useIntersectionObserver } from '@vueuse/core'
 import { compactNumber, timeAgo } from '~/utils/format'
 
 const route = useRoute()
+const auth = useAuth()
 const slug = computed(() => String(route.params.slug))
 
-const { place, photos, pending, load } = usePlace(slug)
-watch(slug, () => load(), { immediate: true })
+// usePlace gives the place header; usePlacePhotos owns the real photo list.
+const { place, load: loadPlace } = usePlace(slug)
+const { photos, total, hasMore, pending, error, load: loadPhotos, loadMore, setSort }
+  = usePlacePhotos(slug, () => place.value?.coordinates)
 
-// pois/view ships only a sample of pictures inline (the count can be far
-// larger), and there's no per-POI photo-list endpoint yet — see NOTES.md.
-const totalCount = computed(() => place.value?.stats?.photos ?? photos.value.length)
-const isSample = computed(() => totalCount.value > photos.value.length)
+watch(slug, () => {
+  loadPlace()
+  loadPhotos()
+}, { immediate: true })
 
-const sort = ref<'top' | 'recent' | 'mine'>('top')
-const sorted = computed<Photo[]>(() => {
-  if (sort.value === 'mine')
-    return [] // needs auth (Phase 3 → users/my/pictures ∩ this place)
-  const list = [...photos.value]
-  return sort.value === 'top'
-    ? list.sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0))
-    : list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+const totalCount = computed(() => total.value || photos.value.length)
+
+// 'top'/'recent' are server sorts; 'mine' filters the loaded set client-side
+// (proper impl needs users/my/pictures ∩ this place — Phase 6).
+const uiSort = ref<'top' | 'recent' | 'mine'>('top')
+watch(uiSort, (s) => {
+  if (s !== 'mine')
+    setSort(s)
 })
 
+const displayed = computed<Photo[]>(() => {
+  if (uiSort.value === 'mine') {
+    const me = auth.account.value?.username
+    return me ? photos.value.filter(p => p.authorUsername === me) : []
+  }
+  return photos.value
+})
+
+const loginLink = computed(() => ({ path: '/auth/login', query: { redirect: route.fullPath } }))
+
 const selected = ref<Photo | null>(null)
+
+const { isLoggedIn, setPhotoLike, setPhotoBookmark } = useEngagement()
+
+function requireAuth(): boolean {
+  if (isLoggedIn.value)
+    return true
+  navigateTo(loginLink.value)
+  return false
+}
+
+async function toggleLike(photo: Photo) {
+  if (!requireAuth())
+    return
+  const v = (photo.viewer ??= {})
+  const next = !v.liked
+  v.liked = next
+  photo.likes = Math.max(0, (photo.likes ?? 0) + (next ? 1 : -1))
+  try {
+    await setPhotoLike(photo.id, next)
+  }
+  catch {
+    v.liked = !next
+    photo.likes = Math.max(0, (photo.likes ?? 0) + (next ? -1 : 1))
+    stub('Operazione non riuscita, riprova')
+  }
+}
+
+async function toggleBookmark(photo: Photo) {
+  if (!requireAuth())
+    return
+  const v = (photo.viewer ??= {})
+  const next = !v.bookmarked
+  v.bookmarked = next
+  photo.bookmarks = Math.max(0, (photo.bookmarks ?? 0) + (next ? 1 : -1))
+  try {
+    await setPhotoBookmark(photo.id, next)
+  }
+  catch {
+    v.bookmarked = !next
+    photo.bookmarks = Math.max(0, (photo.bookmarks ?? 0) + (next ? -1 : 1))
+    stub('Operazione non riuscita, riprova')
+  }
+}
 
 const toast = ref<string | null>(null)
 function stub(msg: string) {
   toast.value = msg
   setTimeout(() => (toast.value = null), 2200)
 }
+
+// Infinite scroll — load the next page as the sentinel nears the viewport.
+const sentinel = ref<HTMLElement | null>(null)
+useIntersectionObserver(sentinel, ([entry]) => {
+  if (entry?.isIntersecting && hasMore.value && !pending.value)
+    loadMore()
+}, { rootMargin: '400px 0px' })
 </script>
 
 <style scoped>
@@ -160,15 +279,6 @@ function stub(msg: string) {
   border-color: var(--accent);
   color: var(--accent);
 }
-.sample-note {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 16px 12px;
-  font-size: 12px;
-  color: var(--fg-dim);
-  font-style: italic;
-}
 .state {
   text-align: center;
   color: var(--fg-mute);
@@ -177,6 +287,9 @@ function stub(msg: string) {
   flex-direction: column;
   gap: 16px;
   align-items: center;
+}
+.state-error {
+  color: var(--danger);
 }
 .grid {
   display: grid;
@@ -209,6 +322,18 @@ function stub(msg: string) {
   padding: 2px 7px;
   border-radius: var(--radius-pill);
   font-variant-numeric: tabular-nums;
+}
+.like.liked {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.more {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+.sentinel {
+  height: 1px;
 }
 .fab {
   position: fixed;
@@ -270,6 +395,12 @@ function stub(msg: string) {
   font-size: 12px;
   color: var(--fg-dim);
 }
+.detail-caption {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--fg);
+}
 .detail-stats {
   display: flex;
   gap: 16px;
@@ -297,6 +428,29 @@ function stub(msg: string) {
   border: 1px solid var(--line);
   color: var(--fg);
   font-size: 13px;
+}
+.detail-actions button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
 }
 .toast {
   position: fixed;

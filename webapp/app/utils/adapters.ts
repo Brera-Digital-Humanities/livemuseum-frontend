@@ -152,14 +152,21 @@ export function mockToPlace(m: RawMockPlace): Place {
 }
 
 /**
- * Picture → Photo. The API exposes no GPS or caption on pictures (backend gap,
- * Phase 5), so `exifGps` falls back to the place's coordinates when known.
+ * Picture → Photo. Pictures now carry `caption` + `exif_lat`/`exif_lng` (2026-06-05
+ * API update); `exifGps` falls back to the place's coordinates when a picture has
+ * no exif. `viewerId` derives the current user's like/bookmark state from the
+ * inline likes.users[] / bookmarks.users[] lists.
  */
 export function pictureToPhoto(
   pic: ApiPicture,
   fallbackCoords?: { lat: number, lng: number },
+  viewerId?: number,
 ): Photo {
-  const coords = fallbackCoords
+  const exif = pic.exif_lat != null && pic.exif_lng != null
+    ? { lat: pic.exif_lat, lng: pic.exif_lng }
+    : undefined
+  const coords = exif
+    ?? fallbackCoords
     ?? (pic.poi ? { lat: pic.poi.lat, lng: pic.poi.lng } : { lat: 0, lng: 0 })
   return {
     id: String(pic.id),
@@ -167,6 +174,7 @@ export function pictureToPhoto(
     authorUsername: pic.user?.username ?? '',
     authorAvatar: pic.user?.avatar,
     url: pic.picture,
+    caption: pic.caption ?? undefined,
     exifGps: coords,
     privacy: 'public',
     isHero: false,
@@ -175,10 +183,14 @@ export function pictureToPhoto(
     likes: pic.likes_num ?? 0,
     commentsCount: pic.comments_num ?? 0,
     bookmarks: pic.bookmarks_num ?? 0,
+    viewer: {
+      liked: viewerId != null && !!pic.likes?.users?.some(u => u.id === viewerId),
+      bookmarked: viewerId != null && !!pic.bookmarks?.users?.some(u => u.id === viewerId),
+    },
   }
 }
 
-export function apiCommentToComment(c: ApiComment, parentId?: string): Comment {
+export function apiCommentToComment(c: ApiComment, parentId?: string, viewerId?: number): Comment {
   return {
     id: String(c.id),
     parentId,
@@ -188,16 +200,17 @@ export function apiCommentToComment(c: ApiComment, parentId?: string): Comment {
     reports: 0, // no reports field on the API
     removed: false,
     createdAt: c.comment_date,
+    viewer: { liked: viewerId != null && !!c.likes?.users?.some(u => u.id === viewerId) },
   }
 }
 
 /** Flatten a 1-level comment thread into a parent + replies list. */
-export function flattenComments(comments: ApiComment[]): Comment[] {
+export function flattenComments(comments: ApiComment[], viewerId?: number): Comment[] {
   const out: Comment[] = []
   for (const c of comments) {
-    out.push(apiCommentToComment(c))
+    out.push(apiCommentToComment(c, undefined, viewerId))
     for (const reply of c.comments ?? [])
-      out.push(apiCommentToComment(reply, String(c.id)))
+      out.push(apiCommentToComment(reply, String(c.id), viewerId))
   }
   return out
 }

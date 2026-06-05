@@ -1,10 +1,16 @@
 <template>
   <section class="comments">
     <header class="head">
-      <h2 class="h">Commenti</h2>
+      <h2 class="h">
+        Commenti
+      </h2>
       <div class="sort">
-        <button :class="{ active: sort === 'top' }" @click="sort = 'top'">più graditi</button>
-        <button :class="{ active: sort === 'recent' }" @click="sort = 'recent'">più recenti</button>
+        <button :class="{ active: sort === 'top' }" @click="sort = 'top'">
+          più graditi
+        </button>
+        <button :class="{ active: sort === 'recent' }" @click="sort = 'recent'">
+          più recenti
+        </button>
       </div>
     </header>
 
@@ -24,9 +30,19 @@
             <span class="author">@{{ c.authorUsername }}</span>
             <span class="when">{{ timeAgo(c.createdAt) }}</span>
           </div>
-          <p class="text">{{ c.removed ? 'Commento rimosso.' : c.text }}</p>
+          <p class="text">
+            {{ c.removed ? 'Commento rimosso.' : c.text }}
+          </p>
           <div class="meta">
-            <span class="likes"><Icon name="lucide:heart" size="13" />{{ c.likes }}</span>
+            <button
+              class="like-btn"
+              :class="{ liked: likedOf(c) }"
+              :aria-pressed="likedOf(c)"
+              type="button"
+              @click="toggleLike(c)"
+            >
+              <Icon name="lucide:heart" size="13" />{{ likesOf(c) }}
+            </button>
           </div>
         </div>
 
@@ -35,9 +51,19 @@
             <span class="author">@{{ r.authorUsername }}</span>
             <span class="when">{{ timeAgo(r.createdAt) }}</span>
           </div>
-          <p class="text">{{ r.removed ? 'Commento rimosso.' : r.text }}</p>
+          <p class="text">
+            {{ r.removed ? 'Commento rimosso.' : r.text }}
+          </p>
           <div class="meta">
-            <span class="likes"><Icon name="lucide:heart" size="13" />{{ r.likes }}</span>
+            <button
+              class="like-btn"
+              :class="{ liked: likedOf(r) }"
+              :aria-pressed="likedOf(r)"
+              type="button"
+              @click="toggleLike(r)"
+            >
+              <Icon name="lucide:heart" size="13" />{{ likesOf(r) }}
+            </button>
           </div>
         </div>
       </li>
@@ -51,7 +77,16 @@ import { timeAgo } from '~/utils/format'
 
 const props = defineProps<{ comments: Comment[] }>()
 
+const route = useRoute()
+const { isLoggedIn, setCommentLike } = useEngagement()
+
 const sort = ref<'top' | 'recent'>('top')
+
+// Per-comment optimistic override (id → state); reads fall back to the prop.
+// Keeps us from mutating props while still reflecting the toggle instantly.
+const overrides = reactive<Record<string, { liked: boolean, likes: number }>>({})
+const likedOf = (c: Comment) => overrides[c.id]?.liked ?? !!c.viewer?.liked
+const likesOf = (c: Comment) => overrides[c.id]?.likes ?? c.likes
 
 const visible = computed(() => props.comments.filter(c => !c.removed || c.text))
 
@@ -59,7 +94,7 @@ const parents = computed(() => {
   const tops = visible.value.filter(c => !c.parentId)
   return [...tops].sort((a, b) =>
     sort.value === 'top'
-      ? b.likes - a.likes
+      ? likesOf(b) - likesOf(a)
       : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   )
 })
@@ -68,6 +103,23 @@ function repliesOf(parentId: string) {
   return visible.value
     .filter(c => c.parentId === parentId)
     .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+}
+
+async function toggleLike(c: Comment) {
+  if (!isLoggedIn.value) {
+    navigateTo({ path: '/auth/login', query: { redirect: route.fullPath } })
+    return
+  }
+  const liked = likedOf(c)
+  const likes = likesOf(c)
+  const next = !liked
+  overrides[c.id] = { liked: next, likes: Math.max(0, likes + (next ? 1 : -1)) }
+  try {
+    await setCommentLike(c.id, next)
+  }
+  catch {
+    overrides[c.id] = { liked, likes } // rollback
+  }
 }
 </script>
 
@@ -160,9 +212,17 @@ function repliesOf(parentId: string) {
   font-size: 12px;
   color: var(--fg-mute);
 }
-.likes {
+.like-btn {
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  font-size: 12px;
+  color: var(--fg-mute);
+  padding: 2px 4px;
+  border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+}
+.like-btn.liked {
+  color: var(--accent);
 }
 </style>

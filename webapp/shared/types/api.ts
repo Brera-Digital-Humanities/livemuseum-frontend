@@ -52,7 +52,10 @@ export interface ApiPicture {
   id: number
   poi_id?: number
   user: ApiUser
-  picture: string // image URL (no caption / exif on the wire)
+  picture: string // image URL
+  caption?: string | null
+  exif_lat?: number | null
+  exif_lng?: number | null
   created_at: string
   likes_num: number
   bookmarks_num: number

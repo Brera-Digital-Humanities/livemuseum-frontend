@@ -6,6 +6,10 @@ import { distanceMeters } from '~/utils/haversine'
 import { RULES } from '~/utils/rules'
 
 const HIGHLIGHT_SAMPLE = 30
+// One page to sample highlights from. Must stay paginated: an unpaginated
+// /pois/all streams ~150k records and stalls the whole feed (it's awaited in a
+// Promise.all), even though the error is caught.
+const HIGHLIGHT_POOL = 100
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
@@ -33,6 +37,9 @@ export const useStream = () => {
   const done = useState<boolean>('stream:done', () => false)
   const error = useState<string | null>('stream:error', () => null)
   const initialized = useState<boolean>('stream:init', () => false)
+  // Bumped on each refresh so a slow background highlight fetch from a previous
+  // refresh can't append into a newer pool.
+  const epoch = useState<number>('stream:epoch', () => 0)
 
   function revealNext() {
     const next = pool.value.slice(cursor.value, cursor.value + RULES.STREAM_PAGE_SIZE)
@@ -41,25 +48,47 @@ export const useStream = () => {
     done.value = cursor.value >= pool.value.length
   }
 
-  // geo OFF · mix recent photo activity with editorial place highlights.
-  // The two sources are independent — fetch them in parallel.
-  async function fetchDefault(): Promise<FeedItem[]> {
+  // Fold late-arriving items (editorial highlights) into the existing pool.
+  function appendToPool(extra: FeedItem[]) {
+    if (!extra.length)
+      return
+    // If the user had already reached the end of the pool (empty feed, or
+    // scrolled through it), the scroll observer won't re-fire — reveal a page
+    // now. Otherwise leave them for infinite scroll, like the rest of the pool.
+    const wasExhausted = done.value || !items.value.length
+    pool.value = [...pool.value, ...extra]
+    if (wasExhausted)
+      revealNext()
+    else
+      done.value = cursor.value >= pool.value.length
+  }
+
+  // geo OFF · recent photo activity. Fast (pictures/list ~90ms), so it gates
+  // first paint. Editorial highlights load separately — see refresh().
+  async function fetchActivity(): Promise<FeedItem[]> {
     const api = useApiClient()
-    const [activity, highlights] = await Promise.all([
-      api<ApiEnvelope<ApiPicture[]>>('/pictures/list')
-        .then(r => (r.data ?? []).map(pictureToFeedItem))
-        .catch(() => [] as FeedItem[]),
-      api<ApiEnvelope<ApiPoi[]>>('/pois/all', { headers: poisApiKeyHeader() })
-        .then(r => shuffle(r.data ?? []).slice(0, HIGHLIGHT_SAMPLE).map((poi) => {
-          const place = poiToPlace(poi)
-          const item = placeToFeedItem(place)
-          if (place.schedaType === 'livemuseum')
-            item.triggerEvent = { kind: 'editorial_highlight' }
-          return item
-        }))
-        .catch(() => [] as FeedItem[]),
-    ])
-    return [...activity, ...highlights]
+    return api<ApiEnvelope<ApiPicture[]>>('/pictures/list')
+      .then(r => (r.data ?? []).map(pictureToFeedItem))
+      .catch(() => [] as FeedItem[])
+  }
+
+  // Editorial place highlights from /pois/all. That endpoint is ~21s ttfb on
+  // staging regardless of page size, so it must NOT block the feed — it's folded
+  // into the pool once it resolves (see refresh()).
+  async function fetchHighlights(): Promise<FeedItem[]> {
+    const api = useApiClient()
+    return api<ApiEnvelope<ApiPoi[]>>('/pois/all', {
+      headers: poisApiKeyHeader(),
+      query: { page: 1, per_page: HIGHLIGHT_POOL },
+    })
+      .then(r => shuffle(r.data ?? []).slice(0, HIGHLIGHT_SAMPLE).map((poi) => {
+        const place = poiToPlace(poi)
+        const item = placeToFeedItem(place)
+        if (place.schedaType === 'livemuseum')
+          item.triggerEvent = { kind: 'editorial_highlight' }
+        return item
+      }))
+      .catch(() => [] as FeedItem[])
   }
 
   // geo ON · strictly local stream within the selected radius.
@@ -87,12 +116,14 @@ export const useStream = () => {
       await places.load()
       return places.places.value.map(placeToFeedItem)
     }
-    return geoEnabled.value ? fetchNearby() : fetchDefault()
+    return geoEnabled.value ? fetchNearby() : fetchActivity()
   }
 
   async function refresh() {
     if (loading.value)
       return
+    const myEpoch = epoch.value + 1
+    epoch.value = myEpoch
     loading.value = true
     error.value = null
     try {
@@ -109,6 +140,15 @@ export const useStream = () => {
     }
     finally {
       loading.value = false
+    }
+    // geo OFF + API mode: pull editorial highlights in the background so the
+    // slow /pois/all call never delays first paint. Drop them if a newer
+    // refresh has started since (epoch changed).
+    if (apiEnabled.value && !geoEnabled.value && !error.value) {
+      void fetchHighlights().then((hl) => {
+        if (epoch.value === myEpoch)
+          appendToPool(hl)
+      })
     }
   }
 

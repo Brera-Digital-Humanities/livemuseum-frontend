@@ -4,7 +4,7 @@
       <NuxtLink to="/" class="back" aria-label="Home">
         <Icon name="lucide:arrow-left" size="20" />
       </NuxtLink>
-      <h1 class="title">Esplora</h1>
+      <h1 class="title">{{ q ? `«${q}»` : 'Esplora' }}</h1>
       <NuxtLink to="/explore" class="view" aria-label="Vedi mappa">
         <Icon name="lucide:map" size="18" />
       </NuxtLink>
@@ -27,10 +27,10 @@
     <div v-if="loading && !loaded" class="state">Caricamento luoghi…</div>
     <div v-else-if="error" class="state state-error">
       {{ error }}
-      <UiButton variant="outline" size="sm" rounded label="Riprova" @click="load" />
+      <UiButton variant="outline" size="sm" rounded label="Riprova" @click="load({ q })" />
     </div>
     <div v-else-if="!rows.length" class="state">
-      Nessun luogo con questi filtri. Estendi il raggio o azzera i filtri.
+      {{ q ? `Nessun risultato per «${q}».` : 'Nessun luogo con questi filtri. Estendi il raggio o azzera i filtri.' }}
     </div>
 
     <div v-else class="rows">
@@ -51,12 +51,17 @@ import type { ExploreSort } from '~/composables/useExplore'
 
 definePageMeta({ name: 'explore-list' })
 
+const route = useRoute()
+const q = computed(() => String(route.query.q ?? '').trim())
+
 const { loaded, loading, error, userCoords, sortedBy, distanceOf, load } = useExplore()
 
 const sort = ref<ExploreSort>('closest')
 const rows = computed(() => sortedBy(sort.value))
 
-onMounted(load)
+onMounted(() => load({ q: q.value }))
+// Re-search when the ?q= changes (e.g. a new search from the home header).
+watch(q, val => load({ q: val }))
 </script>
 
 <style scoped>

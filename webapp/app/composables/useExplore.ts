@@ -16,6 +16,11 @@ export type ExploreSort = 'closest' | 'photos' | 'reviews' | 'visits' | 'recent'
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
+// Single-page size for the explore list/map. The old unpaginated /pois/all
+// streamed ~150k records and timed out the connection; one capped page keeps it
+// responsive. (Proper infinite-scroll pagination is a follow-up.)
+const EXPLORE_PER_PAGE = 200
+
 function defaultFilters(): ExploreFilters {
   return { category: null, radius: null, openNow: false, toUnlock: false, enhanced: false }
 }
@@ -41,27 +46,41 @@ export const useExplore = () => {
   const filters = useState<ExploreFilters>('explore:filters', defaultFilters)
   const places = useState<Place[]>('explore:places', () => [])
   const categories = useState<CategoryRef[]>('explore:categories', () => [])
-  const loaded = useState<boolean>('explore:loaded', () => false)
+  // Which dataset is in `places`: 'all' (paginated full list) or `q:<term>`
+  // (search results). null = nothing loaded yet.
+  const loadedKey = useState<string | null>('explore:loadedKey', () => null)
   const loading = useState<boolean>('explore:loading', () => false)
   const error = useState<string | null>('explore:error', () => null)
+  const loaded = computed(() => loadedKey.value !== null)
 
   const geo = useAppGeolocation()
   const userCoords = computed(() => geo.fix.value)
 
-  async function load() {
-    if (loaded.value || loading.value)
+  // `q` (optional) routes to the text-search endpoint; otherwise the paginated
+  // full list. Re-fetches when the search term changes, skips redundant loads.
+  async function load(opts?: { q?: string | null }) {
+    const q = opts?.q?.trim() ?? ''
+    const key = q ? `q:${q}` : 'all'
+    if (loading.value || (loadedKey.value === key && !error.value))
       return
     loading.value = true
     error.value = null
     try {
       const api = useApiClient()
+      // Paginated to avoid the legacy /pois/all stream (~150k records → timeout).
+      const poisReq = q
+        ? api<ApiEnvelope<ApiPoi[]>>('/pois/search', { query: { q, page: 1, per_page: EXPLORE_PER_PAGE } })
+        : api<ApiEnvelope<ApiPoi[]>>('/pois/all', {
+            headers: poisApiKeyHeader(),
+            query: { page: 1, per_page: EXPLORE_PER_PAGE },
+          })
       const [poisRes, catsRes] = await Promise.all([
-        api<ApiEnvelope<ApiPoi[]>>('/pois/all', { headers: poisApiKeyHeader() }),
+        poisReq,
         api<ApiEnvelope<CategoryRef[]>>('/pois/categories').catch(() => ({ data: [] as CategoryRef[] })),
       ])
       places.value = (poisRes.data ?? []).map(poiToPlace)
       categories.value = catsRes.data ?? []
-      loaded.value = true
+      loadedKey.value = key
     }
     catch (err) {
       console.error('[explore] load failed', err)

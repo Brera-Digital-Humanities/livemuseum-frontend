@@ -67,6 +67,9 @@ export interface Place {
   schedaType: SchedaType
   scheda?: Scheda
   stats?: PlaceStats
+  // Current viewer's engagement, when known (logged in + inline lists available).
+  // Derived in usePlace from the POI view's `bookmarks.users[]`.
+  viewer?: { bookmarked?: boolean }
   institutionalSource?: string
   lastUpdated?: string
   license?: string

@@ -1,8 +1,15 @@
 <template>
   <div class="actions">
-    <button class="action" type="button" @click="onSave">
-      <Icon name="lucide:bookmark" size="18" />
-      <span>Salva</span>
+    <button
+      class="action"
+      :class="{ active: saved }"
+      type="button"
+      :disabled="savingBookmark"
+      :aria-pressed="saved"
+      @click="onSave"
+    >
+      <Icon :name="saved ? 'lucide:bookmark-check' : 'lucide:bookmark'" size="18" />
+      <span>{{ saved ? 'Salvato' : 'Salva' }}</span>
     </button>
     <button class="action" type="button" @click="onShare">
       <Icon name="lucide:share" size="18" />
@@ -14,7 +21,9 @@
     </NuxtLink>
 
     <Transition name="fade">
-      <div v-if="toast" class="toast">{{ toast }}</div>
+      <div v-if="toast" class="toast">
+        {{ toast }}
+      </div>
     </Transition>
   </div>
 </template>
@@ -24,15 +33,44 @@ import type { Place } from '#shared/types/place'
 
 const props = defineProps<{ place: Place }>()
 
+const route = useRoute()
+const { isLoggedIn, setPlaceBookmark } = useEngagement()
+
+// Saved-state is seeded by usePlace from the POI's inline bookmark list.
+const saved = ref(props.place.viewer?.bookmarked ?? false)
+const savingBookmark = ref(false)
+watch(() => props.place.viewer?.bookmarked, (v) => {
+  if (v != null && !savingBookmark.value)
+    saved.value = v
+})
+
 const toast = ref<string | null>(null)
 function showToast(msg: string) {
   toast.value = msg
   setTimeout(() => (toast.value = null), 2200)
 }
 
-function onSave() {
-  // TODO Phase 6 — bookmarks need auth + users/my/bookmarks.
-  showToast('Salvataggio disponibile a breve')
+async function onSave() {
+  if (!isLoggedIn.value) {
+    navigateTo({ path: '/auth/login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (savingBookmark.value)
+    return
+  const next = !saved.value
+  saved.value = next // optimistic; rollback on failure
+  savingBookmark.value = true
+  try {
+    await setPlaceBookmark(props.place.id, next)
+    showToast(next ? 'Salvato nei tuoi luoghi' : 'Rimosso dai salvati')
+  }
+  catch {
+    saved.value = !next
+    showToast('Operazione non riuscita, riprova')
+  }
+  finally {
+    savingBookmark.value = false
+  }
 }
 
 async function onShare() {
@@ -76,6 +114,13 @@ async function onShare() {
 }
 .action:active {
   background: var(--bg-elev-2);
+}
+.action.active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.action:disabled {
+  opacity: 0.6;
 }
 .toast {
   position: fixed;

@@ -1,8 +1,8 @@
+import type { MaybeRefOrGetter } from 'vue'
 import type { ApiPoi } from '#shared/types/api'
 import type { Comment } from '#shared/types/comment'
 import type { Photo } from '#shared/types/photo'
 import type { Place } from '#shared/types/place'
-import type { MaybeRefOrGetter } from 'vue'
 import { apiCommentToComment, pictureToPhoto, poiToPlace } from '~/utils/adapters'
 import { useApiClient } from '~/utils/api'
 
@@ -27,8 +27,14 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
     try {
       if (apiEnabled.value) {
         const api = useApiClient()
+        const { userId } = useAuth()
         const poi = await api<ApiPoi>(`/pois/${s}/view`)
-        place.value = poiToPlace(poi)
+        const p = poiToPlace(poi)
+        // Seed the viewer's saved-state from the inline bookmark list so the
+        // "Salva" toggle starts in the right position (only meaningful logged in).
+        if (userId.value != null)
+          p.viewer = { bookmarked: !!poi.bookmarks?.users?.some(u => u.id === userId.value) }
+        place.value = p
         const coords = place.value.coordinates
         photos.value = (poi.pictures ?? []).map(p => pictureToPhoto(p, coords))
         // Place-level comments: parent + 1 level of replies (flattened with parentId).

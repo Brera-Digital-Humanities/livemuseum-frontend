@@ -78,6 +78,7 @@
       </template>
 
       <div v-else-if="loading" class="state">
+        <span class="spinner" aria-hidden="true" />
         Caricamento stream…
       </div>
       <div v-else-if="error" class="state state-error">
@@ -93,6 +94,10 @@
 
       <div v-if="loading && items.length" class="state">
         Carico altro…
+      </div>
+      <div v-if="loadingHighlights" class="loading-more" aria-live="polite">
+        <span class="spinner" aria-hidden="true" />
+        Carico luoghi in evidenza…
       </div>
       <div ref="sentinel" class="sentinel" />
     </section>
@@ -112,7 +117,7 @@ definePageMeta({ name: 'home' })
 const auth = useAuth()
 
 const stream = useStream()
-const { items, loading, done, error, geoEnabled, radius, refresh, loadMore, ensureLoaded } = stream
+const { items, loading, loadingHighlights, done, error, geoEnabled, radius, refresh, loadMore, ensureLoaded } = stream
 
 const geo = useAppGeolocation()
 const geoError = ref<string | null>(null)
@@ -349,6 +354,34 @@ useIntersectionObserver(
 }
 .state-error {
   color: var(--danger);
+}
+.loading-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  color: var(--fg-mute);
+  font-size: 13px;
+}
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
 }
 .sentinel {
   height: 1px;

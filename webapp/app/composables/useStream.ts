@@ -36,6 +36,10 @@ export const useStream = () => {
   const loading = useState<boolean>('stream:loading', () => false)
   const done = useState<boolean>('stream:done', () => false)
   const error = useState<string | null>('stream:error', () => null)
+  // True while the slow background /pois/all highlights load (geo OFF). Kept
+  // separate from `loading` so the instant pictures/list feed paints first and
+  // this only drives a non-blocking "loading more" footer.
+  const loadingHighlights = useState<boolean>('stream:loadingHighlights', () => false)
   const initialized = useState<boolean>('stream:init', () => false)
   // Bumped on each refresh so a slow background highlight fetch from a previous
   // refresh can't append into a newer pool.
@@ -126,6 +130,7 @@ export const useStream = () => {
     epoch.value = myEpoch
     loading.value = true
     error.value = null
+    loadingHighlights.value = false
     try {
       pool.value = await fetchPool()
       items.value = []
@@ -145,10 +150,17 @@ export const useStream = () => {
     // slow /pois/all call never delays first paint. Drop them if a newer
     // refresh has started since (epoch changed).
     if (apiEnabled.value && !geoEnabled.value && !error.value) {
-      void fetchHighlights().then((hl) => {
-        if (epoch.value === myEpoch)
-          appendToPool(hl)
-      })
+      loadingHighlights.value = true
+      void fetchHighlights()
+        .then((hl) => {
+          if (epoch.value === myEpoch)
+            appendToPool(hl)
+        })
+        .finally(() => {
+          // Only clear if a newer refresh hasn't taken over the indicator.
+          if (epoch.value === myEpoch)
+            loadingHighlights.value = false
+        })
     }
   }
 
@@ -166,6 +178,7 @@ export const useStream = () => {
   return {
     items,
     loading,
+    loadingHighlights,
     done,
     error,
     geoEnabled,

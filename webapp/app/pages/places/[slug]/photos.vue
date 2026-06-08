@@ -106,7 +106,9 @@
         </p>
         <div class="detail-stats">
           <span><Icon name="lucide:heart" size="14" />{{ compactNumber(selected.likes ?? 0) }}</span>
-          <span><Icon name="lucide:message-circle" size="14" />{{ compactNumber(selected.commentsCount ?? 0) }}</span>
+          <NuxtLink :to="`/photos/${selected.id}`" class="to-comments">
+            <Icon name="lucide:message-circle" size="14" />{{ compactNumber(selected.commentsCount ?? 0) }}
+          </NuxtLink>
         </div>
         <div class="detail-actions">
           <button :class="{ active: selected.viewer?.liked }" @click="toggleLike(selected)">
@@ -408,10 +410,15 @@ useIntersectionObserver(sentinel, ([entry]) => {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-.detail-stats span {
+.detail-stats span,
+.detail-stats .to-comments {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+.detail-stats .to-comments {
+  color: var(--accent);
+  text-decoration: none;
 }
 .detail-actions {
   display: flex;

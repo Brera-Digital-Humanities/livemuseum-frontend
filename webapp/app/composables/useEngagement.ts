@@ -58,5 +58,11 @@ export function useEngagement() {
     await api(`/comments/${commentId}/like`, { method: liked ? 'POST' : 'DELETE', query: { user_id } })
   }
 
-  return { isLoggedIn, setPlaceBookmark, setPhotoLike, setPhotoBookmark, setCommentLike }
+  /** Post a comment on a target — `targetId` is polymorphic (POI or picture id). */
+  async function createComment(targetId: string, text: string): Promise<void> {
+    const user_id = requireUserId()
+    await api(`/comments/${targetId}/create`, { method: 'POST', body: { comment_text: text, user_id } })
+  }
+
+  return { isLoggedIn, setPlaceBookmark, setPhotoLike, setPhotoBookmark, setCommentLike, createComment }
 }

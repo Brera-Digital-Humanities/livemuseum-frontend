@@ -180,6 +180,7 @@ export const useExplore = () => {
     distanceOf,
     isOpenNow,
     activeFilterCount,
+    serverFilterQuery,
     load,
     reset,
   }

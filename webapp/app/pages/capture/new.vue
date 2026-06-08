@@ -4,7 +4,9 @@
       <NuxtLink to="/capture" class="back" aria-label="Indietro">
         <Icon name="lucide:arrow-left" size="22" />
       </NuxtLink>
-      <h1 class="title">nuovo luogo</h1>
+      <h1 class="title">
+        nuovo luogo
+      </h1>
       <span />
     </header>
 
@@ -13,11 +15,20 @@
       <Icon name="lucide:clock" size="44" />
       <h2>Inviato per revisione</h2>
       <p>La proposta sarà valutata entro {{ RULES.MOD_SLA_HOURS }} ore. Riceverai l'esito.</p>
-      <UiButton to="/" variant="primary" size="lg" rounded block label="Torna alla home" />
+      <UiButton
+        to="/"
+        variant="primary"
+        size="lg"
+        rounded
+        block
+        label="Torna alla home"
+      />
     </section>
 
     <form v-else class="form" @submit.prevent="onSubmit">
-      <p class="lead">Che luogo vuoi segnalare?</p>
+      <p class="lead">
+        Che luogo vuoi segnalare?
+      </p>
 
       <div v-if="capturedUrl" class="captured">
         <img :src="capturedUrl" alt="">
@@ -26,7 +37,13 @@
 
       <label class="field">
         <span>Nome *</span>
-        <input v-model="name" type="text" required maxlength="120" placeholder="Es. Cappella di San Rocco">
+        <input
+          v-model="name"
+          type="text"
+          required
+          maxlength="120"
+          placeholder="Es. Cappella di San Rocco"
+        >
       </label>
 
       <label class="field">
@@ -49,19 +66,44 @@
             :constrain="false"
             @move="onPinMove"
           />
-          <div v-else class="map-ph">In attesa della posizione…</div>
+          <div v-else class="map-ph">
+            In attesa della posizione…
+          </div>
         </div>
-        <p v-if="pin" class="coords">{{ pin.lat.toFixed(5) }}, {{ pin.lng.toFixed(5) }}</p>
+        <p v-if="pin" class="coords">
+          {{ pin.lat.toFixed(5) }}, {{ pin.lng.toFixed(5) }}
+        </p>
       </div>
 
       <label class="field">
         <span>Descrizione</span>
-        <textarea v-model="descr" rows="3" maxlength="500" placeholder="Opzionale, max 500 caratteri" />
+        <textarea
+          v-model="descr"
+          rows="3"
+          maxlength="500"
+          placeholder="Opzionale, max 500 caratteri"
+        />
       </label>
 
       <label class="field">
         <span>URL immagine</span>
-        <input v-model="imageUrl" type="url" inputmode="url" placeholder="Opzionale — https://…">
+        <input
+          v-model="imageUrl"
+          type="url"
+          inputmode="url"
+          placeholder="Opzionale — https://…"
+        >
+      </label>
+
+      <label class="field">
+        <span>Fonte (URL)</span>
+        <input
+          v-model="sourceUrl"
+          type="url"
+          inputmode="url"
+          maxlength="512"
+          placeholder="Opzionale — Wikipedia, sito istituzionale…"
+        >
       </label>
 
       <!-- Dedup block -->
@@ -69,12 +111,16 @@
         <Icon name="lucide:alert-triangle" size="16" />
         <div>
           <strong>Esiste già un luogo con questo nome qui vicino.</strong>
-          <NuxtLink :to="`/places/${duplicate.slug}`">Vai a “{{ duplicate.name }}” →</NuxtLink>
+          <NuxtLink :to="`/places/${duplicate.slug}`">
+            Vai a “{{ duplicate.name }}” →
+          </NuxtLink>
           <p>Cambia il nome se è un luogo diverso.</p>
         </div>
       </div>
 
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error" class="error">
+        {{ error }}
+      </p>
 
       <button class="submit" type="submit" :disabled="!canSubmit || submitting">
         {{ submitting ? 'Invio…' : 'Invia per revisione' }}
@@ -107,6 +153,7 @@ const name = ref('')
 const categoryId = ref<number | null>(null)
 const descr = ref('')
 const imageUrl = ref('')
+const sourceUrl = ref('')
 
 const submitting = ref(false)
 const submitted = ref(false)
@@ -144,15 +191,18 @@ async function onSubmit() {
       duplicate.value = dup
       return
     }
-    const { ok } = await submit({
+    const result = await submit({
       title: name.value.trim(),
       category: categoryId.value!,
       coords: pin.value!,
       descr: descr.value.trim(),
       imageUrl: imageUrl.value.trim(),
+      sourceUrl: sourceUrl.value.trim(),
     })
-    if (ok)
+    if (result.outcome === 'ok')
       submitted.value = true
+    else if (result.outcome === 'duplicate')
+      duplicate.value = result.place
     else
       error.value = 'Invio non riuscito. Riprova.'
   }

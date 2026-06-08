@@ -19,10 +19,17 @@
         <div ref="container" class="map" />
       </ClientOnly>
 
-      <div v-if="loading && !loaded" class="overlay">
+      <div v-if="totalPois" class="count-pill">
+        {{ totalPois }} luoghi nell'area
+      </div>
+
+      <div v-if="pending && !clusters.length" class="overlay">
         Caricamento mappa…
       </div>
-      <div v-else-if="loaded && !filtered.length" class="overlay">
+      <div v-else-if="error" class="overlay">
+        {{ error }}
+      </div>
+      <div v-else-if="!clusters.length" class="overlay">
         Nessun luogo con questi filtri.
       </div>
 
@@ -41,116 +48,131 @@
 
 <script setup lang="ts">
 import type { Marker } from 'maplibre-gl'
-import type { PointFeature } from 'supercluster'
 import type { Place } from '#shared/types/place'
+import type { ClusterPoint } from '~/composables/useMapCluster'
 import maplibregl from 'maplibre-gl'
-import Supercluster from 'supercluster'
 import { osmRasterStyle } from '~/utils/mapStyle'
 import { RULES } from '~/utils/rules'
 
 definePageMeta({ name: 'explore' })
 
-const ITALY_CENTER: [number, number] = [12.5674, 41.8719]
+// Default to Rome at a city zoom (not all-Italy): a small bbox clusters fast,
+// whereas a country-wide bbox times out on staging (~107k POIs). minZoom keeps
+// the viewport in the fast range — lift once the backend speeds up low zooms.
+const DEFAULT_CENTER: [number, number] = [12.4964, 41.9028]
 
-const { filtered, loaded, loading, userCoords, load } = useExplore()
+// Only honour a GPS fix inside Italy (the dataset) — otherwise an out-of-country
+// location (e.g. Geneva) centers the map on an empty area.
+const ITALY_BOUNDS = { south: 35.4, west: 6.6, north: 47.2, east: 18.6 }
+function inItaly(c: { lat: number, lng: number }) {
+  return c.lat >= ITALY_BOUNDS.south && c.lat <= ITALY_BOUNDS.north
+    && c.lng >= ITALY_BOUNDS.west && c.lng <= ITALY_BOUNDS.east
+}
+
+// useExplore owns the shared filter state; the map fetches its own server-side
+// clusters (category/schedaType apply; radius/open-now stay list-only).
+const { userCoords, serverFilterQuery } = useExplore()
+const { clusters, totalPois, pending, error, fetchClusters } = useMapCluster()
 
 const container = ref<HTMLDivElement | null>(null)
 const selected = ref<Place | null>(null)
 
 let map: maplibregl.Map | null = null
-let cluster: Supercluster | null = null
 let markers: Marker[] = []
 let mapReady = false
 
-interface PinProps { placeId: string, schedaType: string }
-const byId = computed(() => new Map(filtered.value.map(p => [p.id, p])))
-
-function buildIndex() {
-  cluster = new Supercluster({ radius: 60, maxZoom: 16 })
-  cluster.load(filtered.value.map<PointFeature<PinProps>>(p => ({
-    type: 'Feature',
-    properties: { placeId: p.id, schedaType: p.schedaType },
-    geometry: { type: 'Point', coordinates: [p.coordinates.lng, p.coordinates.lat] },
-  })))
+// Fetch clusters for the current viewport + zoom, then redraw the markers.
+async function refresh() {
+  if (!map || !mapReady)
+    return
+  const b = map.getBounds()
+  await fetchClusters(
+    { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() },
+    map.getZoom(),
+    serverFilterQuery(),
+  )
+  render()
 }
+const debouncedRefresh = useDebounceFn(refresh, 200)
 
 function clearMarkers() {
   markers.forEach(m => m.remove())
   markers = []
 }
 
-function render() {
-  if (!map || !cluster || !mapReady)
-    return
-  clearMarkers()
-  const b = map.getBounds()
-  const bbox: [number, number, number, number] = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]
-  const zoom = Math.round(map.getZoom())
-  const clusters = cluster.getClusters(bbox, zoom).slice(0, RULES.MAP_PIN_LIMIT)
-
-  for (const c of clusters) {
-    const [lng, lat] = c.geometry.coordinates
-    const el = document.createElement('div')
-    if (c.properties.cluster) {
-      const count = c.properties.point_count as number
-      el.className = 'm-cluster'
-      el.textContent = count > 999 ? '999+' : String(count)
-      el.style.setProperty('--scale', String(1 + Math.min(count / 50, 0.8)))
-      el.addEventListener('click', () => {
-        const zExp = Math.min(cluster!.getClusterExpansionZoom(c.properties.cluster_id as number), 18)
-        map!.easeTo({ center: [lng!, lat!], zoom: zExp })
-      })
-    }
-    else {
-      const props = c.properties as PinProps
-      el.className = `m-pin pin-${props.schedaType}`
-      if (props.schedaType === 'unlockable')
-        el.textContent = '📷'
-      el.addEventListener('click', (e) => {
-        e.stopPropagation()
-        const place = byId.value.get(props.placeId)
-        if (place) {
-          selected.value = place
-          map!.easeTo({ center: [lng!, lat!] })
-        }
-      })
-    }
-    markers.push(new maplibregl.Marker({ element: el }).setLngLat([lng!, lat!]).addTo(map))
+// Minimal Place from a single-POI cell for the map-peek SnippetCard (cover +
+// title + category + CTA). schedaType isn't in the cluster payload → default base.
+function clusterToPlace(c: ClusterPoint): Place {
+  return {
+    id: c.id ?? '',
+    slug: c.slug ?? '',
+    name: c.title ?? '',
+    category: c.type ?? '',
+    coordinates: { lat: c.lat, lng: c.lng },
+    municipality: '',
+    region: '',
+    schedaType: 'base',
+    scheda: c.imageUrl ? { coverUrl: c.imageUrl } : undefined,
   }
 }
 
-const debouncedRender = useDebounceFn(render, 120)
+function render() {
+  if (!map || !mapReady)
+    return
+  clearMarkers()
+  for (const c of clusters.value.slice(0, RULES.MAP_PIN_LIMIT)) {
+    const el = document.createElement('div')
+    if (c.count > 1) {
+      el.className = 'm-cluster'
+      el.textContent = c.count > 999 ? '999+' : String(c.count)
+      el.style.setProperty('--scale', String(1 + Math.min(c.count / 50, 0.8)))
+      // Zoom toward the cell; fetchClusters caps the zoom param so we never hit >=15.
+      el.addEventListener('click', () => {
+        map!.easeTo({ center: [c.lng, c.lat], zoom: Math.min(map!.getZoom() + 2, 15) })
+      })
+    }
+    else {
+      el.className = 'm-pin'
+      el.addEventListener('click', (e) => {
+        e.stopPropagation()
+        selected.value = clusterToPlace(c)
+        map!.easeTo({ center: [c.lng, c.lat] })
+      })
+    }
+    markers.push(new maplibregl.Marker({ element: el }).setLngLat([c.lng, c.lat]).addTo(map))
+  }
+}
 
 onMounted(async () => {
-  await load()
+  // The map container lives inside <ClientOnly>, which renders its slot one tick
+  // after mount — wait for it before reading the ref, or the map never inits.
+  await nextTick()
   if (!container.value)
     return
-
-  const center = userCoords.value
-    ? [userCoords.value.lng, userCoords.value.lat] as [number, number]
-    : ITALY_CENTER
+  const fix = userCoords.value
+  const onUserLoc = !!fix && inItaly(fix)
+  const center: [number, number] = onUserLoc && fix ? [fix.lng, fix.lat] : DEFAULT_CENTER
   map = new maplibregl.Map({
     container: container.value,
     style: osmRasterStyle,
     center,
-    zoom: userCoords.value ? 13 : 5.2,
+    zoom: onUserLoc ? 13 : 11,
+    minZoom: 6,
     attributionControl: { compact: true },
   })
   map.on('load', () => {
     mapReady = true
-    buildIndex()
-    render()
+    refresh()
   })
-  map.on('moveend', debouncedRender)
+  map.on('moveend', debouncedRefresh)
   map.on('click', () => {
     selected.value = null
   })
 })
 
-// Rebuild + redraw when the filtered set changes.
-watch(filtered, () => {
-  buildIndex()
-  render()
+// Refetch when the server-side filters (category / schedaType) change.
+watch(() => JSON.stringify(serverFilterQuery()), () => {
+  refresh()
 })
 
 onBeforeUnmount(() => {
@@ -209,6 +231,21 @@ onBeforeUnmount(() => {
   background: rgba(10, 10, 10, 0.6);
   color: var(--fg-mute);
   pointer-events: none;
+}
+.count-pill {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  background: var(--bg-elev-2);
+  color: var(--fg-mute);
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
 }
 .sheet {
   position: absolute;

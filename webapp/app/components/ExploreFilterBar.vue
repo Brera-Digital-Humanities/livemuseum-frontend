@@ -75,6 +75,10 @@ const route = useRoute()
 // category + schedaType are server-side filters → refetch on change (carrying
 // the current ?q). radius + "open now" are client-side → no refetch.
 function reload() {
+  // The map (/explore) refetches its own clusters via a filter watcher; only the
+  // list needs a places reload here (skipping it avoids a slow /pois/all on the map).
+  if (route.path === '/explore')
+    return
   const q = String(route.query.q ?? '').trim()
   load({ q: q || null })
 }

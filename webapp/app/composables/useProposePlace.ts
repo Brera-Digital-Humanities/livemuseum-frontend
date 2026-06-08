@@ -11,7 +11,13 @@ export interface ProposePayload {
   coords: { lat: number, lng: number }
   descr?: string
   imageUrl?: string
+  sourceUrl?: string // Wikipedia / institutional source (pois/create source_url, ≤512)
 }
+
+export type ProposeResult
+  = | { outcome: 'ok' }
+    | { outcome: 'duplicate', place: Place } // server dedup → 200 { status:'DUPLICATE', poi }
+    | { outcome: 'error' }
 
 export const useProposePlace = () => {
   const categories = useState<CategoryRef[]>('propose:categories', () => [])
@@ -41,10 +47,11 @@ export const useProposePlace = () => {
       ) ?? null
   }
 
-  // POST pois/create. Returns { ok } — soft KO (no exception) and validation
-  // errors (ApiError) are both surfaced to the caller.
-  async function submit(payload: ProposePayload): Promise<{ ok: boolean }> {
-    const res = await useApiClient()<{ status?: string }>('/pois/create', {
+  // POST pois/create. Responses: 201 OK · 200 { status:'DUPLICATE', id, poi }
+  // (server dedup via title+coords+city) · 422 KO (throws ApiError, caught by the
+  // page). Maps a DUPLICATE's poi → Place so the page can link to the existing one.
+  async function submit(payload: ProposePayload): Promise<ProposeResult> {
+    const res = await useApiClient()<{ status?: string, poi?: ApiPoi }>('/pois/create', {
       method: 'POST',
       body: {
         lat: payload.coords.lat,
@@ -53,9 +60,15 @@ export const useProposePlace = () => {
         category: payload.category,
         descr: payload.descr || undefined,
         image_url: payload.imageUrl || undefined,
+        source_url: payload.sourceUrl || undefined,
       },
     })
-    return { ok: (res?.status ?? 'OK').toUpperCase() !== 'KO' }
+    const status = (res?.status ?? 'OK').toUpperCase()
+    if (status === 'DUPLICATE' && res.poi)
+      return { outcome: 'duplicate', place: poiToPlace(res.poi) }
+    if (status === 'KO')
+      return { outcome: 'error' }
+    return { outcome: 'ok' }
   }
 
   return { categories, loadCategories, findDuplicate, submit }

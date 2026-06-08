@@ -27,10 +27,10 @@ interface ApiClusterResponse {
   meta?: { total_pois?: number, cell_deg?: number }
 }
 
-// Staging 500s on /pois/cluster at zoom >= 15 (the individual-POI mode) and on
-// /pois/list?bbox — so we cap the cluster zoom param. At zoom 14 (~0.025° cells)
-// dense areas already resolve to single-POI pins. Lift once the backend fixes >=15.
-const MAX_CLUSTER_ZOOM = 14
+// Grid clustering at zoom <=14; at zoom >=15 the endpoint switches to individual
+// POIs (cell_deg=null, capped at 500) so clusters resolve to pins as you zoom in.
+// Cap at 18 to stay in tested range. (Earlier zoom>=15 500s were transient hiccups.)
+const MAX_CLUSTER_ZOOM = 18
 
 /**
  * Server-side map clustering (SCR-09) — `GET /pois/cluster?bbox&zoom` (2026-06-05).

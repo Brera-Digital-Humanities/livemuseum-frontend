@@ -71,6 +71,7 @@ function inItaly(c: { lat: number, lng: number }) {
 
 // useExplore owns the shared filter state; the map fetches its own server-side
 // clusters (category/schedaType apply; radius/open-now stay list-only).
+const route = useRoute()
 const { userCoords, serverFilterQuery } = useExplore()
 const { clusters, totalPois, pending, error, fetchClusters } = useMapCluster()
 
@@ -93,7 +94,22 @@ async function refresh() {
   )
   render()
 }
-const debouncedRefresh = useDebounceFn(refresh, 200)
+// Persist the viewport in the URL (?lat&lng&z) so it's shareable and survives a
+// refresh. history.replaceState avoids a Vue Router navigation (no page transition).
+function syncUrl() {
+  if (!map || !import.meta.client)
+    return
+  const c = map.getCenter()
+  const p = new URLSearchParams(window.location.search)
+  p.set('lat', c.lat.toFixed(5))
+  p.set('lng', c.lng.toFixed(5))
+  p.set('z', map.getZoom().toFixed(1))
+  window.history.replaceState(window.history.state, '', `${window.location.pathname}?${p}`)
+}
+const onMoveEnd = useDebounceFn(() => {
+  refresh()
+  syncUrl()
+}, 200)
 
 function clearMarkers() {
   markers.forEach(m => m.remove())
@@ -126,13 +142,15 @@ function render() {
       el.className = 'm-cluster'
       el.textContent = c.count > 999 ? '999+' : String(c.count)
       el.style.setProperty('--scale', String(1 + Math.min(c.count / 50, 0.8)))
-      // Zoom toward the cell; fetchClusters caps the zoom param so we never hit >=15.
+      // Zoom toward the cell — at zoom >=15 the next fetch returns individual pins.
       el.addEventListener('click', () => {
-        map!.easeTo({ center: [c.lng, c.lat], zoom: Math.min(map!.getZoom() + 2, 15) })
+        map!.easeTo({ center: [c.lng, c.lat], zoom: Math.min(map!.getZoom() + 2, 16) })
       })
     }
     else {
       el.className = 'm-pin'
+      if (c.id && c.id === selected.value?.id)
+        el.classList.add('m-pin-selected')
       el.addEventListener('click', (e) => {
         e.stopPropagation()
         selected.value = clusterToPlace(c)
@@ -151,20 +169,28 @@ onMounted(async () => {
     return
   const fix = userCoords.value
   const onUserLoc = !!fix && inItaly(fix)
-  const center: [number, number] = onUserLoc && fix ? [fix.lng, fix.lat] : DEFAULT_CENTER
+  // URL viewport (?lat&lng&z) wins over GPS-in-Italy, which wins over the Rome default.
+  const uLat = Number(route.query.lat)
+  const uLng = Number(route.query.lng)
+  const uZ = Number(route.query.z)
+  const hasUrl = Number.isFinite(uLat) && Number.isFinite(uLng) && Number.isFinite(uZ)
+  const center: [number, number] = hasUrl
+    ? [uLng, uLat]
+    : onUserLoc && fix ? [fix.lng, fix.lat] : DEFAULT_CENTER
   map = new maplibregl.Map({
     container: container.value,
     style: osmRasterStyle,
     center,
-    zoom: onUserLoc ? 13 : 11,
+    zoom: hasUrl ? uZ : onUserLoc ? 13 : 11,
     minZoom: 6,
     attributionControl: { compact: true },
   })
   map.on('load', () => {
     mapReady = true
     refresh()
+    syncUrl()
   })
-  map.on('moveend', debouncedRefresh)
+  map.on('moveend', onMoveEnd)
   map.on('click', () => {
     selected.value = null
   })
@@ -174,6 +200,9 @@ onMounted(async () => {
 watch(() => JSON.stringify(serverFilterQuery()), () => {
   refresh()
 })
+
+// Re-highlight the selected pin (and clear it on close) — redraw, no refetch.
+watch(selected, () => render())
 
 onBeforeUnmount(() => {
   clearMarkers()
@@ -308,6 +337,13 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   font-size: 11px;
+}
+.m-pin-selected {
+  width: 26px;
+  height: 26px;
+  background: var(--accent);
+  border-color: var(--accent-fg);
+  z-index: 1;
 }
 .m-pin.pin-livemuseum {
   background: var(--accent);

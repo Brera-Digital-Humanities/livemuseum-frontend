@@ -83,11 +83,14 @@ export const useExplore = () => {
     try {
       const api = useApiClient()
       // Paginated to avoid the legacy /pois/all stream (~150k records → timeout).
+      // 12s timeout: pois/search can hang on staging (unindexed text/location search
+      // over ~107k) — fail to an error+retry instead of an infinite spinner.
       const poisReq = q
-        ? api<ApiEnvelope<ApiPoi[]>>('/pois/search', { query: { q, page: 1, per_page: EXPLORE_PER_PAGE, ...filterQuery } })
+        ? api<ApiEnvelope<ApiPoi[]>>('/pois/search', { query: { q, page: 1, per_page: EXPLORE_PER_PAGE, ...filterQuery }, timeout: 12000 })
         : api<ApiEnvelope<ApiPoi[]>>('/pois/all', {
             headers: poisApiKeyHeader(),
             query: { page: 1, per_page: EXPLORE_PER_PAGE, ...filterQuery },
+            timeout: 12000,
           })
       const [poisRes, catsRes] = await Promise.all([
         poisReq,

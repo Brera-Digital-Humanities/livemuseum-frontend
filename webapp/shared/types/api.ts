@@ -120,3 +120,17 @@ export interface ApiFolder {
   id: number
   name: string
 }
+
+// Social profile (`users/{id}/profile`) — bare object, no envelope.
+export interface ApiProfile {
+  id: number
+  username: string
+  avatar?: string
+  num_followers?: number
+  num_followeds?: number
+  num_comments?: number
+  num_pics?: number
+  num_bookmarks?: number
+  num_badges?: number
+  badges?: ApiBadge[]
+}

@@ -2,8 +2,15 @@
   <article class="scheda">
     <!-- Cover -->
     <header class="cover" :class="{ placeholder: cover.placeholder }">
-      <img v-if="cover.url" :src="cover.url" :alt="place.name" loading="eager">
-      <div v-else class="cover-ph"><Icon :name="categoryIcon" size="48" /></div>
+      <img
+        v-if="cover.url"
+        :src="cover.url"
+        :alt="place.name"
+        loading="eager"
+      >
+      <div v-else class="cover-ph">
+        <Icon :name="categoryIcon" size="48" />
+      </div>
 
       <NuxtLink to="/" class="back" aria-label="Indietro">
         <Icon name="lucide:arrow-left" size="20" />
@@ -16,19 +23,25 @@
     <div class="body">
       <!-- Testata -->
       <section class="head">
-        <h1 class="title">{{ place.name }}</h1>
+        <h1 class="title">
+          {{ place.name }}
+        </h1>
         <div class="sub">
           <span class="cat"><Icon :name="categoryIcon" size="13" />{{ place.category }}</span>
           <span class="sep">·</span>
           <span>{{ location }}</span>
         </div>
-        <p v-if="hook" class="hook">{{ hook }}</p>
+        <p v-if="hook" class="hook">
+          {{ hook }}
+        </p>
         <div v-if="signals.length" class="signals">
           <span v-for="s in signals" :key="s.icon" class="signal">
             <Icon :name="s.icon" size="14" />{{ s.value }}
           </span>
         </div>
-        <p v-if="synthInfo" class="synth">{{ synthInfo }}</p>
+        <p v-if="synthInfo" class="synth">
+          {{ synthInfo }}
+        </p>
       </section>
 
       <PlaceActions :place="place" />
@@ -37,7 +50,9 @@
 
       <!-- Scheda storico-artistica (livemuseum) / Informazioni (base) -->
       <section v-if="place.scheda?.editorialText" class="editorial">
-        <h2 class="h">{{ isLivemuseum ? 'Scheda storico-artistica' : 'Informazioni' }}</h2>
+        <h2 class="h">
+          {{ isLivemuseum ? 'Scheda storico-artistica' : 'Informazioni' }}
+        </h2>
         <p class="text" :class="{ clamped: isLivemuseum && !expanded }">
           {{ place.scheda.editorialText }}
         </p>
@@ -49,12 +64,16 @@
         >
           {{ expanded ? '↑ mostra meno' : '↓ mostra scheda completa' }}
         </button>
-        <p v-if="isLivemuseum" class="signature">A cura della redazione livemuseum</p>
+        <p v-if="isLivemuseum" class="signature">
+          A cura della redazione livemuseum
+        </p>
       </section>
 
       <!-- Visita (hidden when empty) -->
       <section v-if="visitRows.length" class="visit">
-        <h2 class="h">Visita</h2>
+        <h2 class="h">
+          Visita
+        </h2>
         <dl class="visit-rows">
           <div v-for="r in visitRows" :key="r.label" class="visit-row">
             <dt>{{ r.label }}</dt>
@@ -63,7 +82,7 @@
         </dl>
       </section>
 
-      <CommentsSection :comments="comments" />
+      <CommentsSection :comments="comments" :target-id="place.id" />
 
       <!-- Fonte & contributori -->
       <footer class="credits">
@@ -176,7 +195,13 @@ const synthInfo = computed(() => {
   place-items: center;
   width: 100%;
   height: 100%;
-  background: repeating-linear-gradient(45deg, var(--bg-elev-2), var(--bg-elev-2) 10px, var(--bg-elev) 10px, var(--bg-elev) 20px);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--bg-elev-2),
+    var(--bg-elev-2) 10px,
+    var(--bg-elev) 10px,
+    var(--bg-elev) 20px
+  );
   color: var(--fg-dim);
 }
 .back {

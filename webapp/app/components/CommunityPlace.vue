@@ -1,8 +1,15 @@
 <template>
   <article class="scheda">
     <header class="cover" :class="{ placeholder: !cover }">
-      <img v-if="cover" :src="cover.url" :alt="place.name" loading="eager">
-      <div v-else class="cover-ph"><Icon :name="categoryIcon" size="48" /></div>
+      <img
+        v-if="cover"
+        :src="cover.url"
+        :alt="place.name"
+        loading="eager"
+      >
+      <div v-else class="cover-ph">
+        <Icon :name="categoryIcon" size="48" />
+      </div>
 
       <NuxtLink to="/" class="back" aria-label="Indietro">
         <Icon name="lucide:arrow-left" size="20" />
@@ -13,7 +20,9 @@
 
     <div class="body">
       <section class="head">
-        <h1 class="title">{{ place.name }}</h1>
+        <h1 class="title">
+          {{ place.name }}
+        </h1>
         <div class="sub">
           <span class="cat"><Icon :name="categoryIcon" size="13" />{{ place.category }}</span>
           <span class="sep">·</span>
@@ -38,7 +47,7 @@
 
       <GalleryCta :place="place" :photos="photos" />
 
-      <CommentsSection :comments="comments" />
+      <CommentsSection :comments="comments" :target-id="place.id" />
     </div>
   </article>
 </template>
@@ -82,7 +91,13 @@ const cover = computed(() =>
   place-items: center;
   width: 100%;
   height: 100%;
-  background: repeating-linear-gradient(45deg, var(--bg-elev-2), var(--bg-elev-2) 10px, var(--bg-elev) 10px, var(--bg-elev) 20px);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--bg-elev-2),
+    var(--bg-elev-2) 10px,
+    var(--bg-elev) 10px,
+    var(--bg-elev) 20px
+  );
   color: var(--fg-dim);
 }
 .back {

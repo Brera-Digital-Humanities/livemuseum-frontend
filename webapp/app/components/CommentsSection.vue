@@ -19,6 +19,8 @@
       Commenti della community, non verificati.
     </p>
 
+    <CommentComposer v-if="targetId" :target-id="targetId" @posted="onPosted" />
+
     <div v-if="!parents.length" class="empty">
       Ancora nessun commento.
     </div>
@@ -75,10 +77,20 @@
 import type { Comment } from '#shared/types/comment'
 import { timeAgo } from '~/utils/format'
 
-const props = defineProps<{ comments: Comment[] }>()
+const props = defineProps<{ comments: Comment[], targetId?: string }>()
 
 const route = useRoute()
 const { isLoggedIn, setCommentLike } = useEngagement()
+
+// Optimistic comments posted via the composer (only when `targetId` is set);
+// reset when the target changes (navigated to a different photo/place).
+const added = ref<Comment[]>([])
+watch(() => props.targetId, () => {
+  added.value = []
+})
+function onPosted(c: Comment) {
+  added.value = [c, ...added.value]
+}
 
 const sort = ref<'top' | 'recent'>('top')
 
@@ -88,7 +100,9 @@ const overrides = reactive<Record<string, { liked: boolean, likes: number }>>({}
 const likedOf = (c: Comment) => overrides[c.id]?.liked ?? !!c.viewer?.liked
 const likesOf = (c: Comment) => overrides[c.id]?.likes ?? c.likes
 
-const visible = computed(() => props.comments.filter(c => !c.removed || c.text))
+const visible = computed(() =>
+  [...added.value, ...props.comments].filter(c => !c.removed || c.text),
+)
 
 const parents = computed(() => {
   const tops = visible.value.filter(c => !c.parentId)

@@ -228,6 +228,7 @@ export function apiBadgeToBadge(b: ApiBadge): Badge {
     id: String(b.id),
     family: b.category, // live grouping; spec's `explorer` family doesn't exist server-side yet
     name: b.name,
+    imageUrl: b.picture,
     condition: b.descr,
     state: b.earned ? 'unlocked' : 'in_progress',
     unlockedAt: b.earned_at ?? undefined,

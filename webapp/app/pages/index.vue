@@ -8,11 +8,18 @@
         <div class="account">
           <template v-if="auth.isLoggedIn.value">
             <span class="me">@{{ auth.account.value?.username }}</span>
-            <button class="logout" type="button" aria-label="Esci" @click="auth.logout()">
+            <button
+              class="logout"
+              type="button"
+              aria-label="Esci"
+              @click="auth.logout()"
+            >
               <Icon name="lucide:log-out" size="16" />
             </button>
           </template>
-          <NuxtLink v-else to="/auth/login" class="enter">Entra</NuxtLink>
+          <NuxtLink v-else to="/auth/login" class="enter">
+            Entra
+          </NuxtLink>
         </div>
       </div>
 
@@ -83,13 +90,21 @@
       </div>
       <div v-else-if="error" class="state state-error">
         {{ error }}
-        <UiButton variant="outline" size="sm" rounded label="Riprova" @click="refresh" />
+        <UiButton
+          variant="outline"
+          size="sm"
+          rounded
+          label="Riprova"
+          @click="refresh"
+        />
       </div>
       <div v-else-if="geoEnabled" class="state">
         Nessuna attività entro {{ radius < 1000 ? `${radius} m` : `${radius / 1000} km` }}. Allarga il raggio o disattiva il filtro.
       </div>
       <div v-else class="state">
-        Lo stream è vuoto. Inizia da <NuxtLink to="/capture">+</NuxtLink>.
+        Lo stream è vuoto. Inizia da <NuxtLink to="/capture">
+          +
+        </NuxtLink>.
       </div>
 
       <div v-if="loading && items.length" class="state">
@@ -101,10 +116,6 @@
       </div>
       <div ref="sentinel" class="sentinel" />
     </section>
-
-    <NuxtLink to="/capture" class="fab" aria-label="Nuova cattura">
-      <Icon name="lucide:plus" size="28" />
-    </NuxtLink>
   </main>
 </template>
 

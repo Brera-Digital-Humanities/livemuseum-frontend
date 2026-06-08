@@ -4,7 +4,9 @@
       <NuxtLink to="/" class="back" aria-label="Home">
         <Icon name="lucide:arrow-left" size="20" />
       </NuxtLink>
-      <h1 class="title">Esplora</h1>
+      <h1 class="title">
+        Esplora
+      </h1>
       <NuxtLink to="/explore/list" class="view" aria-label="Vedi lista">
         <Icon name="lucide:list" size="18" />
       </NuxtLink>
@@ -17,7 +19,9 @@
         <div ref="container" class="map" />
       </ClientOnly>
 
-      <div v-if="loading && !loaded" class="overlay">Caricamento mappa…</div>
+      <div v-if="loading && !loaded" class="overlay">
+        Caricamento mappa…
+      </div>
       <div v-else-if="loaded && !filtered.length" class="overlay">
         Nessun luogo con questi filtri.
       </div>
@@ -36,9 +40,9 @@
 </template>
 
 <script setup lang="ts">
-import type { Place } from '#shared/types/place'
 import type { Marker } from 'maplibre-gl'
 import type { PointFeature } from 'supercluster'
+import type { Place } from '#shared/types/place'
 import maplibregl from 'maplibre-gl'
 import Supercluster from 'supercluster'
 import { osmRasterStyle } from '~/utils/mapStyle'
@@ -138,7 +142,9 @@ onMounted(async () => {
     render()
   })
   map.on('moveend', debouncedRender)
-  map.on('click', () => { selected.value = null })
+  map.on('click', () => {
+    selected.value = null
+  })
 })
 
 // Rebuild + redraw when the filtered set changes.
@@ -159,6 +165,8 @@ onBeforeUnmount(() => {
   height: 100dvh;
   display: flex;
   flex-direction: column;
+  /* reserve space for the fixed bottom-nav */
+  padding-bottom: calc(58px + env(safe-area-inset-bottom));
 }
 .bar {
   display: grid;
@@ -225,7 +233,9 @@ onBeforeUnmount(() => {
 }
 .sheet-enter-active,
 .sheet-leave-active {
-  transition: transform 0.2s, opacity 0.2s;
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
 }
 .sheet-enter-from,
 .sheet-leave-to {

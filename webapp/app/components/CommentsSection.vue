@@ -29,7 +29,10 @@
       <li v-for="c in parents" :key="c.id" class="thread">
         <div class="comment">
           <div class="row">
-            <span class="author">@{{ c.authorUsername }}</span>
+            <NuxtLink v-if="c.authorId" :to="`/u/${c.authorId}`" class="author">
+              @{{ c.authorUsername }}
+            </NuxtLink>
+            <span v-else class="author">@{{ c.authorUsername }}</span>
             <span class="when">{{ timeAgo(c.createdAt) }}</span>
           </div>
           <p class="text">
@@ -50,7 +53,10 @@
 
         <div v-for="r in repliesOf(c.id)" :key="r.id" class="comment reply">
           <div class="row">
-            <span class="author">@{{ r.authorUsername }}</span>
+            <NuxtLink v-if="r.authorId" :to="`/u/${r.authorId}`" class="author">
+              @{{ r.authorUsername }}
+            </NuxtLink>
+            <span v-else class="author">@{{ r.authorUsername }}</span>
             <span class="when">{{ timeAgo(r.createdAt) }}</span>
           </div>
           <p class="text">
@@ -211,6 +217,8 @@ async function toggleLike(c: Comment) {
 .author {
   font-weight: var(--bold);
   font-size: 13px;
+  color: var(--fg);
+  text-decoration: none;
 }
 .when {
   font-size: 11px;

@@ -4,7 +4,9 @@
       <NuxtLink to="/" class="back" aria-label="Home">
         <Icon name="lucide:arrow-left" size="20" />
       </NuxtLink>
-      <h1 class="title">{{ q ? `«${q}»` : 'Esplora' }}</h1>
+      <h1 class="title">
+        {{ q ? `«${q}»` : 'Esplora' }}
+      </h1>
       <NuxtLink to="/explore" class="view" aria-label="Vedi mappa">
         <Icon name="lucide:map" size="18" />
       </NuxtLink>
@@ -15,19 +17,39 @@
     <div class="sortrow">
       <span class="ordina">Ordina</span>
       <select v-model="sort" class="sort" aria-label="Ordinamento">
-        <option value="closest">più vicino</option>
-        <option value="photos">più foto</option>
-        <option value="reviews">più recensioni</option>
-        <option value="visits">più visite</option>
-        <option value="recent">aggiunti di recente</option>
-        <option value="unlock">solo da sbloccare</option>
+        <option value="closest">
+          più vicino
+        </option>
+        <option value="photos">
+          più foto
+        </option>
+        <option value="reviews">
+          più recensioni
+        </option>
+        <option value="visits">
+          più visite
+        </option>
+        <option value="recent">
+          aggiunti di recente
+        </option>
+        <option value="unlock">
+          solo da sbloccare
+        </option>
       </select>
     </div>
 
-    <div v-if="loading && !loaded" class="state">Caricamento luoghi…</div>
+    <div v-if="loading && !loaded" class="state">
+      Caricamento luoghi…
+    </div>
     <div v-else-if="error" class="state state-error">
       {{ error }}
-      <UiButton variant="outline" size="sm" rounded label="Riprova" @click="load({ q })" />
+      <UiButton
+        variant="outline"
+        size="sm"
+        rounded
+        label="Riprova"
+        @click="load({ q })"
+      />
     </div>
     <div v-else-if="!rows.length" class="state">
       {{ q ? `Nessun risultato per «${q}».` : 'Nessun luogo con questi filtri. Estendi il raggio o azzera i filtri.' }}

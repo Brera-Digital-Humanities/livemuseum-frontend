@@ -1,3 +1,32 @@
+/* Fade transition */
+.fade-enter-from,
+.fade-leave-to,
+.fade-slow-enter-from,
+.fade-slow-leave-to {
+  opacity: 0;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 400ms ease-out;
+}
+
+.fade-slow-enter-active,
+.fade-slow-leave-active {
+  transition: all 750ms ease-in-out;
+}
+
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: all 200ms ease-in-out;
+}
+
+.fade-slide-enter-from,
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+
 @keyframes slideUpAndFade {
   from {
     opacity: 0;

@@ -180,6 +180,7 @@ export function pictureToPhoto(
     id: String(pic.id),
     placeId: String(pic.poi_id ?? pic.poi?.id ?? ''),
     authorUsername: pic.user?.username ?? '',
+    authorId: pic.user?.id != null ? String(pic.user.id) : undefined,
     authorAvatar: pic.user?.avatar,
     url: pic.picture,
     caption: pic.caption ?? undefined,
@@ -203,6 +204,7 @@ export function apiCommentToComment(c: ApiComment, parentId?: string, viewerId?:
     id: String(c.id),
     parentId,
     authorUsername: c.user?.username ?? '',
+    authorId: c.user?.id != null ? String(c.user.id) : undefined,
     text: c.comment_text,
     likes: c.likes_num ?? 0,
     reports: 0, // no reports field on the API

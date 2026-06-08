@@ -37,7 +37,10 @@
 
       <div class="meta">
         <div class="author">
-          <span class="name">@{{ photo.authorUsername }}</span>
+          <NuxtLink v-if="photo.authorId" :to="`/u/${photo.authorId}`" class="name">
+            @{{ photo.authorUsername }}
+          </NuxtLink>
+          <span v-else class="name">@{{ photo.authorUsername }}</span>
           <span class="date">{{ timeAgo(photo.createdAt) }}</span>
         </div>
         <p v-if="photo.caption" class="caption">
@@ -205,6 +208,8 @@ function goBack() {
 }
 .author .name {
   font-weight: var(--bold);
+  color: var(--fg);
+  text-decoration: none;
 }
 .author .date {
   font-size: 12px;

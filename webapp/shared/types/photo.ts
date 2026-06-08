@@ -2,6 +2,7 @@ export interface Photo {
   id: string
   placeId: string
   authorUsername: string
+  authorId?: string // numeric user id (for /u/[id] profile links)
   authorAvatar?: string
   url: string
   exifGps: { lat: number, lng: number }

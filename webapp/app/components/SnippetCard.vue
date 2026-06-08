@@ -15,23 +15,35 @@
 
     <div class="card-body">
       <!-- A · Cover (tap → place) -->
-      <NuxtLink :to="placePath" class="cover" :class="{ placeholder: cover.placeholder }">
-        <img v-if="cover.url" :src="cover.url" :alt="place.name" loading="lazy">
-        <div v-else class="cover-ph">
-          <Icon :name="categoryIcon" size="40" />
-        </div>
+      <div class="cover" :class="{ placeholder: cover.placeholder }">
+        <NuxtLink :to="placePath" class="cover-link">
+          <img
+            v-if="cover.url"
+            :src="cover.url"
+            :alt="place.name"
+            loading="lazy"
+          >
+          <div v-else class="cover-ph">
+            <Icon :name="categoryIcon" size="40" />
+          </div>
+        </NuxtLink>
 
         <!-- C · schedaType chip -->
         <span class="chip" :class="chip.cls">{{ chip.label }}</span>
 
-        <!-- B · Cover credit (always visible when present) -->
-        <span v-if="credit" class="credit">{{ credit }}</span>
-      </NuxtLink>
+        <!-- B · Cover credit — author tap → profile (own link, not nested in the cover) -->
+        <NuxtLink v-if="credit && creditLink" :to="creditLink" class="credit credit-link">
+          {{ credit }}
+        </NuxtLink>
+        <span v-else-if="credit" class="credit">{{ credit }}</span>
+      </div>
 
       <div class="meta">
         <!-- D · Title + E · engagement signals -->
         <div class="title-row">
-          <NuxtLink :to="placePath" class="title">{{ place.name }}</NuxtLink>
+          <NuxtLink :to="placePath" class="title">
+            {{ place.name }}
+          </NuxtLink>
           <div v-if="signals.length" class="signals">
             <span v-for="s in signals" :key="s.icon" class="signal">
               <Icon :name="s.icon" size="13" />{{ s.value }}
@@ -40,7 +52,9 @@
         </div>
 
         <!-- F · Editorial hook (livemuseum only, never a fallback) -->
-        <p v-if="hook" class="hook">{{ hook }}</p>
+        <p v-if="hook" class="hook">
+          {{ hook }}
+        </p>
 
         <!-- G · Category + H · Location -->
         <div class="loc">
@@ -116,6 +130,11 @@ const credit = computed(() => {
     return `a cura di ${c.editor}`
   return c.source
 })
+
+// Author profile link for the cover credit (feed UGC covers carry the user id).
+const creditLink = computed(() =>
+  props.triggerEvent?.actorId ? `/u/${props.triggerEvent.actorId}` : null,
+)
 
 // C · schedaType chip.
 const chip = computed(() => {
@@ -244,9 +263,13 @@ const stats = computed(() => {
 /* Cover */
 .cover {
   position: relative;
-  display: block;
   aspect-ratio: 16 / 10;
   background: #000;
+}
+.cover-link {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .cover img {
   width: 100%;
@@ -260,14 +283,20 @@ const stats = computed(() => {
   place-items: center;
   width: 100%;
   height: 100%;
-  background:
-    repeating-linear-gradient(45deg, var(--bg-elev-2), var(--bg-elev-2) 10px, var(--bg-elev) 10px, var(--bg-elev) 20px);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--bg-elev-2),
+    var(--bg-elev-2) 10px,
+    var(--bg-elev) 10px,
+    var(--bg-elev) 20px
+  );
   color: var(--fg-dim);
 }
 .chip {
   position: absolute;
   top: 10px;
   right: 10px;
+  pointer-events: none;
   font-size: 10px;
   font-weight: var(--bold);
   letter-spacing: 0.06em;
@@ -304,6 +333,10 @@ const stats = computed(() => {
   backdrop-filter: blur(6px);
   padding: 4px 10px;
   border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+.credit-link {
+  font-weight: var(--bold);
 }
 
 /* Meta */

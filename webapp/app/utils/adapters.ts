@@ -112,6 +112,7 @@ export function pictureToFeedItem(pic: ApiPicture): FeedItem {
     triggerEvent: {
       kind: 'photo_uploaded',
       actor: pic.user?.username,
+      actorId: pic.user?.id != null ? String(pic.user.id) : undefined,
       actorAvatar: pic.user?.avatar,
       at: pic.created_at,
       photoUrl: pic.picture,

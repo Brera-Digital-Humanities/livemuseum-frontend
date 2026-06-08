@@ -11,6 +11,7 @@ export type TriggerEventKind
 export interface TriggerEvent {
   kind: TriggerEventKind
   actor?: string // @username
+  actorId?: string // numeric user id (for the cover-credit → profile link)
   actorAvatar?: string
   at?: string // ISO timestamp
   photoUrl?: string // photo_uploaded → becomes the card cover

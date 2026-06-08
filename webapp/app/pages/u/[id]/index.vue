@@ -66,9 +66,10 @@
       </section>
 
       <section v-if="profile.badges.length" class="badges">
-        <div
+        <NuxtLink
           v-for="b in profile.badges"
           :key="b.id"
+          :to="`/u/${profile.id}/badges`"
           class="badge"
           :class="{ locked: b.state !== 'unlocked' }"
           :title="`${b.name} — ${b.condition}`"
@@ -76,7 +77,7 @@
           <img v-if="b.imageUrl" :src="b.imageUrl" :alt="b.name">
           <Icon v-else name="lucide:award" size="22" />
           <span class="badge-name">{{ b.name }}</span>
-        </div>
+        </NuxtLink>
       </section>
 
       <section class="content">
@@ -234,6 +235,8 @@ function goBack() {
   align-items: center;
   gap: 6px;
   text-align: center;
+  color: inherit;
+  text-decoration: none;
 }
 .badge img {
   width: 56px;

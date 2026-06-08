@@ -20,11 +20,12 @@ interface PaginatedPictures {
 export const usePlacePhotos = (
   slug: MaybeRefOrGetter<string>,
   coords?: MaybeRefOrGetter<{ lat: number, lng: number } | null | undefined>,
+  placeId?: MaybeRefOrGetter<string | undefined>,
 ) => {
   const { userId } = useAuth()
 
   const photos = ref<Photo[]>([])
-  const sort = ref<'top' | 'recent'>('top')
+  const sort = ref<'top' | 'recent' | 'mine'>('top')
   const total = ref(0)
   const hasMore = ref(false)
   const pending = ref(false)
@@ -38,11 +39,28 @@ export const usePlacePhotos = (
     pending.value = true
     error.value = null
     try {
+      const fallback = toValue(coords) ?? undefined
+      const viewerId = userId.value ?? undefined
+      // "Mine" = the current user's photos at this place — GET /users/my/pictures
+      // ?poi_id={id} (auth, server-filtered, no pagination). Leave `total` as the
+      // place total (set by top/recent) so the header keeps showing all photos.
+      if (sort.value === 'mine') {
+        const pid = toValue(placeId)
+        if (!userId.value || !pid) {
+          photos.value = []
+          hasMore.value = false
+          return
+        }
+        const res = await useApiClient()<PaginatedPictures>('/users/my/pictures', {
+          query: { poi_id: pid },
+        })
+        photos.value = (res.data ?? []).map(pic => pictureToPhoto(pic, fallback, viewerId))
+        hasMore.value = false
+        return
+      }
       const res = await useApiClient()<PaginatedPictures>(`/pois/${s}/pictures`, {
         query: { sort: sort.value, page: page.value, per_page: GALLERY_PAGE_SIZE },
       })
-      const fallback = toValue(coords) ?? undefined
-      const viewerId = userId.value ?? undefined
       const mapped = (res.data ?? []).map(pic => pictureToPhoto(pic, fallback, viewerId))
       photos.value = reset ? mapped : [...photos.value, ...mapped]
       total.value = res.meta?.total ?? photos.value.length
@@ -69,7 +87,7 @@ export const usePlacePhotos = (
     await fetchPage(false)
   }
 
-  async function setSort(s: 'top' | 'recent') {
+  async function setSort(s: 'top' | 'recent' | 'mine') {
     if (s === sort.value)
       return
     sort.value = s

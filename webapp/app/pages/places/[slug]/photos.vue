@@ -46,7 +46,7 @@
       />
     </div>
 
-    <div v-else-if="!displayed.length" class="state">
+    <div v-else-if="!photos.length" class="state">
       <p>{{ uiSort === 'mine' ? 'Non hai ancora caricato foto di questo luogo.' : 'Ancora nessuna foto.' }}</p>
       <UiButton
         to="/capture"
@@ -61,7 +61,7 @@
     <template v-else>
       <div class="grid">
         <button
-          v-for="p in displayed"
+          v-for="p in photos"
           :key="p.id"
           class="cell"
           :title="`Foto di @${p.authorUsername}`"
@@ -144,7 +144,7 @@ const slug = computed(() => String(route.params.slug))
 // usePlace gives the place header; usePlacePhotos owns the real photo list.
 const { place, load: loadPlace } = usePlace(slug)
 const { photos, total, hasMore, pending, error, load: loadPhotos, loadMore, setSort }
-  = usePlacePhotos(slug, () => place.value?.coordinates)
+  = usePlacePhotos(slug, () => place.value?.coordinates, () => place.value?.id)
 
 watch(slug, () => {
   loadPlace()
@@ -153,20 +153,14 @@ watch(slug, () => {
 
 const totalCount = computed(() => total.value || photos.value.length)
 
-// 'top'/'recent' are server sorts; 'mine' filters the loaded set client-side
-// (proper impl needs users/my/pictures ∩ this place — Phase 6).
+// All three are server-backed: top/recent → /pois/{slug}/pictures, mine →
+// /users/my/pictures?poi_id (in usePlacePhotos). Skip the "mine" fetch when
+// logged out — the template shows a login prompt instead.
 const uiSort = ref<'top' | 'recent' | 'mine'>('top')
 watch(uiSort, (s) => {
-  if (s !== 'mine')
-    setSort(s)
-})
-
-const displayed = computed<Photo[]>(() => {
-  if (uiSort.value === 'mine') {
-    const me = auth.account.value?.username
-    return me ? photos.value.filter(p => p.authorUsername === me) : []
-  }
-  return photos.value
+  if (s === 'mine' && !auth.isLoggedIn.value)
+    return
+  setSort(s)
 })
 
 const loginLink = computed(() => ({ path: '/auth/login', query: { redirect: route.fullPath } }))

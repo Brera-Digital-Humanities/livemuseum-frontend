@@ -6,6 +6,8 @@ body,
   background: var(--bg);
   color: var(--fg);
   min-height: 100dvh;
+  /* App-like taps: kill double-tap-to-zoom + the 300ms tap delay. Pinch-zoom still works (accessible)*/
+  touch-action: manipulation;
 }
 
 body {

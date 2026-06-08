@@ -5,8 +5,12 @@
       <div class="chip select-chip" :class="{ active: filters.category }">
         <Icon name="lucide:tag" size="14" />
         <select v-model="categoryModel" aria-label="Categoria">
-          <option :value="null">Categoria</option>
-          <option v-for="c in categories" :key="c.id" :value="c.name_it">{{ c.name_it }}</option>
+          <option :value="null">
+            Categoria
+          </option>
+          <option v-for="c in categories" :key="c.id" :value="c.name_it">
+            {{ c.name_it }}
+          </option>
         </select>
       </div>
 
@@ -25,17 +29,37 @@
       </button>
 
       <!-- Toggles -->
-      <button class="chip" :class="{ active: filters.openNow }" type="button" @click="filters.openNow = !filters.openNow">
+      <button
+        class="chip"
+        :class="{ active: filters.openNow }"
+        type="button"
+        @click="filters.openNow = !filters.openNow"
+      >
         aperto ora
       </button>
-      <button class="chip" :class="{ active: filters.toUnlock }" type="button" @click="filters.toUnlock = !filters.toUnlock">
+      <button
+        class="chip"
+        :class="{ active: filters.toUnlock }"
+        type="button"
+        @click="toggleSchedaType('toUnlock')"
+      >
         da sbloccare
       </button>
-      <button class="chip" :class="{ active: filters.enhanced }" type="button" @click="filters.enhanced = !filters.enhanced">
+      <button
+        class="chip"
+        :class="{ active: filters.enhanced }"
+        type="button"
+        @click="toggleSchedaType('enhanced')"
+      >
         scheda valorizzata
       </button>
 
-      <button v-if="activeFilterCount" class="chip reset" type="button" @click="reset">
+      <button
+        v-if="activeFilterCount"
+        class="chip reset"
+        type="button"
+        @click="resetAll"
+      >
         <Icon name="lucide:x" size="13" /> azzera
       </button>
     </div>
@@ -45,12 +69,33 @@
 <script setup lang="ts">
 import { RULES } from '~/utils/rules'
 
-const { filters, categories, userCoords, activeFilterCount, reset } = useExplore()
+const { filters, categories, userCoords, activeFilterCount, reset, load } = useExplore()
+const route = useRoute()
+
+// category + schedaType are server-side filters → refetch on change (carrying
+// the current ?q). radius + "open now" are client-side → no refetch.
+function reload() {
+  const q = String(route.query.q ?? '').trim()
+  load({ q: q || null })
+}
 
 const categoryModel = computed({
   get: () => filters.value.category,
-  set: (v: string | null) => (filters.value.category = v),
+  set: (v: string | null) => {
+    filters.value.category = v
+    reload()
+  },
 })
+
+function toggleSchedaType(key: 'toUnlock' | 'enhanced') {
+  filters.value[key] = !filters.value[key]
+  reload()
+}
+
+function resetAll() {
+  reset()
+  reload()
+}
 
 function toggleRadius(r: number) {
   filters.value.radius = filters.value.radius === r ? null : r

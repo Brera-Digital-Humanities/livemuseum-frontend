@@ -2,6 +2,7 @@
 // These are the *inputs* to the adapter layer (utils/adapters.ts), which maps
 // them to the spec domain types. Keep them faithful to the wire format —
 // snake_case, numeric ids, localized category objects.
+import type { SchedaType } from '#shared/types/place'
 
 export interface ApiEnvelope<T> {
   data: T
@@ -81,6 +82,16 @@ export interface ApiPoiSummary {
   zipcode?: string
   lat: number
   lng: number
+  // Enriched fields now present on the pictures/list `poi` join (2026-06-05
+  // update) — lets feed cards show accurate category, schedaType and counters.
+  category_app?: string
+  category?: ApiCategory
+  schedaType?: SchedaType
+  image_url?: string
+  num_pictures?: number
+  num_likes?: number
+  num_bookmarks?: number
+  num_comments?: number
 }
 
 export interface ApiPoi extends ApiPoiSummary {

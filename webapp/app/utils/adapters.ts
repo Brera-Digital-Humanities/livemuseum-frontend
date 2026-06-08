@@ -17,8 +17,9 @@ import type { User } from '#shared/types/user'
 const LIVEMUSEUM_DESCR_MIN = 400
 
 /**
- * Provisional client-side `schedaType` — the API has no such field yet.
- * Rules (per PLAN, refine against production data; tracked as a backend gap):
+ * Fallback client-side `schedaType` — the API now ships the field (2026-06-05
+ * update), so `poiToPlace` prefers `poi.schedaType` and only falls back here for
+ * mock data / older responses that lack it. Heuristic:
  *  - `unlockable`  — no photos yet (the community can unlock it)
  *  - `livemuseum`  — rich editorial descr + services present
  *  - `community`   — no institutional backing (no `id_opendata`)
@@ -59,7 +60,8 @@ function buildScheda(poi: ApiPoi, schedaType: SchedaType): Scheda | undefined {
 }
 
 export function poiToPlace(poi: ApiPoi): Place {
-  const schedaType = deriveSchedaType(poi)
+  // Prefer the server field; fall back to the client heuristic for mock/older data.
+  const schedaType = poi.schedaType ?? deriveSchedaType(poi)
   return {
     id: String(poi.id),
     slug: poi.slug,
@@ -81,9 +83,9 @@ export function poiToPlace(poi: ApiPoi): Place {
 }
 
 /**
- * Build a feed item from a recent picture (GET /pictures/list). The joined
- * `poi` is only a summary (no category object / counters), so the place is
- * minimal: a photo exists, so it's never `unlockable` → default `base`.
+ * Build a feed item from a recent picture (GET /pictures/list). The joined `poi`
+ * now includes `category`, `schedaType` and the `num_*` counters (2026-06-05
+ * update), so feed cards render an accurate chip + engagement stats.
  */
 export function pictureToFeedItem(pic: ApiPicture): FeedItem {
   const poi = pic.poi
@@ -91,11 +93,17 @@ export function pictureToFeedItem(pic: ApiPicture): FeedItem {
     id: String(poi?.id ?? pic.poi_id ?? pic.id),
     slug: poi?.slug ?? '',
     name: poi?.title ?? '',
-    category: poi?.type ?? '',
+    category: poi?.category?.name_it ?? poi?.category_app ?? poi?.type ?? '',
     coordinates: { lat: poi?.lat ?? 0, lng: poi?.lng ?? 0 },
     municipality: poi?.city ?? '',
     region: poi?.region ?? '',
-    schedaType: 'base',
+    schedaType: poi?.schedaType ?? 'base',
+    stats: {
+      photos: poi?.num_pictures ?? 0,
+      likes: poi?.num_likes ?? 0,
+      comments: poi?.num_comments ?? 0,
+      bookmarks: poi?.num_bookmarks ?? 0,
+    },
     institutionalSource: poi?.id_opendata,
   }
   return {

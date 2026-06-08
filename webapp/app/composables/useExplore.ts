@@ -56,11 +56,26 @@ export const useExplore = () => {
   const geo = useAppGeolocation()
   const userCoords = computed(() => geo.fix.value)
 
+  // Server-side filter query: `category` (Italian name_it) and `schedaType` are
+  // real SQL filters on /pois/search|all (2026-06-05 update), so they run
+  // server-side for full-dataset coverage rather than narrowing only the loaded
+  // page. Radius + "open now" stay client-side (see `filtered`). The two
+  // schedaType toggles collapse to the single param (unlockable wins if both).
+  function serverFilterQuery(): Record<string, string> {
+    const f = filters.value
+    const schedaType = f.toUnlock ? 'unlockable' : f.enhanced ? 'livemuseum' : undefined
+    return {
+      ...(f.category ? { category: f.category } : {}),
+      ...(schedaType ? { schedaType } : {}),
+    }
+  }
+
   // `q` (optional) routes to the text-search endpoint; otherwise the paginated
-  // full list. Re-fetches when the search term changes, skips redundant loads.
+  // full list. Re-fetches when the search term OR a server-side filter changes.
   async function load(opts?: { q?: string | null }) {
     const q = opts?.q?.trim() ?? ''
-    const key = q ? `q:${q}` : 'all'
+    const filterQuery = serverFilterQuery()
+    const key = JSON.stringify({ q, ...filterQuery })
     if (loading.value || (loadedKey.value === key && !error.value))
       return
     loading.value = true
@@ -69,10 +84,10 @@ export const useExplore = () => {
       const api = useApiClient()
       // Paginated to avoid the legacy /pois/all stream (~150k records → timeout).
       const poisReq = q
-        ? api<ApiEnvelope<ApiPoi[]>>('/pois/search', { query: { q, page: 1, per_page: EXPLORE_PER_PAGE } })
+        ? api<ApiEnvelope<ApiPoi[]>>('/pois/search', { query: { q, page: 1, per_page: EXPLORE_PER_PAGE, ...filterQuery } })
         : api<ApiEnvelope<ApiPoi[]>>('/pois/all', {
             headers: poisApiKeyHeader(),
-            query: { page: 1, per_page: EXPLORE_PER_PAGE },
+            query: { page: 1, per_page: EXPLORE_PER_PAGE, ...filterQuery },
           })
       const [poisRes, catsRes] = await Promise.all([
         poisReq,
@@ -96,6 +111,10 @@ export const useExplore = () => {
     return u ? distanceMeters(u, place.coordinates) : null
   }
 
+  // category + schedaType are filtered server-side in `load`; re-checking them
+  // here is a cheap safety net (no-op when the server honoured the params, and
+  // preserves correctness if an endpoint ignores one). radius + openNow are
+  // client-only — they have no server filter yet.
   const filtered = computed<Place[]>(() => {
     const f = filters.value
     const u = userCoords.value
@@ -140,7 +159,8 @@ export const useExplore = () => {
   const activeFilterCount = computed(() => {
     const f = filters.value
     return [f.category, f.radius, f.openNow || null, f.toUnlock || null, f.enhanced || null]
-      .filter(Boolean).length
+      .filter(Boolean)
+      .length
   })
 
   function reset() {

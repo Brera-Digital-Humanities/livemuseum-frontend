@@ -20,7 +20,12 @@
             />
           </RecordItem>
         </dl>
-        <RecordMap :center="[pageData.lng, pageData.lat]" :zoom="14" :marker="[pageData.lng, pageData.lat]" />
+        <RecordMap
+          v-if="pageData.lng && pageData.lat"
+          :center="[pageData.lng, pageData.lat]"
+          :zoom="14"
+          :marker="[pageData.lng, pageData.lat]"
+        />
         <dl class="record__info">
           <RecordItem v-if="pageData.services?.length" label="Servizi">
             <UiBadge
@@ -76,7 +81,7 @@
         <RecordEditorial v-for="section, key in pageData.editorial.sections" :key v-bind="section" />
         <RecordEditorialCredits v-if="pageData?.editorial?.credits" v-bind="pageData.editorial.credits" />
       </section>
-      <AppBlock
+      <!-- <AppBlock
         :divider="!pageData.editorial"
         inline
         class="app-padding"
@@ -89,7 +94,7 @@
         <div v-if="pageData.related_records" class="records__container">
           <CardRecord v-for="record in pageData.related_records" :key="record.id" v-bind="record" />
         </div>
-      </AppBlock>
+      </AppBlock> -->
     </main>
   </div>
 </template>
@@ -97,8 +102,8 @@
 <script setup lang="ts">
 import { RecordHeaderEditorial, RecordHeaderFootprint, RecordHeaderSimple } from '#components'
 
-const route = useRoute('schede-slug')
-const { data } = await useFetch(`/api/records/${route.params.slug}`)
+const route = useRoute('schede-id')
+const { data } = await useFetch(`/api/records/${route.params.id}`)
 if (!data.value) {
   throw createError({
     statusCode: 404,
@@ -121,7 +126,7 @@ const headerProps = reactivePick(
   pageData.value,
   'title',
   'image_url',
-  'type',
+  'category_app',
   'region',
   'province',
   'city',
@@ -138,7 +143,7 @@ const { height } = useWindowSize()
 const { top, bottom } = useElementBounding(editorialWrapper)
 
 const activeAnchor = computed(() => {
-  if (!import.meta.client)
+  if (!import.meta.client || !pageData.value.editorial?.sections?.length)
     return undefined
   if (!(top.value <= 0 && bottom.value >= height.value))
     return undefined

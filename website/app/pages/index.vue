@@ -4,7 +4,7 @@
       <AppSearch />
     </header>
     <main>
-      <AppBlock
+      <!-- <AppBlock
         v-if="data?.types.length"
         divider
         inline
@@ -51,7 +51,7 @@
             <span class="truncate"> {{ label }} </span> <sup>({{ amount }})</sup>
           </UiButton>
         </div>
-      </AppBlock>
+      </AppBlock> -->
       <!-- <AppBlock divider class="app-padding">
       <template #header>
         <h2 class="text-small uppercase">
@@ -65,14 +65,14 @@
             Database
           </h2>
         </template>
-        <div v-if="data?.numbers" class="numbers">
+        <!-- <div v-if="data?.numbers" class="numbers">
           <CardNumber
             v-for="[label, value] in Object.entries<number>(data.numbers)"
             :key="label"
             :label
             :value
           />
-        </div>
+        </div> -->
       </AppBlock>
       <AppBlock divider class="app-padding" style="overflow: hidden;">
         <template #header>
@@ -82,9 +82,9 @@
         </template>
         <GalleryOverflow>
           <CardUpdate
-            v-for="{ title, slug, labels } in updates"
-            :key="slug"
-            :to="`/schede/${slug}`"
+            v-for="{ title, id, labels } in updates"
+            :key="id"
+            :to="`/schede/${id}`"
             :labels
             class="embla__slide"
           >
@@ -97,12 +97,12 @@
 </template>
 
 <script setup lang="ts">
-const { data } = await useFetch('/api/homepage')
+// const { data } = await useFetch('/api/homepage')
 
 const updates = ref([
-  { slug: 'Villa-Monastero-un-complesso-eclettico-sul-lago-di-Como', title: 'Villa Monastero: un complesso eclettico sul lago di Como', labels: ['Varenna', 'Lecco', 'Lombardia'] },
-  { slug: 'la-cattedrale di parma-tra storia-cultura-e-capolavori-artistici', title: 'La Cattedrale di Parma: tra storia, cultura e capolavori artistici', labels: ['Parma', 'Reggio Emilia'] },
-  { slug: 'un-luogo-dello-spirito-il-memoriale-brion-di-carlo-scarpa', title: 'Un luogo dello spirito: il Memoriale Brion di Carlo Scarpa', labels: ['San Vito di Altivole', 'Treviso', 'Veneto'] },
+  { id: 'Villa-Monastero-un-complesso-eclettico-sul-lago-di-Como', title: 'Villa Monastero: un complesso eclettico sul lago di Como', labels: ['Varenna', 'Lecco', 'Lombardia'] },
+  { id: 'la-cattedrale di parma-tra storia-cultura-e-capolavori-artistici', title: 'La Cattedrale di Parma: tra storia, cultura e capolavori artistici', labels: ['Parma', 'Reggio Emilia'] },
+  { id: 'un-luogo-dello-spirito-il-memoriale-brion-di-carlo-scarpa', title: 'Un luogo dello spirito: il Memoriale Brion di Carlo Scarpa', labels: ['San Vito di Altivole', 'Treviso', 'Veneto'] },
 ])
 </script>
 

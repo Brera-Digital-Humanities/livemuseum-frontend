@@ -76,7 +76,7 @@ function reset() {
   searchInput.value = undefined
 }
 
-async function onSubmit(e: any) {
+function onSubmit(e: any) {
   e.preventDefault()
   navigateTo({
     name: 'schede',
@@ -85,8 +85,8 @@ async function onSubmit(e: any) {
 
   reset()
 }
-async function onGeolocalize(item: any) {
-  await navigateTo({
+function onGeolocalize(item: any) {
+  navigateTo({
     name: 'schede',
     query: { ...route.query, location: item.type === 'province' ? (item as any).sigla : item.value },
   })

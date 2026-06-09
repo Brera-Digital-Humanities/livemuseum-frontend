@@ -3,9 +3,14 @@
     <header>
       <AppSearch />
     </header>
-    <main id="search-wrapper">
+    <main v-if="pending">
+      <div id="search-loading">
+        Caricamento…
+      </div>
+    </main>
+    <main v-else id="search-wrapper">
       <AppBlock
-        v-if="records?.meta.facets.types.length"
+        v-if="records?.meta.filters.types.length"
         divider
         inline
         class="app-padding"
@@ -18,7 +23,7 @@
 
         <div class="types">
           <UiToggle
-            v-for="type in records.meta.facets.types"
+            v-for="type in records.meta.filters.types"
             :key="type"
             :model-value="type === activeType"
             size="xl"
@@ -28,7 +33,7 @@
         </div>
       </AppBlock>
       <AppBlock
-        v-if="records?.meta.facets.services.length"
+        v-if="records?.meta.filters.services.length"
         divider
         inline
         class="app-padding"
@@ -40,7 +45,7 @@
         </template>
         <div class="services">
           <UiToggle
-            v-for="service in records.meta.facets.services"
+            v-for="service in records.meta.filters.services"
             :key="service"
             :model-value="activeServices.includes(service)"
             size="sm"
@@ -60,9 +65,9 @@
             <template v-if="route.query.q">
               per “{{ q }}”
             </template>
-            <template v-if="records?.meta.facets.location">
+            <!-- <template v-if="records?.meta.facets.location">
               a “{{ records.meta.facets.location.provincia ? `Provincia di ${records.meta.facets.location.provincia}` : records.meta.facets.location.regione || records.meta.facets.location.comune }}”
-            </template>
+            </template> -->
           </h2>
         </template>
         <div v-if="records?.data?.length" class="records__container">
@@ -100,9 +105,9 @@ const page = computed(() => {
   return (Number.isNaN(p) || p <= 1) ? 1 : p
 })
 const itemsPerPage = 12
-const { data: records } = await useFetch('/api/search', {
+const { data: records, pending } = useFetch('/api/search', {
   query: {
-    limit: itemsPerPage,
+    per_page: itemsPerPage,
     page,
     q,
     type: activeType,
@@ -110,8 +115,6 @@ const { data: records } = await useFetch('/api/search', {
     location: activeLocation,
   },
 })
-
-console.log(records.value)
 
 function toggleType(value: string) {
   navigateTo({
@@ -154,6 +157,12 @@ header {
   justify-content: center;
   min-height: clamp(384px, 50vh, 640px);
   padding-top: 64px;
+}
+
+#search-loading {
+  padding: var(--app-padding);
+  text-align: center;
+  animation: pulse 2s ease-in-out infinite;
 }
 
 .location {

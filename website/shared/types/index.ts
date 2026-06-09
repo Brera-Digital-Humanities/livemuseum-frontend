@@ -25,10 +25,11 @@ export interface Picture {
 
 export interface DatabaseRecord {
   id: number
-  id_opendata: string
-  code: string
+  id_opendata?: string
+  code?: string
   slug: string
-  type: string
+  type?: string
+  category_app?: string
   title: string
   fulladdress?: string
   address?: string
@@ -36,8 +37,8 @@ export interface DatabaseRecord {
   province?: string
   city?: string
   zipcode?: string
-  lat: number
-  lng: number
+  lat?: number | null
+  lng?: number | null
   // distance:
   // category:
   descr?: string

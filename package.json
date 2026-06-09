@@ -2,14 +2,14 @@
   "name": "livemuseum",
   "private": "true",
   "version": "0.1.0",
-  "packageManager": "pnpm@11.5.0",
+  "packageManager": "pnpm@11.5.2",
   "description": "",
   "repository": "https://github.com/nonlinearcom/livemuseum",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --filter @livemuseum/website dev",
-    "dev:webapp": "pnpm --filter @livemuseum/webapp dev"
+    "dev:app": "pnpm --filter @livemuseum/webapp dev",
+    "dev:site": "pnpm --filter @livemuseum/website dev"
   }
 }

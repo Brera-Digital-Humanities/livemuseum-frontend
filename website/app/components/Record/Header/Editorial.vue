@@ -22,7 +22,7 @@
         >
       </div>
       <div class="record-header__labels" :style="{ transform: `translateY(-${height * 2 * coverProgress}%)`, opacity: Math.max(1 - (coverProgress * 4), 0) }">
-        <UiBadge :label="type" />
+        <UiBadge :label="category_app" />
         <ul>
           <li v-if="region">
             <UiBadge :label="region" />
@@ -40,7 +40,7 @@
 <script setup lang="ts">
 import type { DatabaseRecord } from '#shared/types'
 
-defineProps<Pick<DatabaseRecord, 'title' | 'image_url' | 'type' | 'region' | 'province' | 'city'>>()
+defineProps<Pick<DatabaseRecord, 'title' | 'image_url' | 'category_app' | 'region' | 'province' | 'city'>>()
 
 const el = useTemplateRef('el')
 const container = useTemplateRef('containerRef')

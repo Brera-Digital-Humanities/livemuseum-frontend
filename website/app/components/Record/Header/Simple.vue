@@ -4,7 +4,7 @@
       {{ title }}
     </h1>
     <div class="record-header__labels">
-      <UiBadge :label="type" />
+      <UiBadge :label="category_app" />
       <ul>
         <li v-if="region">
           <UiBadge :label="region" />
@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import type { DatabaseRecord } from '#shared/types'
 
-defineProps<Pick<DatabaseRecord, 'title' | 'type' | 'region' | 'province' | 'city'>>()
+defineProps<Pick<DatabaseRecord, 'title' | 'category_app' | 'region' | 'province' | 'city'>>()
 </script>
 
 <style lang="postcss" scoped>

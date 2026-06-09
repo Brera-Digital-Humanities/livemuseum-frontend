@@ -15,13 +15,14 @@
 
     <div class="card-body">
       <!-- A · Cover (tap → place) -->
-      <div class="cover" :class="{ placeholder: cover.placeholder }">
+      <div class="cover" :class="{ placeholder: cover.placeholder || coverFailed }">
         <NuxtLink :to="placePath" class="cover-link">
           <img
-            v-if="cover.url"
+            v-if="cover.url && !coverFailed"
             :src="cover.url"
             :alt="place.name"
             loading="lazy"
+            @error="coverFailed = true"
           >
           <div v-else class="cover-ph">
             <Icon :name="categoryIcon" size="40" />
@@ -115,6 +116,13 @@ const cover = computed(() => {
     return { url: null as string | null, placeholder: true }
   const url = props.place.scheda?.coverUrl ?? null
   return { url, placeholder: !url }
+})
+
+// Fall back to the placeholder when the cover image itself fails to load — church
+// covers hot-link beweb.chiesacattolica.it, which 504s often. Reset per cover URL.
+const coverFailed = ref(false)
+watch(() => cover.value.url, () => {
+  coverFailed.value = false
 })
 
 // B · cover credit.

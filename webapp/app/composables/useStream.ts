@@ -103,6 +103,7 @@ export const useStream = () => {
     const api = useApiClient()
     const res = await api<ApiEnvelope<ApiPoi[]>>('/pois/list', {
       query: { lat: fix.lat, lng: fix.lng },
+      timeout: 12000, // pois/list?lat&lng is slow on staging — bound the wait
     }).catch(() => ({ data: [] as ApiPoi[] }))
     return (res.data ?? [])
       .map((poi) => {
@@ -131,10 +132,12 @@ export const useStream = () => {
     loading.value = true
     error.value = null
     loadingHighlights.value = false
+    // Clear immediately so a slow fetch (geo-on pois/list) shows the loading state
+    // right away instead of leaving the previous list on screen for "ages".
+    items.value = []
+    cursor.value = 0
     try {
       pool.value = await fetchPool()
-      items.value = []
-      cursor.value = 0
       done.value = false
       revealNext()
       initialized.value = true

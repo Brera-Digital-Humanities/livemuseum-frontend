@@ -51,6 +51,7 @@ import type { Marker } from 'maplibre-gl'
 import type { Place } from '#shared/types/place'
 import type { ClusterPoint } from '~/composables/useMapCluster'
 import maplibregl from 'maplibre-gl'
+import { inItaly } from '~/utils/geo'
 import { osmRasterStyle } from '~/utils/mapStyle'
 import { RULES } from '~/utils/rules'
 
@@ -60,14 +61,6 @@ definePageMeta({ name: 'explore' })
 // whereas a country-wide bbox times out on staging (~107k POIs). minZoom keeps
 // the viewport in the fast range — lift once the backend speeds up low zooms.
 const DEFAULT_CENTER: [number, number] = [12.4964, 41.9028]
-
-// Only honour a GPS fix inside Italy (the dataset) — otherwise an out-of-country
-// location (e.g. Geneva) centers the map on an empty area.
-const ITALY_BOUNDS = { south: 35.4, west: 6.6, north: 47.2, east: 18.6 }
-function inItaly(c: { lat: number, lng: number }) {
-  return c.lat >= ITALY_BOUNDS.south && c.lat <= ITALY_BOUNDS.north
-    && c.lng >= ITALY_BOUNDS.west && c.lng <= ITALY_BOUNDS.east
-}
 
 // useExplore owns the shared filter state; the map fetches its own server-side
 // clusters (category/schedaType apply; radius/open-now stay list-only).

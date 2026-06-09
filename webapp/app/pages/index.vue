@@ -98,6 +98,9 @@
           @click="refresh"
         />
       </div>
+      <div v-else-if="outsideItaly" class="state">
+        Sei fuori dall'area coperta: livemuseum raccoglie il patrimonio culturale italiano. Disattiva il filtro per esplorare.
+      </div>
       <div v-else-if="geoEnabled" class="state">
         Nessuna attività entro {{ radius < 1000 ? `${radius} m` : `${radius / 1000} km` }}. Allarga il raggio o disattiva il filtro.
       </div>
@@ -121,6 +124,7 @@
 
 <script setup lang="ts">
 import { useIntersectionObserver } from '@vueuse/core'
+import { inItaly } from '~/utils/geo'
 import { RULES } from '~/utils/rules'
 
 definePageMeta({ name: 'home' })
@@ -132,6 +136,13 @@ const { items, loading, loadingHighlights, done, error, geoEnabled, radius, refr
 
 const geo = useAppGeolocation()
 const geoError = ref<string | null>(null)
+
+// GPS outside the Italian dataset → "near me" can't find anything at any radius,
+// so the empty state says so rather than suggesting a wider radius.
+const outsideItaly = computed(() => {
+  const f = geo.fix.value
+  return geoEnabled.value && !!f && !inItaly(f)
+})
 
 // Pre-fill last search query.
 const lastQuery = useState<string>('search:lastQuery', () => '')

@@ -81,6 +81,7 @@ export const useCaptureSession = () => {
       throw new Error('cannot-publish')
     const places = usePlaces()
     const posts = usePosts()
+    const { uploadFile, createPicture } = usePictureUpload()
     const place = places.getById(session.value.selectedPlaceId!)
     const current = session.value.currentCoords!
 
@@ -89,6 +90,17 @@ export const useCaptureSession = () => {
         && distanceMeters(current, place.coordinates) <= RULES.UNLOCK_RADIUS_M
 
     const compressed = await compressImage(session.value.photoBlob!)
+
+    // Real upload (asset → URL → picture record). Throws AuthRequiredError when
+    // logged out so the confirm page can redirect to login (session is preserved).
+    const url = await uploadFile(compressed)
+    await createPicture({
+      poiId: session.value.selectedPlaceId!,
+      url,
+      caption: session.value.caption,
+      exifLat: current.lat,
+      exifLng: current.lng,
+    })
 
     const post: Post = {
       id: crypto.randomUUID(),

@@ -32,7 +32,7 @@
 
       <div v-if="capturedUrl" class="captured">
         <img :src="capturedUrl" alt="">
-        <span>La tua foto verrà aggiunta dopo l'approvazione.</span>
+        <span>La tua foto verrà caricata con la proposta.</span>
       </div>
 
       <label class="field">
@@ -131,7 +131,9 @@
 
 <script setup lang="ts">
 import type { Place } from '#shared/types/place'
+import { AuthRequiredError } from '~/composables/useEngagement'
 import { ApiError } from '~/utils/api'
+import { compressImage } from '~/utils/blob'
 import { RULES } from '~/utils/rules'
 
 definePageMeta({ name: 'capture-new' })
@@ -141,6 +143,7 @@ const ITALY_CENTER = { lat: 41.8719, lng: 12.5674 }
 const session = useCaptureSession()
 const geo = useAppGeolocation()
 const { categories, loadCategories, findDuplicate, submit } = useProposePlace()
+const { uploadFile } = usePictureUpload()
 
 const pin = ref<{ lat: number, lng: number } | null>(
   session.session.value.currentCoords ?? geo.fix.value ?? null,
@@ -191,12 +194,16 @@ async function onSubmit() {
       duplicate.value = dup
       return
     }
+    // Upload the captured photo (if any) so the new place is born with a cover.
+    let coverUrl = imageUrl.value.trim()
+    if (!coverUrl && capturedBlob.value)
+      coverUrl = await uploadFile(await compressImage(capturedBlob.value))
     const result = await submit({
       title: name.value.trim(),
       category: categoryId.value!,
       coords: pin.value!,
       descr: descr.value.trim(),
-      imageUrl: imageUrl.value.trim(),
+      imageUrl: coverUrl,
       sourceUrl: sourceUrl.value.trim(),
     })
     if (result.outcome === 'ok')
@@ -207,7 +214,10 @@ async function onSubmit() {
       error.value = 'Invio non riuscito. Riprova.'
   }
   catch (err) {
-    error.value = err instanceof ApiError ? err.message : 'Invio non riuscito'
+    if (err instanceof AuthRequiredError)
+      error.value = 'Accedi per proporre un luogo.'
+    else
+      error.value = err instanceof ApiError ? err.message : 'Invio non riuscito'
   }
   finally {
     submitting.value = false

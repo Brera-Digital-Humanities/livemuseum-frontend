@@ -82,6 +82,7 @@
 </template>
 
 <script setup lang="ts">
+import { AuthRequiredError } from '~/composables/useEngagement'
 import { RULES } from '~/utils/rules'
 
 definePageMeta({ name: 'capture-confirm' })
@@ -145,6 +146,10 @@ async function publish() {
     await navigateTo(`/capture/success?postId=${post.id}`)
   }
   catch (err) {
+    if (err instanceof AuthRequiredError) {
+      await navigateTo({ path: '/auth/login', query: { redirect: '/capture/confirm' } })
+      return
+    }
     console.error(err)
     showToast('Errore in pubblicazione')
   }

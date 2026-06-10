@@ -16,6 +16,16 @@ export interface ProfileView {
   badges: Badge[]
 }
 
+interface ProfileCacheEntry {
+  profile: ProfileView
+  photos: Photo[]
+  fetchedAt: number
+}
+
+// Short TTL: long enough to cover profile ⇄ badges navigation without a
+// refetch, short enough that fresh uploads/badges show up on the next visit.
+const PROFILE_CACHE_TTL_MS = 60_000
+
 /**
  * SCR-12 profile. The API resolves by numeric **id** (`users/{id}/profile`,
  * `users/{id}/pictures`) — there's no username→id lookup endpoint, so the route
@@ -23,6 +33,8 @@ export interface ProfileView {
  */
 export const useProfile = (id: MaybeRefOrGetter<string>) => {
   const { userId } = useAuth()
+
+  const cache = useState<Record<string, ProfileCacheEntry>>('profile:cache', () => ({}))
 
   const profile = ref<ProfileView | null>(null)
   const photos = ref<Photo[]>([])
@@ -35,6 +47,12 @@ export const useProfile = (id: MaybeRefOrGetter<string>) => {
     const uid = toValue(id)
     if (!uid)
       return
+    const cached = cache.value[uid]
+    if (cached && Date.now() - cached.fetchedAt < PROFILE_CACHE_TTL_MS) {
+      profile.value = cached.profile
+      photos.value = cached.photos
+      return
+    }
     pending.value = true
     error.value = null
     try {
@@ -44,7 +62,7 @@ export const useProfile = (id: MaybeRefOrGetter<string>) => {
         api<ApiEnvelope<ApiPicture[]>>(`/users/${uid}/pictures`).catch(() => ({ data: [] as ApiPicture[] })),
       ])
       const p = pRaw.data ?? pRaw
-      profile.value = {
+      const view: ProfileView = {
         id: String(p.id),
         username: p.username,
         avatar: p.avatar,
@@ -58,7 +76,9 @@ export const useProfile = (id: MaybeRefOrGetter<string>) => {
         badges: (p.badges ?? []).map(apiBadgeToBadge),
       }
       const viewerId = userId.value ?? undefined
+      profile.value = view
       photos.value = (picsRes.data ?? []).map(pic => pictureToPhoto(pic, undefined, viewerId))
+      cache.value[uid] = { profile: view, photos: photos.value, fetchedAt: Date.now() }
     }
     catch (err) {
       console.error('[profile] load failed', err)

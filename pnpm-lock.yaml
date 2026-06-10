@@ -80,9 +80,6 @@ importers:
       heic2any:
         specifier: ^0.0.4
         version: 0.0.4
-      idb-keyval:
-        specifier: ^6.2.5
-        version: 6.2.5
       maplibre-gl:
         specifier: ^5.24.0
         version: 5.24.0
@@ -10188,7 +10185,8 @@ snapshots:
 
   human-signals@5.0.0: {}
 
-  idb-keyval@6.2.5: {}
+  idb-keyval@6.2.5:
+    optional: true
 
   ieee754@1.2.1: {}
 

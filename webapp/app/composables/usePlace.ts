@@ -12,6 +12,10 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
   const config = useRuntimeConfig()
   const apiEnabled = computed(() => !!config.public.apiBase)
 
+  // Session cache of resolved places by slug, so pages that only need the place
+  // header (e.g. the gallery) can skip re-fetching the full view payload.
+  const cache = useState<Record<string, Place>>('place:cache', () => ({}))
+
   const place = ref<Place | null>(null)
   const photos = ref<Photo[]>([])
   const comments = ref<Comment[]>([])
@@ -35,6 +39,7 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
         if (userId.value != null)
           p.viewer = { bookmarked: !!poi.bookmarks?.users?.some(u => u.id === userId.value) }
         place.value = p
+        cache.value[s] = p
         const coords = place.value.coordinates
         const viewerId = userId.value ?? undefined
         photos.value = (poi.pictures ?? []).map(pic => pictureToPhoto(pic, coords, viewerId))
@@ -47,7 +52,9 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
         place.value = places.places.value.find(p => p.slug === s) ?? null
         photos.value = []
         comments.value = []
-        if (!place.value)
+        if (place.value)
+          cache.value[s] = place.value
+        else
           error.value = 'Luogo non trovato'
       }
     }
@@ -60,7 +67,21 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
     }
   }
 
+  // Header-only consumers (name / id / coordinates): serve from the session
+  // cache when available, avoiding a second full `pois/{slug}/view` fetch.
+  async function loadHeader() {
+    const s = toValue(slug)
+    if (!s)
+      return
+    const cached = cache.value[s]
+    if (cached) {
+      place.value = cached
+      return
+    }
+    await load()
+  }
+
   const schedaType = computed(() => place.value?.schedaType ?? null)
 
-  return { place, photos, comments, schedaType, pending, error, load }
+  return { place, photos, comments, schedaType, pending, error, load, loadHeader }
 }

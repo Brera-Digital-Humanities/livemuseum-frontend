@@ -13,7 +13,9 @@
 
     <div class="body">
       <section class="head">
-        <h1 class="title">{{ place.name }}</h1>
+        <h1 class="title">
+          {{ place.name }}
+        </h1>
         <div class="sub">
           <span class="cat"><Icon :name="categoryIcon" size="13" />{{ place.category }}</span>
           <span class="sep">·</span>
@@ -38,12 +40,18 @@
 
       <!-- Full scheda data is present; only the visual is missing. -->
       <section v-if="place.scheda?.editorialText" class="editorial">
-        <h2 class="h">Informazioni</h2>
-        <p class="text">{{ place.scheda.editorialText }}</p>
+        <h2 class="h">
+          Informazioni
+        </h2>
+        <p class="text">
+          {{ place.scheda.editorialText }}
+        </p>
       </section>
 
       <section v-if="visitRows.length" class="visit">
-        <h2 class="h">Visita</h2>
+        <h2 class="h">
+          Visita
+        </h2>
         <dl class="visit-rows">
           <div v-for="r in visitRows" :key="r.label" class="visit-row">
             <dt>{{ r.label }}</dt>
@@ -100,7 +108,13 @@ const visitRows = computed(() => {
   justify-content: center;
   gap: 10px;
   color: var(--fg-dim);
-  background: repeating-linear-gradient(45deg, var(--bg-elev-2), var(--bg-elev-2) 10px, var(--bg-elev) 10px, var(--bg-elev) 20px);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--bg-elev-2),
+    var(--bg-elev-2) 10px,
+    var(--bg-elev) 10px,
+    var(--bg-elev) 20px
+  );
 }
 .cover-label {
   text-transform: uppercase;

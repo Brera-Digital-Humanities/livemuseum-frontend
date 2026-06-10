@@ -92,12 +92,6 @@ export const useAuth = () => {
     account.value = null
   }
 
-  async function checkAvailability(username: string, email: string) {
-    return useApiClient()<Record<string, boolean>>('/users/check', {
-      query: { username, email },
-    })
-  }
-
   async function forgotPassword(email: string): Promise<void> {
     await useApiClient()('/users/password/forgot', { method: 'POST', body: { email } })
   }
@@ -120,7 +114,6 @@ export const useAuth = () => {
     login,
     register,
     logout,
-    checkAvailability,
     forgotPassword,
     resetPassword,
   }

@@ -142,8 +142,8 @@ async function publish() {
     return
   publishing.value = true
   try {
-    const post = await session.publish()
-    await navigateTo(`/capture/success?postId=${post.id}`)
+    await session.publish()
+    await navigateTo('/capture/success')
   }
   catch (err) {
     if (err instanceof AuthRequiredError) {
@@ -274,14 +274,6 @@ const privacy = computed({
   width: 100%;
   height: 56px;
   font-size: 14px;
-}
-.spin {
-  animation: spin 1s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 .fade-enter-active,
 .fade-leave-active {

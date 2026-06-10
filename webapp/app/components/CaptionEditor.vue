@@ -33,10 +33,12 @@
 </template>
 
 <script setup lang="ts">
+import { RULES } from '~/utils/rules'
+
 const caption = defineModel<string>('caption', { required: true })
 const privacy = defineModel<'public' | 'private'>('privacy', { required: true })
 
-const MAX = 500
+const MAX = RULES.CAPTION_MAX_CHARS
 const remaining = computed(() => MAX - caption.value.length)
 </script>
 

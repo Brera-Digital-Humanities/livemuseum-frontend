@@ -1,5 +1,5 @@
 import type { ApiEnvelope, ApiPoi } from '#shared/types/api'
-import type { CategoryRef, Place } from '#shared/types/place'
+import type { Place } from '#shared/types/place'
 import { poiToPlace } from '~/utils/adapters'
 import { useApiClient } from '~/utils/api'
 import { distanceMeters } from '~/utils/haversine'
@@ -20,15 +20,7 @@ export type ProposeResult
     | { outcome: 'error' }
 
 export const useProposePlace = () => {
-  const categories = useState<CategoryRef[]>('propose:categories', () => [])
-
-  async function loadCategories() {
-    if (categories.value.length)
-      return
-    const res = await useApiClient()<ApiEnvelope<CategoryRef[]>>('/pois/categories')
-      .catch(() => ({ data: [] as CategoryRef[] }))
-    categories.value = res.data ?? []
-  }
+  const { categories, load: loadCategories } = useCategories()
 
   // Dedup (RULES.NEW_PLACE_DEDUP_M): same-name record within 100 m of the pin.
   async function findDuplicate(name: string, coords: { lat: number, lng: number }): Promise<Place | null> {

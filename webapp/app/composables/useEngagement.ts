@@ -8,6 +8,16 @@ export class AuthRequiredError extends Error {
   }
 }
 
+/** Returns a getter for the current user id that throws `AuthRequiredError` for anonymous visitors. */
+export function useRequireUserId() {
+  const { userId } = useAuth()
+  return (): string => {
+    if (userId.value == null)
+      throw new AuthRequiredError()
+    return String(userId.value)
+  }
+}
+
 /**
  * Engagement writes (likes / bookmarks) — added in the 2026-06-05 API update,
  * which introduced `POST|DELETE` endpoints for picture-like, picture-bookmark,
@@ -19,14 +29,9 @@ export class AuthRequiredError extends Error {
  * locally is the cheapest correct UX).
  */
 export function useEngagement() {
-  const { userId, isLoggedIn } = useAuth()
+  const { isLoggedIn } = useAuth()
   const api = useApiClient()
-
-  function requireUserId(): string {
-    if (userId.value == null)
-      throw new AuthRequiredError()
-    return String(userId.value)
-  }
+  const requireUserId = useRequireUserId()
 
   /** Save / unsave a place (POI). `POST /bookmarks/create` · `DELETE /bookmarks/delete`. */
   async function setPlaceBookmark(placeId: string, saved: boolean): Promise<void> {

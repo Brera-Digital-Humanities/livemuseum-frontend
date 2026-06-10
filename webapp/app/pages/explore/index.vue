@@ -338,18 +338,4 @@ onBeforeUnmount(() => {
   border-color: var(--accent-fg);
   z-index: 1;
 }
-.m-pin.pin-livemuseum {
-  background: var(--accent);
-}
-.m-pin.pin-unlockable {
-  background: var(--accent);
-  border-color: var(--accent-fg);
-  width: 24px;
-  height: 24px;
-}
-.m-pin.pin-community {
-  background: transparent;
-  border-color: var(--danger);
-  border-width: 3px;
-}
 </style>

@@ -1,8 +1,15 @@
 import type { CaptureSession, GpsFix } from '#shared/types/capture'
-import type { Post } from '#shared/types/post'
 import { compressImage } from '~/utils/blob'
 import { distanceMeters } from '~/utils/haversine'
 import { RULES } from '~/utils/rules'
+
+/** Snapshot of the last successful publish, consumed by /capture/success. */
+export interface PublishedCapture {
+  placeId: string
+  placeName: string | null
+  isFirstPhoto: boolean
+  photoBlob: Blob
+}
 
 function emptySession(): CaptureSession {
   return {
@@ -18,6 +25,7 @@ function emptySession(): CaptureSession {
 
 export const useCaptureSession = () => {
   const session = useState<CaptureSession>('capture:session', () => emptySession())
+  const lastPublished = useState<PublishedCapture | null>('capture:lastPublished', () => null)
 
   function initFromCamera(blob: Blob, fix: GpsFix) {
     session.value = {
@@ -76,11 +84,10 @@ export const useCaptureSession = () => {
 
   const pinIsWithinRadius = computed(() => pinDistanceFromOrigin.value <= RULES.PIN_DRAG_MAX_M)
 
-  async function publish(): Promise<Post> {
+  async function publish(): Promise<void> {
     if (!canPublish.value)
       throw new Error('cannot-publish')
     const places = usePlaces()
-    const posts = usePosts()
     const { uploadFile, createPicture } = usePictureUpload()
     const place = places.getById(session.value.selectedPlaceId!)
     const current = session.value.currentCoords!
@@ -102,23 +109,19 @@ export const useCaptureSession = () => {
       exifLng: current.lng,
     })
 
-    const post: Post = {
-      id: crypto.randomUUID(),
+    // The API is the source of truth; this snapshot only feeds the success screen.
+    lastPublished.value = {
       placeId: session.value.selectedPlaceId!,
-      exifGps: current,
-      caption: session.value.caption,
-      privacy: session.value.privacy,
-      createdAt: new Date().toISOString(),
+      placeName: place?.name ?? null,
       isFirstPhoto,
+      photoBlob: compressed,
     }
-
-    await posts.add(post, compressed)
     reset()
-    return post
   }
 
   return {
     session,
+    lastPublished,
     canPublish,
     pinDistanceFromOrigin,
     pinIsWithinRadius,

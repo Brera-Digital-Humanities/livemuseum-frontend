@@ -48,10 +48,10 @@
         </p>
 
         <div class="actions">
-          <button :class="{ active: photo.viewer?.liked }" type="button" @click="toggleLike">
+          <button :class="{ active: photo.viewer?.liked }" type="button" @click="photo && toggleLike(photo)">
             <Icon name="lucide:heart" size="18" />{{ compactNumber(photo.likes ?? 0) }}
           </button>
-          <button :class="{ active: photo.viewer?.bookmarked }" type="button" @click="toggleBookmark">
+          <button :class="{ active: photo.viewer?.bookmarked }" type="button" @click="photo && toggleBookmark(photo)">
             <Icon :name="photo.viewer?.bookmarked ? 'lucide:bookmark-check' : 'lucide:bookmark'" size="18" />Salva
           </button>
         </div>
@@ -80,56 +80,13 @@ const id = computed(() => String(route.params.id))
 const { photo, comments, placeSlug, placeName, pending, error, load } = usePhoto(id)
 watch(id, () => load(), { immediate: true })
 
-const { isLoggedIn, setPhotoLike, setPhotoBookmark } = useEngagement()
-
 const toast = ref<string | null>(null)
 function showToast(msg: string) {
   toast.value = msg
   setTimeout(() => (toast.value = null), 2200)
 }
 
-function requireAuth(): boolean {
-  if (isLoggedIn.value)
-    return true
-  navigateTo({ path: '/auth/login', query: { redirect: route.fullPath } })
-  return false
-}
-
-async function toggleLike() {
-  if (!photo.value || !requireAuth())
-    return
-  const p = photo.value
-  const v = (p.viewer ??= {})
-  const next = !v.liked
-  v.liked = next
-  p.likes = Math.max(0, (p.likes ?? 0) + (next ? 1 : -1))
-  try {
-    await setPhotoLike(p.id, next)
-  }
-  catch {
-    v.liked = !next
-    p.likes = Math.max(0, (p.likes ?? 0) + (next ? -1 : 1))
-    showToast('Operazione non riuscita, riprova')
-  }
-}
-
-async function toggleBookmark() {
-  if (!photo.value || !requireAuth())
-    return
-  const p = photo.value
-  const v = (p.viewer ??= {})
-  const next = !v.bookmarked
-  v.bookmarked = next
-  p.bookmarks = Math.max(0, (p.bookmarks ?? 0) + (next ? 1 : -1))
-  try {
-    await setPhotoBookmark(p.id, next)
-  }
-  catch {
-    v.bookmarked = !next
-    p.bookmarks = Math.max(0, (p.bookmarks ?? 0) + (next ? -1 : 1))
-    showToast('Operazione non riuscita, riprova')
-  }
-}
+const { toggleLike, toggleBookmark } = usePhotoEngagement(showToast)
 
 function goBack() {
   if (import.meta.client && window.history.length > 1)
@@ -246,25 +203,6 @@ function goBack() {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-.spinner {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--line);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
 }
 .toast {
   position: fixed;

@@ -11,12 +11,12 @@
       <img v-if="photoUrl" :src="photoUrl" alt="">
     </div>
 
-    <p v-if="place" class="place">
-      a {{ place.name }}
+    <p v-if="published?.placeName" class="place">
+      a {{ published.placeName }}
     </p>
 
-    <p v-if="post?.isFirstPhoto && place" class="unlock">
-      Hai sbloccato <strong>{{ place.name }}</strong>!
+    <p v-if="published?.isFirstPhoto && published.placeName" class="unlock">
+      Hai sbloccato <strong>{{ published.placeName }}</strong>!
     </p>
 
     <div class="ctas">
@@ -43,22 +43,16 @@
 <script setup lang="ts">
 definePageMeta({ name: 'capture-success' })
 
-const route = useRoute()
-const postId = computed(() => String(route.query.postId ?? ''))
+// publish() leaves a snapshot of what was just published; nothing is persisted
+// locally (the API is the source of truth). Direct visits fall back to home.
+const { lastPublished: published } = useCaptureSession()
 
-const { getById, getPhoto } = usePosts()
-const { getById: getPlace } = usePlaces()
+if (!published.value) {
+  await navigateTo('/')
+}
 
-const post = computed(() => getById(postId.value))
-const place = computed(() => post.value ? getPlace(post.value.placeId) : null)
-
-const blob = ref<Blob | null>(null)
+const blob = computed(() => published.value?.photoBlob ?? null)
 const photoUrl = useObjectUrl(blob)
-
-onMounted(async () => {
-  if (postId.value)
-    blob.value = await getPhoto(postId.value)
-})
 </script>
 
 <style scoped>

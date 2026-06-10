@@ -141,8 +141,9 @@ const route = useRoute()
 const auth = useAuth()
 const slug = computed(() => String(route.params.slug))
 
-// usePlace gives the place header; usePlacePhotos owns the real photo list.
-const { place, load: loadPlace } = usePlace(slug)
+// usePlace gives the place header (cache-first, no full view re-fetch);
+// usePlacePhotos owns the real photo list.
+const { place, loadHeader: loadPlace } = usePlace(slug)
 const { photos, total, hasMore, pending, error, load: loadPhotos, loadMore, setSort }
   = usePlacePhotos(slug, () => place.value?.coordinates, () => place.value?.id)
 
@@ -167,48 +168,7 @@ const loginLink = computed(() => ({ path: '/auth/login', query: { redirect: rout
 
 const selected = ref<Photo | null>(null)
 
-const { isLoggedIn, setPhotoLike, setPhotoBookmark } = useEngagement()
-
-function requireAuth(): boolean {
-  if (isLoggedIn.value)
-    return true
-  navigateTo(loginLink.value)
-  return false
-}
-
-async function toggleLike(photo: Photo) {
-  if (!requireAuth())
-    return
-  const v = (photo.viewer ??= {})
-  const next = !v.liked
-  v.liked = next
-  photo.likes = Math.max(0, (photo.likes ?? 0) + (next ? 1 : -1))
-  try {
-    await setPhotoLike(photo.id, next)
-  }
-  catch {
-    v.liked = !next
-    photo.likes = Math.max(0, (photo.likes ?? 0) + (next ? -1 : 1))
-    stub('Operazione non riuscita, riprova')
-  }
-}
-
-async function toggleBookmark(photo: Photo) {
-  if (!requireAuth())
-    return
-  const v = (photo.viewer ??= {})
-  const next = !v.bookmarked
-  v.bookmarked = next
-  photo.bookmarks = Math.max(0, (photo.bookmarks ?? 0) + (next ? 1 : -1))
-  try {
-    await setPhotoBookmark(photo.id, next)
-  }
-  catch {
-    v.bookmarked = !next
-    photo.bookmarks = Math.max(0, (photo.bookmarks ?? 0) + (next ? -1 : 1))
-    stub('Operazione non riuscita, riprova')
-  }
-}
+const { toggleLike, toggleBookmark } = usePhotoEngagement(stub)
 
 const toast = ref<string | null>(null)
 function stub(msg: string) {
@@ -433,25 +393,6 @@ useIntersectionObserver(sentinel, ([entry]) => {
 .detail-actions button.active {
   border-color: var(--accent);
   color: var(--accent);
-}
-.spinner {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--line);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
 }
 .toast {
   position: fixed;

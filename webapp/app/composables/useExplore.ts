@@ -1,5 +1,5 @@
 import type { ApiEnvelope, ApiPoi } from '#shared/types/api'
-import type { CategoryRef, Place } from '#shared/types/place'
+import type { Place } from '#shared/types/place'
 import { poiToPlace } from '~/utils/adapters'
 import { poisApiKeyHeader, useApiClient } from '~/utils/api'
 import { distanceMeters } from '~/utils/haversine'
@@ -45,7 +45,7 @@ function isOpenNow(place: Place, now = new Date()): boolean {
 export const useExplore = () => {
   const filters = useState<ExploreFilters>('explore:filters', defaultFilters)
   const places = useState<Place[]>('explore:places', () => [])
-  const categories = useState<CategoryRef[]>('explore:categories', () => [])
+  const { categories, load: loadCategories } = useCategories()
   // Which dataset is in `places`: 'all' (paginated full list) or `q:<term>`
   // (search results). null = nothing loaded yet.
   const loadedKey = useState<string | null>('explore:loadedKey', () => null)
@@ -92,12 +92,8 @@ export const useExplore = () => {
             query: { page: 1, per_page: EXPLORE_PER_PAGE, ...filterQuery },
             timeout: 12000,
           })
-      const [poisRes, catsRes] = await Promise.all([
-        poisReq,
-        api<ApiEnvelope<CategoryRef[]>>('/pois/categories').catch(() => ({ data: [] as CategoryRef[] })),
-      ])
+      const [poisRes] = await Promise.all([poisReq, loadCategories()])
       places.value = (poisRes.data ?? []).map(poiToPlace)
-      categories.value = catsRes.data ?? []
       loadedKey.value = key
     }
     catch (err) {

@@ -68,3 +68,31 @@ a {
   z-index: 9999;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
 }
+
+/* Loading indicators: .spinner is a standalone ring, .spin rotates an icon. */
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .spin {
+    animation: none;
+  }
+}

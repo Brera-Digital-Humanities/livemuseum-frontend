@@ -1,4 +1,3 @@
-import { AuthRequiredError } from '~/composables/useEngagement'
 import { useApiClient } from '~/utils/api'
 
 interface UploadResponse {
@@ -14,14 +13,8 @@ interface UploadResponse {
  * compression strips file EXIF, so the place coords are passed explicitly to create.
  */
 export const usePictureUpload = () => {
-  const { userId } = useAuth()
   const api = useApiClient()
-
-  function requireUserId(): string {
-    if (userId.value == null)
-      throw new AuthRequiredError()
-    return String(userId.value)
-  }
+  const requireUserId = useRequireUserId()
 
   /** Upload a file → its public URL. `POST /pictures/upload` (multipart, field `picture`). */
   async function uploadFile(file: Blob): Promise<string> {

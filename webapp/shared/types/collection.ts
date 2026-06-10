@@ -9,10 +9,3 @@ export interface Collection {
     | { kind: 'itinerary', itineraryId: string }
   >
 }
-
-export interface Itinerary {
-  id: string
-  name: string
-  ownerUsername: string
-  stops: Array<{ placeId: string, order: number }>
-}

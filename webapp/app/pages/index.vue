@@ -386,41 +386,7 @@ useIntersectionObserver(
   color: var(--fg-mute);
   font-size: 13px;
 }
-.spinner {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--line);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
-}
 .sentinel {
   height: 1px;
-}
-.fab {
-  position: fixed;
-  right: 20px;
-  bottom: max(24px, env(safe-area-inset-bottom));
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-fg);
-  display: grid;
-  place-items: center;
-  text-decoration: none;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-  z-index: 10;
 }
 </style>

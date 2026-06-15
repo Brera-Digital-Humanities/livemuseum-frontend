@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
   const provinces = await assets.getItem<Location<'provincia'>[]>('italy_provinces.json')
   const regions = await assets.getItem<Location<'regione'>[]>('italy_regions.json')
 
-  const searchDataset = (dataset: Location<any>[] | null, fieldName: string) => {
+  const searchDataset = (dataset: Array<Location<any>> | null, fieldName: string) => {
     if (!dataset)
       return undefined
 

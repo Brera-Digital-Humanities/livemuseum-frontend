@@ -10,7 +10,7 @@
     </main>
     <main v-else id="search-wrapper">
       <AppBlock
-        v-if="records?.meta.filters.types.length"
+        v-if="records?.meta.filters.categories.length"
         divider
         inline
         class="app-padding"
@@ -21,9 +21,9 @@
           </h2>
         </template>
 
-        <div class="types">
+        <div class="categories">
           <UiToggle
-            v-for="type in records.meta.filters.types"
+            v-for="type in records.meta.filters.categories"
             :key="type"
             :model-value="type === activeType"
             size="xl"
@@ -171,7 +171,7 @@ header {
   gap: 10px;
 }
 
-.types,
+.categories,
 .services {
   display: flex;
   flex-wrap: wrap;

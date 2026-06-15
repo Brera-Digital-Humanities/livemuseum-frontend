@@ -1,11 +1,20 @@
 import type { DatabaseRecord } from '#shared/types'
+import type { Location } from '#shared/types/location'
 
 export default defineEventHandler(async (event) => {
   const { location, ...query } = getQuery(event)
 
   let requestedLocation
-  if (location)
-    requestedLocation = await $fetch(`/api/geolocate/${String(location)}`)
+  if (location) {
+    requestedLocation = await $fetch<Location<any>>(`/api/geolocate/${String(location)}`).then((res) => {
+      if ('comune' in res)
+        return { city: res.comune }
+      if ('provincia' in res)
+        return { province: res.provincia }
+      if ('regione' in res)
+        return { region: res.regione }
+    })
+  }
 
   const response = await api<{
     data: DatabaseRecord[]
@@ -16,15 +25,15 @@ export default defineEventHandler(async (event) => {
       last_page: number
       has_more: boolean
       filters: {
-        types: string[]
+        categories: string[]
         services: string[]
       }
     }
   }>('/pois/search', {
     query: {
       ...query,
-      location,
-    }
+      ...requestedLocation,
+    },
   })
   return response
 })

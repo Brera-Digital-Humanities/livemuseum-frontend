@@ -5,7 +5,7 @@
     </header>
     <main>
       <!-- <AppBlock
-        v-if="data?.types.length"
+        v-if="data?.categories.length"
         divider
         inline
         class="app-padding"
@@ -16,9 +16,9 @@
           </h2>
         </template>
 
-        <div class="types">
+        <div class="categories">
           <UiButton
-            v-for="{ label, amount }, key in data.types"
+            v-for="{ label, amount }, key in data.categories"
             :key
             :to="{ path: '/schede', query: { type: label } }"
             size="xl"
@@ -115,7 +115,7 @@ header {
   padding-top: 64px;
 }
 
-.types,
+.categories,
 .services {
   display: flex;
   flex-wrap: wrap;

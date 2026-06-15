@@ -19,10 +19,9 @@
           as="li"
           size="lg"
           variant="secondary"
+          :label="`Cerca “${searchInput.trim()}”`"
           @click="onSubmit"
-        >
-          Cerca “{{ searchInput.trim() }}”
-        </UiButton>
+        />
       </ul>
       <template v-if="data.length">
         <h6 class="text-small">
@@ -31,14 +30,13 @@
         <ul>
           <UiButton
             v-for="item in data"
-            :key="item.value"
+            :key="item.type === 'province' ? (item as any).sigla : item.value"
             as="li"
             size="lg"
             variant="secondary"
+            :label="item.type === 'province' ? `Provincia di ${item.value}` : item.value"
             @click="onGeolocalize(item)"
-          >
-            {{ item.type === 'province' ? `Provincia di ${item.value}` : item.value }}
-          </UiButton>
+          />
         </ul>
       </template>
     </UiPopover>
@@ -66,7 +64,7 @@ const route = useRoute()
 const searchInput = ref<string>()
 
 const debouncedQuery = refDebounced(searchInput, 400)
-const { data } = await useFetch('/api/geolocate', {
+const { data } = await useFetch<Array<{ type: 'region' | 'province' | 'city', value: string }>>('/api/geolocate', {
   query: { q: debouncedQuery },
   default: () => [],
   server: false,

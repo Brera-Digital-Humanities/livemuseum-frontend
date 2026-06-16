@@ -7,6 +7,7 @@
           size="xl"
           variant="primary"
           placeholder="Search…"
+          @keyup.enter="onSubmit"
         >
           <template v-if="!!searchInput?.trim()" #trailing>
             <UiButton icon="cross" variant="ghost" @click="reset()" />

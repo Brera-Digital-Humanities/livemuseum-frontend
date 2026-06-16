@@ -23,12 +23,12 @@
 
         <div class="categories">
           <UiToggle
-            v-for="type in records.meta.filters.categories"
-            :key="type"
-            :model-value="type === activeType"
+            v-for="category in records.meta.filters.categories"
+            :key="category"
+            :model-value="category === activeCategory"
             size="xl"
-            :label="type"
-            @click="toggleType(type)"
+            :label="category"
+            @click="toggleCategory(category)"
           />
         </div>
       </AppBlock>
@@ -93,7 +93,7 @@
 <script setup lang="ts">
 const route = useRoute('schede')
 const q = computed(() => route.query.q ? String(route.query.q) : undefined)
-const activeType = computed(() => route.query.type ? String(route.query.type) : undefined)
+const activeCategory = computed(() => route.query.category ? String(route.query.category) : undefined)
 const activeServices = computed(() => {
   if (!route.query.services)
     return []
@@ -110,17 +110,17 @@ const { data: records, pending } = useFetch('/api/search', {
     per_page: itemsPerPage,
     page,
     q,
-    type: activeType,
+    category: activeCategory,
     services: activeServices,
     location: activeLocation,
   },
 })
 
-function toggleType(value: string) {
+function toggleCategory(value: string) {
   navigateTo({
     query: {
       ...route.query,
-      type: value === activeType.value ? undefined : value,
+      category: value === activeCategory.value ? undefined : value,
       page: undefined,
     },
   })

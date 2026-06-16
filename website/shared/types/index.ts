@@ -23,6 +23,13 @@ export interface Picture {
   // bookmarks
 }
 
+export interface Category {
+  id: number
+  name_en: string
+  name_it: string
+  count: number
+}
+
 export interface DatabaseRecord {
   id: number
   id_opendata?: string

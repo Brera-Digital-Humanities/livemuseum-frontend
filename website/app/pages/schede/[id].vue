@@ -26,6 +26,7 @@
           :zoom="14"
           :marker="[pageData.lng, pageData.lat]"
         />
+        <dl v-else style="height: 8px" />
         <dl class="record__info">
           <RecordItem v-if="pageData.services?.length" label="Servizi">
             <UiBadge

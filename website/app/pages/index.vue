@@ -4,7 +4,7 @@
       <AppSearch />
     </header>
     <main>
-      <!-- <AppBlock
+      <AppBlock
         v-if="data?.categories.length"
         divider
         inline
@@ -18,12 +18,12 @@
 
         <div class="categories">
           <UiButton
-            v-for="{ label, amount }, key in data.categories"
+            v-for="{ name_it, count }, key in data.categories"
             :key
-            :to="{ path: '/schede', query: { type: label } }"
+            :to="{ path: '/schede', query: { category: name_it } }"
             size="xl"
           >
-            <span class="truncate"> {{ label }} </span> <sup>({{ amount }})</sup>
+            <span class="truncate"> {{ name_it }} </span> <sup>({{ count }})</sup>
           </UiButton>
         </div>
       </AppBlock>
@@ -40,7 +40,7 @@
         </template>
         <div class="services">
           <UiButton
-            v-for="{ label, amount }, key in data.services"
+            v-for="label, key in data.services"
             :key
             :to="{ path: '/schede', query: { services: [label] } }"
             size="sm"
@@ -48,10 +48,10 @@
             padded
             variant="outline"
           >
-            <span class="truncate"> {{ label }} </span> <sup>({{ amount }})</sup>
+            <span class="truncate"> {{ label }} </span> <!-- <sup>({{ amount }})</sup> -->
           </UiButton>
         </div>
-      </AppBlock> -->
+      </AppBlock>
       <!-- <AppBlock divider class="app-padding">
       <template #header>
         <h2 class="text-small uppercase">
@@ -65,16 +65,16 @@
             Database
           </h2>
         </template>
-        <!-- <div v-if="data?.numbers" class="numbers">
+        <div v-if="data?.numbers" class="numbers">
           <CardNumber
             v-for="[label, value] in Object.entries<number>(data.numbers)"
             :key="label"
             :label
             :value
           />
-        </div> -->
+        </div>
       </AppBlock>
-      <AppBlock divider class="app-padding" style="overflow: hidden;">
+      <!-- <AppBlock divider class="app-padding" style="overflow: hidden;">
         <template #header>
           <h2 class="text-small uppercase">
             Ultimi aggiornamenti
@@ -91,19 +91,19 @@
             <h2 class="title" v-html="title" />
           </CardUpdate>
         </GalleryOverflow>
-      </AppBlock>
+      </AppBlock> -->
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-// const { data } = await useFetch('/api/homepage')
+const { data } = await useFetch('/api/homepage')
 
-const updates = ref([
+/* const updates = ref([
   { id: 'Villa-Monastero-un-complesso-eclettico-sul-lago-di-Como', title: 'Villa Monastero: un complesso eclettico sul lago di Como', labels: ['Varenna', 'Lecco', 'Lombardia'] },
   { id: 'la-cattedrale di parma-tra storia-cultura-e-capolavori-artistici', title: 'La Cattedrale di Parma: tra storia, cultura e capolavori artistici', labels: ['Parma', 'Reggio Emilia'] },
   { id: 'un-luogo-dello-spirito-il-memoriale-brion-di-carlo-scarpa', title: 'Un luogo dello spirito: il Memoriale Brion di Carlo Scarpa', labels: ['San Vito di Altivole', 'Treviso', 'Veneto'] },
-])
+]) */
 </script>
 
 <style lang="postcss" scoped>

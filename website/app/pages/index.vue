@@ -52,13 +52,14 @@
           </UiButton>
         </div>
       </AppBlock>
-      <!-- <AppBlock divider class="app-padding">
-      <template #header>
-        <h2 class="text-small uppercase">
-          Località
-        </h2>
-      </template>
-    </AppBlock> -->
+      <AppBlock divider class="app-padding">
+        <template #header>
+          <h2 class="text-small uppercase">
+            Località
+          </h2>
+        </template>
+        <SearchMap :center="[12.4964, 41.9028]" :zoom="14" />
+      </AppBlock>
       <AppBlock divider inline class="app-padding">
         <template #header>
           <h2 class="text-small uppercase">

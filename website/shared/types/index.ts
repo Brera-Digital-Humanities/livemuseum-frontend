@@ -75,3 +75,9 @@ export interface DatabaseRecord {
   // comments:
   // bookmarks:
 }
+
+export interface DatabasePin {
+  id: number
+  lat?: number | null
+  lng?: number | null
+}

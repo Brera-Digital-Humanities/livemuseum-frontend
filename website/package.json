@@ -16,22 +16,13 @@
     "@livemuseum/ui": "workspace:^",
     "@nuxt/a11y": "alpha",
     "@nuxt/fonts": "^0.14.0",
-<<<<<<< Updated upstream
-    "@nuxt/icon": "^2.2.3",
-=======
->>>>>>> Stashed changes
     "@nuxtjs/seo": "^5.3.0",
     "@vueuse/core": "^14.3.0",
     "embla-carousel-vue": "next",
     "embla-carousel-wheel-gestures": "next",
     "maplibre-gl": "^5.24.0",
-<<<<<<< Updated upstream
-    "nuxt": "^4.4.8",
-    "reka-ui": "^2.9.10",
-=======
     "nuxt": "4.4.8",
     "reka-ui": "^2.10.0",
->>>>>>> Stashed changes
     "three": "^0.184.0",
     "vue": "^3.5.38",
     "vue-router": "^5.1.0"

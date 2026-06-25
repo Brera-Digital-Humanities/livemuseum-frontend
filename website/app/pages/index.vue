@@ -58,7 +58,7 @@
             Località
           </h2>
         </template>
-        <SearchMap :center="[12.4964, 41.9028]" :zoom="14" />
+        <SearchMap :center="[12.4964, 41.9028]" :zoom="5" />
       </AppBlock>
       <AppBlock divider inline class="app-padding">
         <template #header>

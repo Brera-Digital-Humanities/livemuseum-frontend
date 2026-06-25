@@ -54,6 +54,108 @@ onMounted(async () => {
     }
 
     map.value.on('load', () => {
+      const theme = {
+        land: '#ece2d7', // --bg-color
+        water: '#ffeaf3', // --accent-2
+        waterText: '#86355a', // --accent-9
+        park: '#ece2d7', // --gray-2
+        residential: '#fcfcfc', // --gray-1
+        buildings: '#cecece', // --gray-3
+
+        // Roads
+        roadCasing: '#cecece', // --gray-3
+        roadInner: '#fcfcfc', // --gray-1
+        roadMinor: '#e8e8e8', // --gray-2
+
+        // Typography & Labels
+        textPrimary: '#111111', // --gray-12
+        textMuted: '#646464', // --gray-8
+        boundaries: '#b3b3b3', // --gray-5
+      }
+
+      const setLayerColor = (layerId, property, colorValue) => {
+        if (map.value.getLayer(layerId)) {
+          map.value.setPaintProperty(layerId, property, colorValue)
+        }
+      }
+
+      // Base Landscapes
+      setLayerColor('background', 'background-color', theme.land)
+      setLayerColor('road_area_pier', 'fill-color', theme.land)
+      setLayerColor('road_pier', 'line-color', theme.land)
+      setLayerColor('park', 'fill-color', theme.park)
+      setLayerColor('landuse_residential', 'fill-color', theme.residential)
+      setLayerColor('building', 'fill-color', theme.buildings)
+      setLayerColor('landcover_ice_shelf', 'fill-color', theme.land)
+      setLayerColor('landcover_glacier', 'fill-color', theme.land)
+      setLayerColor('landcover_wood', 'fill-color', theme.park)
+
+      // Water Framework
+      setLayerColor('water', 'fill-color', theme.water)
+      setLayerColor('waterway', 'line-color', theme.water)
+
+      // Highways and Streets
+      setLayerColor('highway_minor', 'line-color', theme.roadMinor)
+      setLayerColor('highway_path', 'line-color', theme.roadMinor)
+      setLayerColor('highway_major_subtle', 'line-color', theme.roadMinor)
+
+      setLayerColor('highway_major_casing', 'line-color', theme.roadCasing)
+      setLayerColor('highway_major_inner', 'line-color', theme.roadInner)
+      setLayerColor('highway_motorway_casing', 'line-color', theme.roadCasing)
+      setLayerColor('highway_motorway_subtle', 'line-color', theme.roadCasing)
+      setLayerColor('tunnel_motorway_casing', 'line-color', theme.roadCasing)
+      setLayerColor('tunnel_motorway_inner', 'line-color', theme.roadInner)
+      setLayerColor('highway_motorway_bridge_casing', 'line-color', theme.roadCasing)
+
+      // Override the expression on the motorway inner to be a clean solid matching color
+      setLayerColor('highway_motorway_inner', 'line-color', theme.roadInner)
+      setLayerColor('highway_motorway_bridge_inner', 'line-color', theme.roadInner)
+
+      // Railways & Transit
+      setLayerColor('railway', 'line-color', theme.roadCasing)
+      setLayerColor('railway_transit', 'line-color', theme.roadCasing)
+      setLayerColor('railway_service', 'line-color', theme.roadCasing)
+      setLayerColor('aeroway-taxiway', 'line-color', theme.roadMinor)
+      setLayerColor('aeroway-runway-casing', 'line-color', theme.roadCasing)
+      setLayerColor('aeroway-area', 'fill-color', theme.roadInner)
+      setLayerColor('aeroway-runway', 'line-color', theme.roadInner)
+
+      // Boundaries
+      setLayerColor('boundary_2', 'line-color', theme.boundaries)
+      setLayerColor('boundary_3', 'line-color', theme.boundaries)
+      setLayerColor('boundary_disputed', 'line-color', theme.boundaries)
+
+      // Labels & Typography Text Colors
+      setLayerColor('label_country_1', 'text-color', theme.textPrimary)
+      setLayerColor('label_country_2', 'text-color', theme.textPrimary)
+      setLayerColor('label_country_3', 'text-color', theme.textPrimary)
+      setLayerColor('label_city_capital', 'text-color', theme.textPrimary)
+      setLayerColor('label_city', 'text-color', theme.textPrimary)
+      setLayerColor('label_town', 'text-color', theme.textPrimary)
+      setLayerColor('label_village', 'text-color', theme.textPrimary)
+
+      setLayerColor('label_state', 'text-color', theme.textMuted)
+      setLayerColor('label_other', 'text-color', theme.textMuted)
+      setLayerColor('airport', 'text-color', theme.textMuted)
+      setLayerColor('highway-name-major', 'text-color', theme.textMuted)
+      setLayerColor('highway-name-minor', 'text-color', theme.textMuted)
+      setLayerColor('highway-name-path', 'text-color', theme.textMuted)
+      setLayerColor('waterway_line_label', 'text-color', theme.textMuted)
+
+      // Specific pop accent for water bodies text to keep contrast high
+      setLayerColor('water_name_point_label', 'text-color', theme.waterText)
+      setLayerColor('water_name_line_label', 'text-color', theme.waterText)
+
+      const layers = map.value.getStyle().layers
+
+      const firstLabelLayer = layers.find(layer =>
+        layer.type === 'symbol'
+        && layer.layout
+        && layer.layout['text-field'],
+      )
+
+      const beforeId = firstLabelLayer ? firstLabelLayer.id : undefined
+
       map.value.addSource('pois', {
         type: 'geojson',
         data: geojsonSourceData,
@@ -64,12 +166,12 @@ onMounted(async () => {
         type: 'circle',
         source: 'pois',
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 1, 20, 10],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 1, 20, 13],
           'circle-color': '#e35b97',
           'circle-opacity': 0.6,
           'circle-stroke-width': 0,
         },
-      })
+      }, beforeId)
 
       const popup = new maplibre.Popup({
         closeButton: true,

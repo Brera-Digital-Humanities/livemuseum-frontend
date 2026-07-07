@@ -1,14 +1,19 @@
+const site = {
+  name: 'Livemuseum',
+  description: '',
+}
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  extends: [
-    ['../ui', { meta: { name: 'ui' } }],
-  ],
-  modules: [
-    '@nuxt/a11y',
-    '@nuxt/fonts',
-    '@nuxtjs/seo',
-  ],
+  extends: [['../ui', { meta: { name: 'ui' } }]],
+  modules: ['@nuxt/a11y', '@nuxt/fonts', '@nuxtjs/seo'],
   app: {
+    head: {
+      templateParams: {
+        siteName: site.name,
+        separator: '|',
+      },
+    },
     pageTransition: { name: 'fade', mode: 'out-in' },
     rootAttrs: { id: 'app' },
   },
@@ -18,10 +23,19 @@ export default defineNuxtConfig({
     './app/assets/styles/prose.css',
     './app/assets/styles/app.css',
   ],
+  site: {
+    url: process.env.NUXT_SITE_URL || 'http://localhost:3000',
+    name: site.name,
+    description: site.description,
+    defaultLocale: 'en',
+  },
+  appConfig: {
+    site,
+  },
   experimental: {
     typedPages: true,
   },
-  compatibilityDate: '2026-05-01',
+  compatibilityDate: '2026-07-01',
   fonts: {
     defaults: {
       weights: [400, 500, 600],
@@ -30,14 +44,10 @@ export default defineNuxtConfig({
         'latin',
       ],
     },
-    families: [
-      { name: 'Instrument Sans', provider: 'bunny' },
-    ],
+    families: [{ name: 'Instrument Sans', provider: 'bunny' }],
   },
   icon: {
-    customCollections: [
-      { prefix: 'app', dir: './app/assets/icons' },
-    ],
+    customCollections: [{ prefix: 'app', dir: './app/assets/icons' }],
   },
   linkChecker: {
     enabled: false,

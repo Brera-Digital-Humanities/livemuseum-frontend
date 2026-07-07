@@ -148,6 +148,10 @@ watch(page, () => {
     })
   }
 })
+
+useHead({
+  title: 'Risultati ricerca',
+})
 </script>
 
 <style lang="postcss" scoped>

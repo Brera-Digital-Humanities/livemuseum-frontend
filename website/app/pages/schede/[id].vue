@@ -177,6 +177,10 @@ function smoothScrollTo(id: string) {
     behavior: 'smooth',
   })
 }
+
+useHead({
+  title: pageData.value?.title,
+})
 </script>
 
 <style lang="postcss" scoped>

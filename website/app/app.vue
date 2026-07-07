@@ -10,9 +10,9 @@
 
 <script setup lang="ts">
 useHead({
-  title: 'Livemuseum',
+  titleTemplate: title => title ? `${title} %separator Livemuseum` : '%siteName',
   htmlAttrs: {
-    lang: 'en',
+    lang: 'it',
   },
 })
 </script>

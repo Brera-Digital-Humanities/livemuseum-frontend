@@ -23,6 +23,12 @@
         </div>
       </div>
 
+      <div id="pnrr__container">
+        <img src="/images/IT_Finanziato_dall_Unione_europea_RGB_WHITE.png" alt="Emblema dell’Unione Europea">
+        <img src="/images/MIT_marchio esteso bianco.png" alt="Marchio del MIT">
+        <img src="/images/italia-domani-tracciato.png" alt="Logo di ItaliaDomani">
+      </div>
+
       <div class="search-row">
         <form class="search" @submit.prevent="onSearch">
           <Icon name="lucide:search" size="18" class="search-icon" />
@@ -252,6 +258,21 @@ useIntersectionObserver(
   border-radius: 50%;
   background: var(--bg-elev);
   color: var(--fg-mute);
+}
+#pnrr__container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  width: 100%;
+  max-width: 480px;
+  margin-bottom: 32px;
+
+  img {
+    width: 100%;
+    height: auto;
+    max-width: 25%;
+  }
 }
 .search-row {
   display: flex;

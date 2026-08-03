@@ -1,7 +1,13 @@
 <template>
   <div style="background-color: var(--bg-color);">
     <header>
-      <AppSearch />
+      <AppSearch>
+        <div id="pnrr__container">
+          <img src="/images/IT_Finanziato_dall_Unione_europea_RGB_BLACK.png" alt="Emblema dell’Unione Europea">
+          <img src="/images/MIT_marchio esteso nero.png" alt="Marchio del MIT">
+          <img src="/images/italia-domani-tracciato.png" alt="Logo di ItaliaDomani">
+        </div>
+      </AppSearch>
     </header>
     <main>
       <AppBlock
@@ -109,11 +115,35 @@ const { data } = await useFetch('/api/homepage')
 
 <style lang="postcss" scoped>
 header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 85vh;
   padding-top: 64px;
+
+  #pnrr__container {
+    position: absolute;
+    inset-inline: 0;
+    @supports not (inset-inline: 0) {
+      left: 0;
+      right: 0;
+    }
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--app-gap);
+    width: 100%;
+    max-width: 480px;
+    padding: var(--app-gap) var(--app-padding);
+    mix-blend-mode: multiply;
+
+    img {
+      width: 100%;
+      height: auto;
+    }
+  }
 }
 
 .categories,

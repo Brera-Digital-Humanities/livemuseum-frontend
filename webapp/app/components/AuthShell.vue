@@ -5,9 +5,15 @@
     </NuxtLink>
     <div class="card">
       <header class="head">
-        <h1 class="brand">livemuseum</h1>
-        <h2 class="title">{{ title }}</h2>
-        <p v-if="subtitle" class="sub">{{ subtitle }}</p>
+        <h1 class="brand">
+          livemuseum
+        </h1>
+        <h2 class="title">
+          {{ title }}
+        </h2>
+        <p v-if="subtitle" class="sub">
+          {{ subtitle }}
+        </p>
       </header>
       <slot />
     </div>

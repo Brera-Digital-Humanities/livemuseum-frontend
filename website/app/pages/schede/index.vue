@@ -10,7 +10,7 @@
     </main>
     <main v-else id="search-wrapper">
       <AppBlock
-        v-if="records?.meta.filters.categories.length"
+        v-if="records?.meta.filters?.categories.length"
         divider
         inline
         class="app-padding"
@@ -33,7 +33,7 @@
         </div>
       </AppBlock>
       <AppBlock
-        v-if="records?.meta.filters.services.length"
+        v-if="records?.meta.filters?.services.length"
         divider
         inline
         class="app-padding"
@@ -92,17 +92,27 @@
 
 <script setup lang="ts">
 const route = useRoute('schede')
-const q = computed(() => route.query.q ? String(route.query.q) : undefined)
-const activeCategory = computed(() => route.query.category ? String(route.query.category) : undefined)
+const q = computed(() => route.query.q
+  ? String(route.query.q)
+  : undefined)
+const activeCategory = computed(() => route.query.category
+  ? String(route.query.category)
+  : undefined)
 const activeServices = computed(() => {
   if (!route.query.services)
     return []
-  return (Array.isArray(route.query.services) ? route.query.services : [route.query.services]).map(String)
+  return (Array.isArray(route.query.services)
+    ? route.query.services
+    : [route.query.services]).map(String)
 })
-const activeLocation = computed(() => route.query.location ? String(route.query.location) : undefined)
+const activeLocation = computed(() => route.query.location
+  ? String(route.query.location)
+  : undefined)
 const page = computed(() => {
   const p = Number.parseInt(String(route.query.page))
-  return (Number.isNaN(p) || p <= 1) ? 1 : p
+  return (Number.isNaN(p) || p <= 1)
+    ? 1
+    : p
 })
 const itemsPerPage = 12
 const { data: records, pending } = useFetch('/api/search', {
@@ -120,7 +130,9 @@ function toggleCategory(value: string) {
   navigateTo({
     query: {
       ...route.query,
-      category: value === activeCategory.value ? undefined : value,
+      category: value === activeCategory.value
+        ? undefined
+        : value,
       page: undefined,
     },
   })
@@ -154,7 +166,7 @@ useHead({
 })
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 header {
   display: flex;
   align-items: center;

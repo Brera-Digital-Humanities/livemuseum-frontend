@@ -83,5 +83,14 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
 
   const schedaType = computed(() => place.value?.schedaType ?? null)
 
-  return { place, photos, comments, schedaType, pending, error, load, loadHeader }
+  return {
+    place,
+    photos,
+    comments,
+    schedaType,
+    pending,
+    error,
+    load,
+    loadHeader,
+  }
 }

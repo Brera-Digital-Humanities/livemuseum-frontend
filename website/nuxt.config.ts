@@ -5,8 +5,19 @@ const site = {
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  extends: [['../ui', { meta: { name: 'ui' } }]],
-  modules: ['@nuxt/a11y', '@nuxt/fonts', '@nuxtjs/seo'],
+  extends: [
+    [
+      '../ui',
+      {
+        meta: { name: 'ui' },
+      },
+    ],
+  ],
+  modules: [
+    // '@nuxt/a11y',
+    '@nuxt/fonts',
+    '@nuxtjs/seo',
+  ],
   app: {
     head: {
       templateParams: {
@@ -18,10 +29,10 @@ export default defineNuxtConfig({
     rootAttrs: { id: 'app' },
   },
   css: [
-    './app/assets/styles/variables.css',
-    './app/assets/styles/animations.css',
-    './app/assets/styles/prose.css',
-    './app/assets/styles/app.css',
+    '@/assets/styles/variables.css',
+    '@/assets/styles/animations.css',
+    '@/assets/styles/prose.css',
+    '@/assets/styles/app.css',
   ],
   site: {
     url: process.env.NUXT_SITE_URL || 'http://localhost:3000',
@@ -36,6 +47,9 @@ export default defineNuxtConfig({
     typedPages: true,
   },
   compatibilityDate: '2026-07-01',
+  aiReady: {
+    enabled: false,
+  },
   fonts: {
     defaults: {
       weights: [400, 500, 600],
@@ -44,10 +58,14 @@ export default defineNuxtConfig({
         'latin',
       ],
     },
-    families: [{ name: 'Instrument Sans', provider: 'bunny' }],
+    families: [
+      { name: 'Instrument Sans', provider: 'bunny' },
+    ],
   },
   icon: {
-    customCollections: [{ prefix: 'app', dir: './app/assets/icons' }],
+    customCollections: [
+      { prefix: 'app', dir: './app/assets/icons' },
+    ],
   },
   linkChecker: {
     enabled: false,

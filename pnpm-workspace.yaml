@@ -1,19 +1,28 @@
+minimumReleaseAgeExcludePrune: true
+trustPolicy: no-downgrade
 shamefullyHoist: true
 shellEmulator: true
-trustPolicy: no-downgrade
-trustPolicyExclude:
-  - chokidar
-  - semver
-  - tinyclip
-  - tinyexec
+
 packages:
   - ui
   - webapp
   - website
-strictPeerDependencies: false
+
 allowBuilds:
-  "@parcel/watcher": true
   esbuild: true
-  sharp: true
-  unrs-resolver: true
-  vue-demi: true
+
+catalog:
+  '@antfu/eslint-config': ^10.0.0
+  '@nuxt/eslint-config': ^1.17.0
+  '@nuxt/fonts': ^1.2.1
+  '@vueuse/core': ^15.1.0
+  '@vueuse/nuxt': ^15.1.0
+  eslint: ^10.16.0
+  eslint-plugin-format: ^2.0.1
+  maplibre-gl: ^5.24.0
+  nuxt: ^4.7.0
+  reka-ui: ^2.12.0
+  typescript: ^6.0.3
+  vue: ^3.5.46
+  vue-router: ^5.5.3
+  vue-tsc: 3.3.11

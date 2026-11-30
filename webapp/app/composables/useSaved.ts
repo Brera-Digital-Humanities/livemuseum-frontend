@@ -47,5 +47,13 @@ export const useSaved = () => {
     }
   }
 
-  return { places, photos, folders, loaded, pending, error, load }
+  return {
+    places,
+    photos,
+    folders,
+    loaded,
+    pending,
+    error,
+    load,
+  }
 }

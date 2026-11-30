@@ -89,10 +89,14 @@ function showToast(msg: string) {
 const { toggleLike, toggleBookmark } = usePhotoEngagement(showToast)
 
 function goBack() {
-  if (import.meta.client && window.history.length > 1)
+  if (import.meta.client && window.history.length > 1) {
     router.back()
-  else
-    navigateTo(placeSlug.value ? `/places/${placeSlug.value}` : '/')
+  }
+  else {
+    navigateTo(placeSlug.value
+      ? `/places/${placeSlug.value}`
+      : '/')
+  }
 }
 </script>
 

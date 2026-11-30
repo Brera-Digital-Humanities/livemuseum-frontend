@@ -12,7 +12,7 @@ interface RichTextBlock {
   content: string
 }
 
-type EditorialBlock = RichTextBlock | GalleryBlock
+export type EditorialBlock = RichTextBlock | GalleryBlock
 
 interface EditorialSection {
   id: number

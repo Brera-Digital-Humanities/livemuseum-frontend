@@ -112,7 +112,9 @@ export function pictureToFeedItem(pic: ApiPicture): FeedItem {
     triggerEvent: {
       kind: 'photo_uploaded',
       actor: pic.user?.username,
-      actorId: pic.user?.id != null ? String(pic.user.id) : undefined,
+      actorId: pic.user?.id != null
+        ? String(pic.user.id)
+        : undefined,
       actorAvatar: pic.user?.avatar,
       at: pic.created_at,
       photoUrl: pic.picture,
@@ -144,8 +146,12 @@ export function mockToPlace(m: RawMockPlace): Place {
   const scheda: Scheda | undefined = m.schedaType === 'community'
     ? undefined
     : {
-        editorialHook: m.schedaType === 'livemuseum' ? m.hook : undefined,
-        editorialText: m.schedaType === 'livemuseum' ? m.description : undefined,
+        editorialHook: m.schedaType === 'livemuseum'
+          ? m.hook
+          : undefined,
+        editorialText: m.schedaType === 'livemuseum'
+          ? m.description
+          : undefined,
       }
   return {
     id: m.id,
@@ -176,12 +182,16 @@ export function pictureToPhoto(
     : undefined
   const coords = exif
     ?? fallbackCoords
-    ?? (pic.poi ? { lat: pic.poi.lat, lng: pic.poi.lng } : { lat: 0, lng: 0 })
+    ?? (pic.poi
+      ? { lat: pic.poi.lat, lng: pic.poi.lng }
+      : { lat: 0, lng: 0 })
   return {
     id: String(pic.id),
     placeId: String(pic.poi_id ?? pic.poi?.id ?? ''),
     authorUsername: pic.user?.username ?? '',
-    authorId: pic.user?.id != null ? String(pic.user.id) : undefined,
+    authorId: pic.user?.id != null
+      ? String(pic.user.id)
+      : undefined,
     authorAvatar: pic.user?.avatar,
     url: pic.picture,
     caption: pic.caption ?? undefined,
@@ -205,7 +215,9 @@ export function apiCommentToComment(c: ApiComment, parentId?: string, viewerId?:
     id: String(c.id),
     parentId,
     authorUsername: c.user?.username ?? '',
-    authorId: c.user?.id != null ? String(c.user.id) : undefined,
+    authorId: c.user?.id != null
+      ? String(c.user.id)
+      : undefined,
     text: c.comment_text,
     likes: c.likes_num ?? 0,
     reports: 0, // no reports field on the API
@@ -245,7 +257,12 @@ export function apiUserToUser(u: ApiUser): User {
     username: u.username,
     displayName,
     ranking: { authority: 0, photography: 0 }, // no ranking on the API
-    counts: { photos: 0, reviews: 0, friends: 0, badges: u.badges?.length ?? 0 },
+    counts: {
+      photos: 0,
+      reviews: 0,
+      friends: 0,
+      badges: u.badges?.length ?? 0,
+    },
   }
 }
 

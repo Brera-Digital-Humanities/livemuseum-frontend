@@ -10,7 +10,7 @@
 const year = new Date().getFullYear()
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 footer {
   display: flex;
   justify-content: center;

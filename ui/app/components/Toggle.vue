@@ -29,7 +29,13 @@ const forwarded = useForwardPropsEmits(reactiveOmit(props, 'asChild', 'variant')
 
 <script lang="ts">
 export const toggleSize = ['xs', 'sm', 'md', 'lg', 'xl'] as const
-export const toggleVariant = ['primary', 'secondary', 'accent', 'outline', 'ghost'] as const
+export const toggleVariant = [
+  'primary',
+  'secondary',
+  'accent',
+  'outline',
+  'ghost',
+] as const
 
 export interface ToggleProps extends RekaToggleProps {
   label?: string

@@ -29,6 +29,3 @@ tmp/
 .agents/skills/*/references/
 
 webapp-context/
-
-.vscode/
-.zed/

@@ -29,7 +29,9 @@ export const useAuth = () => {
 
   const isLoggedIn = computed(() => !!account.value)
   const userId = computed(() => account.value?.id ?? null)
-  const user = computed(() => (account.value ? apiUserToUser(account.value) : null))
+  const user = computed(() => (account.value
+    ? apiUserToUser(account.value)
+    : null))
 
   async function fetchLogged(): Promise<ApiUser | null> {
     if (!getAuthToken())
@@ -93,7 +95,10 @@ export const useAuth = () => {
   }
 
   async function forgotPassword(email: string): Promise<void> {
-    await useApiClient()('/users/password/forgot', { method: 'POST', body: { email } })
+    await useApiClient()('/users/password/forgot', {
+      method: 'POST',
+      body: { email },
+    })
   }
 
   async function resetPassword(code: string, password: string): Promise<void> {

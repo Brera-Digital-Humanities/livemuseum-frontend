@@ -17,7 +17,7 @@ interface CardRecord extends Pick<PrimitiveProps, 'as'> {
 defineProps<CardRecord>()
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .card-record {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

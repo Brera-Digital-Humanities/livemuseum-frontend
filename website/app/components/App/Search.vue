@@ -79,7 +79,9 @@ function onSubmit(e: any) {
   e.preventDefault()
   navigateTo({
     name: 'schede',
-    ...(searchInput.value?.trim() && { query: { q: searchInput.value } }),
+    ...(searchInput.value?.trim() && {
+      query: { q: searchInput.value },
+    }),
   })
 
   reset()
@@ -87,14 +89,19 @@ function onSubmit(e: any) {
 function onGeolocalize(item: any) {
   navigateTo({
     name: 'schede',
-    query: { ...route.query, location: item.type === 'province' ? (item as any).sigla : item.value },
+    query: {
+      ...route.query,
+      location: item.type === 'province'
+        ? (item as any).sigla
+        : item.value,
+    },
   })
 
   reset()
 }
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .app-search {
   position: relative;
   width: min(480px, 85vw);

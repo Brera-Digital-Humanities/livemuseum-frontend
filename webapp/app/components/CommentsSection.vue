@@ -107,7 +107,10 @@ const likedOf = (c: Comment) => overrides[c.id]?.liked ?? !!c.viewer?.liked
 const likesOf = (c: Comment) => overrides[c.id]?.likes ?? c.likes
 
 const visible = computed(() =>
-  [...added.value, ...props.comments].filter(c => !c.removed || c.text),
+  [
+    ...added.value,
+    ...props.comments,
+  ].filter(c => !c.removed || c.text),
 )
 
 const parents = computed(() => {
@@ -127,13 +130,21 @@ function repliesOf(parentId: string) {
 
 async function toggleLike(c: Comment) {
   if (!isLoggedIn.value) {
-    navigateTo({ path: '/auth/login', query: { redirect: route.fullPath } })
+    navigateTo({
+      path: '/auth/login',
+      query: { redirect: route.fullPath },
+    })
     return
   }
   const liked = likedOf(c)
   const likes = likesOf(c)
   const next = !liked
-  overrides[c.id] = { liked: next, likes: Math.max(0, likes + (next ? 1 : -1)) }
+  overrides[c.id] = {
+    liked: next,
+    likes: Math.max(0, likes + (next
+      ? 1
+      : -1)),
+  }
   try {
     await setCommentLike(c.id, next)
   }

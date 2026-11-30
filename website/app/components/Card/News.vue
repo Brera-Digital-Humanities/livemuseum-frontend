@@ -41,7 +41,7 @@ withDefaults(defineProps<CardProp>(), {
 })
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .card-news {
   position: relative;
   display: flex;

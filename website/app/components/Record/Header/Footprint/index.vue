@@ -43,7 +43,7 @@ const scrollPercentage = computed(() => {
 })
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 header {
   position: relative;
   height: 160vh;

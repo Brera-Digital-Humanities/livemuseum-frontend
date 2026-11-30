@@ -35,7 +35,10 @@ export function destinationPoint(
         Math.sin(br) * Math.sin(dr) * Math.cos(lat1),
         Math.cos(dr) - Math.sin(lat1) * Math.sin(lat2),
       )
-  return { lat: toDeg(lat2), lng: ((toDeg(lng2) + 540) % 360) - 180 }
+  return {
+    lat: toDeg(lat2),
+    lng: ((toDeg(lng2) + 540) % 360) - 180,
+  }
 }
 
 export function bearingDeg(

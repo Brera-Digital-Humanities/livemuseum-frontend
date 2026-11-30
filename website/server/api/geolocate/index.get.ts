@@ -22,7 +22,9 @@ export default defineEventHandler(async (event) => {
         type: queryName,
         value: item[fieldName]!,
         ...item,
-        startsWith: item[fieldName]?.toLowerCase().startsWith(q) ? 1 : 0,
+        startsWith: item[fieldName]?.toLowerCase().startsWith(q)
+          ? 1
+          : 0,
       }))
   }
 

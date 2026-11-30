@@ -76,7 +76,7 @@ const address = computed(() => {
 const slice = ref<number | undefined>(2)
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .card-record {
   position: relative;
   display: flex;

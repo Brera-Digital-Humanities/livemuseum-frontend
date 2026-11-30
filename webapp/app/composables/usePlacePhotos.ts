@@ -62,7 +62,12 @@ export const usePlacePhotos = (
         query: { sort: sort.value, page: page.value, per_page: GALLERY_PAGE_SIZE },
       })
       const mapped = (res.data ?? []).map(pic => pictureToPhoto(pic, fallback, viewerId))
-      photos.value = reset ? mapped : [...photos.value, ...mapped]
+      photos.value = reset
+        ? mapped
+        : [
+            ...photos.value,
+            ...mapped,
+          ]
       total.value = res.meta?.total ?? photos.value.length
       hasMore.value = res.meta?.has_more ?? false
     }
@@ -94,5 +99,15 @@ export const usePlacePhotos = (
     await load()
   }
 
-  return { photos, sort, total, hasMore, pending, error, load, loadMore, setSort }
+  return {
+    photos,
+    sort,
+    total,
+    hasMore,
+    pending,
+    error,
+    load,
+    loadMore,
+    setSort,
+  }
 }

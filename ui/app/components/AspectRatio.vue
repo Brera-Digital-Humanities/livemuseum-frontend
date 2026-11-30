@@ -41,7 +41,7 @@ defineSlots<{
 const aspect = computed(() => (1 / props.ratio) * 100)
 </script>
 
-<style lang="postcss">
+<style>
 .AspectratioWrapper {
   position: relative;
   width: 100%;

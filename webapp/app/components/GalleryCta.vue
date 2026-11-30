@@ -9,8 +9,18 @@
     </div>
 
     <div class="thumbs">
-      <div v-for="(t, i) in slots" :key="i" class="thumb" :class="{ empty: !t }">
-        <img v-if="t" :src="t.url" :alt="`Foto di ${t.authorUsername}`" loading="lazy">
+      <div
+        v-for="(t, i) in slots"
+        :key="i"
+        class="thumb"
+        :class="{ empty: !t }"
+      >
+        <img
+          v-if="t"
+          :src="t.url"
+          :alt="`Foto di ${t.authorUsername}`"
+          loading="lazy"
+        >
         <Icon v-else name="lucide:image-plus" size="20" />
       </div>
     </div>

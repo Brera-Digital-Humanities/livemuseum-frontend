@@ -3,6 +3,8 @@
 </template>
 
 <script lang="ts" setup>
+import type { LayerSpecification, MapLayerMouseEvent } from 'maplibre-gl'
+import type { DatabaseRecord } from '#shared/types'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 const props = defineProps<{
@@ -36,7 +38,7 @@ onMounted(async () => {
     })
 
     map.value.addControl(new maplibre.NavigationControl(), 'top-right')
-    const geojsonFeatures = data.value.map((point) => {
+    const geojsonFeatures = (data.value ?? []).map((point) => {
       return {
         type: 'Feature',
         geometry: {
@@ -73,7 +75,7 @@ onMounted(async () => {
         boundaries: '#b3b3b3', // --gray-5
       }
 
-      const setLayerColor = (layerId, property, colorValue) => {
+      const setLayerColor = (layerId: string, property: string, colorValue: string) => {
         if (map.value.getLayer(layerId)) {
           map.value.setPaintProperty(layerId, property, colorValue)
         }
@@ -148,7 +150,7 @@ onMounted(async () => {
 
       const layers = map.value.getStyle().layers
 
-      const firstLabelLayer = layers.find(layer =>
+      const firstLabelLayer = layers.find((layer: LayerSpecification) =>
         layer.type === 'symbol'
         && layer.layout
         && layer.layout['text-field'],
@@ -166,7 +168,15 @@ onMounted(async () => {
         type: 'circle',
         source: 'pois',
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 1, 20, 13],
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            8,
+            1,
+            20,
+            13,
+          ],
           'circle-color': '#e35b97',
           'circle-opacity': 0.6,
           'circle-stroke-width': 0,
@@ -187,15 +197,19 @@ onMounted(async () => {
         map.value.getCanvas().style.cursor = ''
       })
 
-      map.value.on('click', 'density-dots', async (e) => {
-        const feature = e.features[0]
+      map.value.on('click', 'density-dots', async (e: MapLayerMouseEvent) => {
+        const feature = e.features?.[0]
+        if (!feature || feature.geometry.type !== 'Point')
+          return
         const pointId = feature.properties.id
-        const coordinates = feature.geometry.coordinates.slice()
+        const coordinates = feature.geometry.coordinates.slice() as [number, number]
 
         // Ensure that if the map is zoomed out and multiple copies of the feature are visible,
         // the popup appears over the copy being pointed to.
         while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
-          coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360
+          coordinates[0] += e.lngLat.lng > coordinates[0]
+            ? 360
+            : -360
         }
 
         popup.setLngLat(coordinates)
@@ -203,10 +217,13 @@ onMounted(async () => {
           .addTo(map.value)
 
         try {
-          const { data } = await useFetch(`/api/records/${pointId}`)
-          const img = data.value?.image_url ? `<img src="${data.value.image_url}"/>` : ''
-          const title = data.value?.title
-          const address = data.value?.fulladdress
+          // `$fetch`, not `useFetch`: this runs in an event handler, outside setup
+          const record = await $fetch<DatabaseRecord>(`/api/records/${pointId}`)
+          const img = record.image_url
+            ? `<img src="${record.image_url}"/>`
+            : ''
+          const title = record.title
+          const address = record.fulladdress
 
           popup.setHTML(`
               ${img}
@@ -232,7 +249,7 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 div {
   display: flex;
   align-items: center;

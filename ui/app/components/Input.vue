@@ -85,7 +85,9 @@ function onBlur(event: FocusEvent) {
 
 function looseToNumber(val: any): any {
   const n = Number.parseFloat(val)
-  return Number.isNaN(n) ? val : n
+  return Number.isNaN(n)
+    ? val
+    : n
 }
 
 onMounted(() => {
@@ -118,7 +120,7 @@ export interface Input {
 }
 </script>
 
-<style lang="postcss">
+<style>
 .ui-input {
   --gap-v: 1px;
   --gap-h: 3px;

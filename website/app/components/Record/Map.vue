@@ -80,7 +80,7 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 div {
   display: flex;
   align-items: center;

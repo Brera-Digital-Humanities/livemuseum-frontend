@@ -24,7 +24,7 @@ import type { DatabaseRecord } from '#shared/types'
 defineProps<Pick<DatabaseRecord, 'title' | 'category_app' | 'region' | 'province' | 'city'>>()
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 header {
   display: flex;
   flex-direction: column;

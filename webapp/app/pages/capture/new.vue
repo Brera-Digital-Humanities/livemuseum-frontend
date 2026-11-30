@@ -214,10 +214,14 @@ async function onSubmit() {
       error.value = 'Invio non riuscito. Riprova.'
   }
   catch (err) {
-    if (err instanceof AuthRequiredError)
+    if (err instanceof AuthRequiredError) {
       error.value = 'Accedi per proporre un luogo.'
-    else
-      error.value = err instanceof ApiError ? err.message : 'Invio non riuscito'
+    }
+    else {
+      error.value = err instanceof ApiError
+        ? err.message
+        : 'Invio non riuscito'
+    }
   }
   finally {
     submitting.value = false

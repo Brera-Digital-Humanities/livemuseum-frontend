@@ -186,7 +186,12 @@ function isLinkActive({ route: linkRoute, isActive, isExactActive, isExternal }:
 }
 
 function resolveLinkClass({ route, isActive, isExactActive, isExternal }: any) {
-  const active = isLinkActive({ route, isActive, isExactActive, isExternal })
+  const active = isLinkActive({
+    route,
+    isActive,
+    isExactActive,
+    isExternal,
+  })
 
   return [
     active

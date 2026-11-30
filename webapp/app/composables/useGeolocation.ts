@@ -35,7 +35,9 @@ export const useAppGeolocation = () => {
             accuracy: pos.coords.accuracy,
             timestamp: pos.timestamp,
           }
-          status.value = pos.coords.accuracy > RULES.GPS_ACCURACY_THRESHOLD_M ? 'low-accuracy' : 'active'
+          status.value = pos.coords.accuracy > RULES.GPS_ACCURACY_THRESHOLD_M
+            ? 'low-accuracy'
+            : 'active'
           if (!resolved) {
             resolved = true
             resolve()

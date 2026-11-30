@@ -50,8 +50,12 @@ const { width: containerWidth, height: containerHeight } = useElementBounding(co
 const { y } = useWindowScroll()
 
 const scrollPercentage = computed(() => Math.max(0, Math.min(y.value / (height.value / 2) * 100, 100)) / 100)
-const coverProgress = computed(() => Number.isNaN(scrollPercentage.value) ? 0 : scrollPercentage.value)
-const scrollOpacity = computed(() => 1 - (Number.isNaN(scrollPercentage.value) ? 0 : scrollPercentage.value))
+const coverProgress = computed(() => Number.isNaN(scrollPercentage.value)
+  ? 0
+  : scrollPercentage.value)
+const scrollOpacity = computed(() => 1 - (Number.isNaN(scrollPercentage.value)
+  ? 0
+  : scrollPercentage.value))
 
 // Calculate from DB sizes
 const imageAspectRatio = shallowRef(1)
@@ -80,7 +84,7 @@ onMounted(() => updateImageAspectRatio(image.value))
 /** Remove when we have DB sizes */
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 header {
   position: relative;
   height: 200vh;

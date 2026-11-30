@@ -78,7 +78,11 @@ export const useProfile = (id: MaybeRefOrGetter<string>) => {
       const viewerId = userId.value ?? undefined
       profile.value = view
       photos.value = (picsRes.data ?? []).map(pic => pictureToPhoto(pic, undefined, viewerId))
-      cache.value[uid] = { profile: view, photos: photos.value, fetchedAt: Date.now() }
+      cache.value[uid] = {
+        profile: view,
+        photos: photos.value,
+        fetchedAt: Date.now(),
+      }
     }
     catch (err) {
       console.error('[profile] load failed', err)
@@ -89,5 +93,12 @@ export const useProfile = (id: MaybeRefOrGetter<string>) => {
     }
   }
 
-  return { profile, photos, isMe, pending, error, load }
+  return {
+    profile,
+    photos,
+    isMe,
+    pending,
+    error,
+    load,
+  }
 }

@@ -10,14 +10,16 @@
 
 <script setup lang="ts">
 useHead({
-  titleTemplate: title => title ? `${title} %separator Livemuseum` : '%siteName',
+  titleTemplate: title => title
+    ? `${title} %separator Livemuseum`
+    : '%siteName',
   htmlAttrs: {
     lang: 'it',
   },
 })
 </script>
 
-<style lang="postcss">
+<style>
 #app {
   min-height: 100vh;
 }

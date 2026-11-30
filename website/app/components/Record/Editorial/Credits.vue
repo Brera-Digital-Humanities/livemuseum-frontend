@@ -27,7 +27,7 @@ interface Credits {
 defineProps<Credits>()
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 section {
   display: flex;
   flex-direction: column;

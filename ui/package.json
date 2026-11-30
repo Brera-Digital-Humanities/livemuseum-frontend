@@ -4,27 +4,25 @@
   "private": true,
   "main": "./nuxt.config.ts",
   "peerDependencies": {
-    "nuxt": "^4.4.8",
-    "vue": "^3.5.0",
-    "vue-router": "^5.0.0"
+    "nuxt": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
   },
   "dependencies": {
-    "@nuxt/icon": "^2.2.3",
-    "@vueuse/core": "^14.3.0",
-    "@vueuse/nuxt": "^14.3.0",
-    "reka-ui": "^2.10.0"
+    "@nuxt/icon": "^2.6.3",
+    "@vueuse/core": "catalog:",
+    "@vueuse/nuxt": "catalog:",
+    "defu": "^6.1.7",
+    "ohash": "^2.0.12",
+    "reka-ui": "catalog:"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^9.0.0",
-    "@nuxt/eslint": "^1.16.0",
-    "@stylistic/eslint-plugin": "^5.10.0",
-    "eslint": "^10.5.0",
-    "eslint-plugin-format": "^2.0.1",
-    "nuxt": "4.4.8",
-    "postcss-nested": "^7.0.2",
-    "typescript": "^6.0.3",
-    "vue": "^3.5.38",
-    "vue-router": "^5.1.0",
-    "vue-tsc": "^3.3.5"
+    "@nuxt/eslint-config": "catalog:",
+    "@types/node": "^24",
+    "nuxt": "catalog:",
+    "typescript": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:",
+    "vue-tsc": "catalog:"
   }
 }

@@ -102,7 +102,9 @@ function resetAll() {
 }
 
 function toggleRadius(r: number) {
-  filters.value.radius = filters.value.radius === r ? null : r
+  filters.value.radius = filters.value.radius === r
+    ? null
+    : r
 }
 </script>
 

@@ -153,7 +153,10 @@ function onSearch() {
   if (!q)
     return
   lastQuery.value = q
-  navigateTo({ path: '/explore/list', query: { q } })
+  navigateTo({
+    path: '/explore/list',
+    query: { q },
+  })
 }
 
 async function toggleGeo() {

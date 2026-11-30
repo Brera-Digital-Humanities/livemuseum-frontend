@@ -36,38 +36,70 @@ export function useEngagement() {
   /** Save / unsave a place (POI). `POST /bookmarks/create` · `DELETE /bookmarks/delete`. */
   async function setPlaceBookmark(placeId: string, saved: boolean): Promise<void> {
     const user_id = requireUserId()
-    if (saved)
-      await api('/bookmarks/create', { method: 'POST', body: { target_type: 'poi', target_id: placeId, user_id } })
-    else
-      await api('/bookmarks/delete', { method: 'DELETE', query: { target_type: 'poi', target_id: placeId, user_id } })
+    if (saved) {
+      await api('/bookmarks/create', {
+        method: 'POST',
+        body: { target_type: 'poi', target_id: placeId, user_id },
+      })
+    }
+    else {
+      await api('/bookmarks/delete', {
+        method: 'DELETE',
+        query: { target_type: 'poi', target_id: placeId, user_id },
+      })
+    }
   }
 
   /** Like / unlike a photo. `POST|DELETE /pictures/{id}/like`. */
   async function setPhotoLike(photoId: string, liked: boolean): Promise<void> {
     const user_id = requireUserId()
-    await api(`/pictures/${photoId}/like`, { method: liked ? 'POST' : 'DELETE', query: { user_id } })
+    await api(`/pictures/${photoId}/like`, {
+      method: liked ? 'POST' : 'DELETE',
+      query: { user_id },
+    })
   }
 
   /** Save / unsave a photo. `POST|DELETE /pictures/{id}/bookmark`. */
   async function setPhotoBookmark(photoId: string, saved: boolean): Promise<void> {
     const user_id = requireUserId()
-    if (saved)
-      await api(`/pictures/${photoId}/bookmark`, { method: 'POST', body: { user_id } })
-    else
-      await api(`/pictures/${photoId}/bookmark`, { method: 'DELETE', query: { user_id } })
+    if (saved) {
+      await api(`/pictures/${photoId}/bookmark`, {
+        method: 'POST',
+        body: { user_id },
+      })
+    }
+    else {
+      await api(`/pictures/${photoId}/bookmark`, {
+        method: 'DELETE',
+        query: { user_id },
+      })
+    }
   }
 
   /** Like / unlike a comment. `POST|DELETE /comments/{id}/like`. */
   async function setCommentLike(commentId: string, liked: boolean): Promise<void> {
     const user_id = requireUserId()
-    await api(`/comments/${commentId}/like`, { method: liked ? 'POST' : 'DELETE', query: { user_id } })
+    await api(`/comments/${commentId}/like`, {
+      method: liked ? 'POST' : 'DELETE',
+      query: { user_id },
+    })
   }
 
   /** Post a comment on a target — `targetId` is polymorphic (POI or picture id). */
   async function createComment(targetId: string, text: string): Promise<void> {
     const user_id = requireUserId()
-    await api(`/comments/${targetId}/create`, { method: 'POST', body: { comment_text: text, user_id } })
+    await api(`/comments/${targetId}/create`, {
+      method: 'POST',
+      body: { comment_text: text, user_id },
+    })
   }
 
-  return { isLoggedIn, setPlaceBookmark, setPhotoLike, setPhotoBookmark, setCommentLike, createComment }
+  return {
+    isLoggedIn,
+    setPlaceBookmark,
+    setPhotoLike,
+    setPhotoBookmark,
+    setCommentLike,
+    createComment,
+  }
 }

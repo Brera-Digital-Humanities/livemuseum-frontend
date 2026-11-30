@@ -13,7 +13,10 @@ export function usePhotoEngagement(onError?: (msg: string) => void) {
   function requireAuth(): boolean {
     if (isLoggedIn.value)
       return true
-    navigateTo({ path: '/auth/login', query: { redirect: route.fullPath } })
+    navigateTo({
+      path: '/auth/login',
+      query: { redirect: route.fullPath },
+    })
     return false
   }
 
@@ -27,13 +30,17 @@ export function usePhotoEngagement(onError?: (msg: string) => void) {
     const v = (photo.viewer ??= {})
     const next = !v.liked
     v.liked = next
-    bump(photo, 'likes', next ? 1 : -1)
+    bump(photo, 'likes', next
+      ? 1
+      : -1)
     try {
       await setPhotoLike(photo.id, next)
     }
     catch {
       v.liked = !next
-      bump(photo, 'likes', next ? -1 : 1)
+      bump(photo, 'likes', next
+        ? -1
+        : 1)
       onError?.('Operazione non riuscita, riprova')
     }
   }
@@ -44,16 +51,25 @@ export function usePhotoEngagement(onError?: (msg: string) => void) {
     const v = (photo.viewer ??= {})
     const next = !v.bookmarked
     v.bookmarked = next
-    bump(photo, 'bookmarks', next ? 1 : -1)
+    bump(photo, 'bookmarks', next
+      ? 1
+      : -1)
     try {
       await setPhotoBookmark(photo.id, next)
     }
     catch {
       v.bookmarked = !next
-      bump(photo, 'bookmarks', next ? -1 : 1)
+      bump(photo, 'bookmarks', next
+        ? -1
+        : 1)
       onError?.('Operazione non riuscita, riprova')
     }
   }
 
-  return { isLoggedIn, requireAuth, toggleLike, toggleBookmark }
+  return {
+    isLoggedIn,
+    requireAuth,
+    toggleLike,
+    toggleBookmark,
+  }
 }

@@ -47,7 +47,10 @@ export const useStream = () => {
 
   function revealNext() {
     const next = pool.value.slice(cursor.value, cursor.value + RULES.STREAM_PAGE_SIZE)
-    items.value = [...items.value, ...next]
+    items.value = [
+      ...items.value,
+      ...next,
+    ]
     cursor.value += next.length
     done.value = cursor.value >= pool.value.length
   }
@@ -60,7 +63,10 @@ export const useStream = () => {
     // scrolled through it), the scroll observer won't re-fire — reveal a page
     // now. Otherwise leave them for infinite scroll, like the rest of the pool.
     const wasExhausted = done.value || !items.value.length
-    pool.value = [...pool.value, ...extra]
+    pool.value = [
+      ...pool.value,
+      ...extra,
+    ]
     if (wasExhausted)
       revealNext()
     else
@@ -109,7 +115,10 @@ export const useStream = () => {
       .map((poi) => {
         const place = poiToPlace(poi)
         const d = distanceMeters(fix, place.coordinates)
-        return { ...placeToFeedItem(place), distanceM: d }
+        return {
+          ...placeToFeedItem(place),
+          distanceM: d,
+        }
       })
       .filter(item => (item.distanceM ?? Infinity) <= radius.value)
       .sort((a, b) => (a.distanceM ?? 0) - (b.distanceM ?? 0))
@@ -121,7 +130,9 @@ export const useStream = () => {
       await places.load()
       return places.places.value.map(placeToFeedItem)
     }
-    return geoEnabled.value ? fetchNearby() : fetchActivity()
+    return geoEnabled.value
+      ? fetchNearby()
+      : fetchActivity()
   }
 
   async function refresh() {

@@ -4,20 +4,40 @@
       <div class="row2">
         <label class="field">
           <span>Nome</span>
-          <input v-model="form.name" type="text" autocomplete="given-name" required>
+          <input
+            v-model="form.name"
+            type="text"
+            autocomplete="given-name"
+            required
+          >
         </label>
         <label class="field">
           <span>Cognome</span>
-          <input v-model="form.surname" type="text" autocomplete="family-name" required>
+          <input
+            v-model="form.surname"
+            type="text"
+            autocomplete="family-name"
+            required
+          >
         </label>
       </div>
       <label class="field">
         <span>Username</span>
-        <input v-model="form.username" type="text" autocomplete="username" required>
+        <input
+          v-model="form.username"
+          type="text"
+          autocomplete="username"
+          required
+        >
       </label>
       <label class="field">
         <span>Email</span>
-        <input v-model="form.email" type="email" autocomplete="email" required>
+        <input
+          v-model="form.email"
+          type="email"
+          autocomplete="email"
+          required
+        >
       </label>
       <label class="field">
         <span>Data di nascita</span>
@@ -25,14 +45,26 @@
       </label>
       <label class="field">
         <span>Password</span>
-        <input v-model="form.password" type="password" autocomplete="new-password" required>
+        <input
+          v-model="form.password"
+          type="password"
+          autocomplete="new-password"
+          required
+        >
       </label>
       <label class="field">
         <span>Conferma password</span>
-        <input v-model="form.password_confirmation" type="password" autocomplete="new-password" required>
+        <input
+          v-model="form.password_confirmation"
+          type="password"
+          autocomplete="new-password"
+          required
+        >
       </label>
 
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error" class="error">
+        {{ error }}
+      </p>
 
       <button class="submit" type="submit" :disabled="loading">
         {{ loading ? 'Creazione…' : 'Crea account' }}
@@ -88,7 +120,9 @@ async function onSubmit() {
       awaitingActivation.value = true
   }
   catch (err) {
-    error.value = err instanceof ApiError ? err.message : 'Registrazione non riuscita'
+    error.value = err instanceof ApiError
+      ? err.message
+      : 'Registrazione non riuscita'
   }
   finally {
     loading.value = false

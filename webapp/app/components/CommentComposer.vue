@@ -50,7 +50,10 @@ function showToast(msg: string) {
 }
 
 function promptLogin() {
-  navigateTo({ path: '/auth/login', query: { redirect: route.fullPath } })
+  navigateTo({
+    path: '/auth/login',
+    query: { redirect: route.fullPath },
+  })
 }
 
 function onFocus() {

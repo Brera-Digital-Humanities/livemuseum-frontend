@@ -101,10 +101,12 @@
 </template>
 
 <script setup lang="ts">
+import type { DatabaseRecord } from '#shared/types'
 import { RecordHeaderEditorial, RecordHeaderFootprint, RecordHeaderSimple } from '#components'
 
 const route = useRoute('schede-id')
-const { data } = await useFetch(`/api/records/${route.params.id}`)
+// The template-literal URL also matches `/api/records/all`, so name the response type
+const { data } = await useFetch<DatabaseRecord>(`/api/records/${route.params.id}`)
 if (!data.value) {
   throw createError({
     statusCode: 404,
@@ -183,7 +185,7 @@ useHead({
 })
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 main {
   display: flex;
   flex-direction: column;

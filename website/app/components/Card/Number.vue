@@ -15,7 +15,10 @@ const props = defineProps<{
   value: number
 }>()
 
-const item = computed(() => ({ label: props.label, ...formatNumber(props.value) }))
+const item = computed(() => ({
+  label: props.label,
+  ...formatNumber(props.value),
+}))
 
 const number = useTemplateRef('numberRef')
 const sourceValue = ref(0)
@@ -35,14 +38,18 @@ useIntersectionObserver(number, (entries) => {
 }, { threshold: 0.5, rootMargin: '-48px' })
 
 function formatNumber(n: number): { value: number, suffix: string } {
-  if (n >= 1000)
-    return { value: Math.round(n / 1000), suffix: 'k' }
+  if (n >= 1000) {
+    return {
+      value: Math.round(n / 1000),
+      suffix: 'k',
+    }
+  }
 
   return { value: n, suffix: '' }
 }
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 figure {
   letter-spacing: 0.1em;
 

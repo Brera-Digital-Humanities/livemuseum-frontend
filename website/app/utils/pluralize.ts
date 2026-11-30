@@ -42,5 +42,7 @@ export default function (word: string, count: number, options = { inclusive: fal
     else result = pluralForm
   }
 
-  return options.inclusive ? `${count} ${result}` : result
+  return options.inclusive
+    ? `${count} ${result}`
+    : result
 }

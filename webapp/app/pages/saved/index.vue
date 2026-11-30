@@ -106,7 +106,10 @@ definePageMeta({ name: 'saved' })
 
 const auth = useAuth()
 const route = useRoute()
-const loginLink = computed(() => ({ path: '/auth/login', query: { redirect: route.fullPath } }))
+const loginLink = computed(() => ({
+  path: '/auth/login',
+  query: { redirect: route.fullPath },
+}))
 
 const { places, photos, folders, loaded, pending, error, load } = useSaved()
 const tab = ref<'places' | 'photos' | 'folders'>('places')

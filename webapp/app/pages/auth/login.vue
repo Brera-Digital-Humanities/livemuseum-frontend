@@ -3,14 +3,26 @@
     <form @submit.prevent="onSubmit">
       <label class="field">
         <span>Email o username</span>
-        <input v-model="loginId" type="text" autocomplete="username" required>
+        <input
+          v-model="loginId"
+          type="text"
+          autocomplete="username"
+          required
+        >
       </label>
       <label class="field">
         <span>Password</span>
-        <input v-model="password" type="password" autocomplete="current-password" required>
+        <input
+          v-model="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        >
       </label>
 
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error" class="error">
+        {{ error }}
+      </p>
 
       <button class="submit" type="submit" :disabled="loading">
         {{ loading ? 'Accesso…' : 'Entra' }}
@@ -46,11 +58,15 @@ async function onSubmit() {
   error.value = null
   try {
     await auth.login(loginId.value, password.value)
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
+    const redirect = typeof route.query.redirect === 'string'
+      ? route.query.redirect
+      : '/'
     await navigateTo(redirect)
   }
   catch (err) {
-    error.value = err instanceof ApiError ? err.message : 'Credenziali non valide'
+    error.value = err instanceof ApiError
+      ? err.message
+      : 'Credenziali non valide'
   }
   finally {
     loading.value = false

@@ -47,7 +47,14 @@ const isSquare = computed(() => (!slots.default && !props.label) || props.square
 
 <script lang="ts">
 export const buttonSize = ['xs', 'sm', 'md', 'lg', 'xl'] as const
-export const buttonVariant = ['primary', 'secondary', 'accent', 'outline', 'ghost', 'link'] as const
+export const buttonVariant = [
+  'primary',
+  'secondary',
+  'accent',
+  'outline',
+  'ghost',
+  'link',
+] as const
 
 export interface ButtonProps extends Omit<LinkProps, 'raw' | 'custom'> {
   label?: string
@@ -69,7 +76,7 @@ export interface ButtonSlots {
 }
 </script>
 
-<style lang="postcss">
+<style>
 .ui-button {
   --gap-v: 1px;
   --gap-h: 3px;

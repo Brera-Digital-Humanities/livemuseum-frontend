@@ -1,6 +1,13 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  extends: [['../ui', { meta: { name: 'ui' } }]],
+  extends: [
+    [
+      '../ui',
+      {
+        meta: { name: 'ui' },
+      },
+    ],
+  ],
   modules: ['@nuxt/fonts'],
   ssr: false,
   app: {
@@ -25,8 +32,8 @@ export default defineNuxtConfig({
   },
   css: [
     'maplibre-gl/dist/maplibre-gl.css',
-    './app/assets/styles/variables.css',
-    './app/assets/styles/app.css',
+    '@/assets/styles/variables.css',
+    '@/assets/styles/app.css',
   ],
   runtimeConfig: {
     public: {
@@ -51,6 +58,8 @@ export default defineNuxtConfig({
         'latin',
       ],
     },
-    families: [{ name: 'Instrument Sans', provider: 'bunny' }],
+    families: [
+      { name: 'Instrument Sans', provider: 'bunny' },
+    ],
   },
 })

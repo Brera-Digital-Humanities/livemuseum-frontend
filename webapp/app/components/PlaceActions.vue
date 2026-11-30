@@ -52,7 +52,10 @@ function showToast(msg: string) {
 
 async function onSave() {
   if (!isLoggedIn.value) {
-    navigateTo({ path: '/auth/login', query: { redirect: route.fullPath } })
+    navigateTo({
+      path: '/auth/login',
+      query: { redirect: route.fullPath },
+    })
     return
   }
   if (savingBookmark.value)

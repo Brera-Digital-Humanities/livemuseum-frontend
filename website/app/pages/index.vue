@@ -107,7 +107,7 @@ const { data } = await useFetch('/api/homepage')
 ]) */
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 header {
   display: flex;
   align-items: center;

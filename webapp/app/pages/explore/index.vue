@@ -81,7 +81,12 @@ async function refresh() {
     return
   const b = map.getBounds()
   await fetchClusters(
-    { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() },
+    {
+      west: b.getWest(),
+      south: b.getSouth(),
+      east: b.getEast(),
+      north: b.getNorth(),
+    },
     map.getZoom(),
     serverFilterQuery(),
   )
@@ -121,7 +126,9 @@ function clusterToPlace(c: ClusterPoint): Place {
     municipality: '',
     region: '',
     schedaType: 'base',
-    scheda: c.imageUrl ? { coverUrl: c.imageUrl } : undefined,
+    scheda: c.imageUrl
+      ? { coverUrl: c.imageUrl }
+      : undefined,
   }
 }
 
@@ -133,11 +140,16 @@ function render() {
     const el = document.createElement('div')
     if (c.count > 1) {
       el.className = 'm-cluster'
-      el.textContent = c.count > 999 ? '999+' : String(c.count)
+      el.textContent = c.count > 999
+        ? '999+'
+        : String(c.count)
       el.style.setProperty('--scale', String(1 + Math.min(c.count / 50, 0.8)))
       // Zoom toward the cell — at zoom >=15 the next fetch returns individual pins.
       el.addEventListener('click', () => {
-        map!.easeTo({ center: [c.lng, c.lat], zoom: Math.min(map!.getZoom() + 2, 16) })
+        map!.easeTo({
+          center: [c.lng, c.lat],
+          zoom: Math.min(map!.getZoom() + 2, 16),
+        })
       })
     }
     else {
@@ -147,7 +159,9 @@ function render() {
       el.addEventListener('click', (e) => {
         e.stopPropagation()
         selected.value = clusterToPlace(c)
-        map!.easeTo({ center: [c.lng, c.lat] })
+        map!.easeTo({
+          center: [c.lng, c.lat],
+        })
       })
     }
     markers.push(new maplibregl.Marker({ element: el }).setLngLat([c.lng, c.lat]).addTo(map))
@@ -169,12 +183,16 @@ onMounted(async () => {
   const hasUrl = Number.isFinite(uLat) && Number.isFinite(uLng) && Number.isFinite(uZ)
   const center: [number, number] = hasUrl
     ? [uLng, uLat]
-    : onUserLoc && fix ? [fix.lng, fix.lat] : DEFAULT_CENTER
+    : onUserLoc && fix
+      ? [fix.lng, fix.lat]
+      : DEFAULT_CENTER
   map = new maplibregl.Map({
     container: container.value,
     style: osmRasterStyle,
     center,
-    zoom: hasUrl ? uZ : onUserLoc ? 13 : 11,
+    zoom: hasUrl
+      ? uZ
+      : onUserLoc ? 13 : 11,
     minZoom: 6,
     attributionControl: { compact: true },
   })

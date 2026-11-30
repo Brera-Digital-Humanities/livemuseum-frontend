@@ -1,15 +1,23 @@
 {
   "name": "livemuseum",
-  "private": "true",
   "version": "0.1.0",
-  "packageManager": "pnpm@11.7.0",
+  "private": "true",
+  "packageManager": "pnpm@12.23.0",
   "description": "",
-  "repository": "https://github.com/nonlinearcom/livemuseum",
+  "repository": "https://github.com/Brera-Digital-Humanities/livemuseum-frontend",
   "engines": {
-    "node": ">=22"
+    "node": "^24.22.3"
   },
   "scripts": {
     "dev:app": "pnpm --filter @livemuseum/webapp dev",
-    "dev:site": "pnpm --filter @livemuseum/website dev"
+    "dev:site": "pnpm --filter @livemuseum/website dev",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "catalog:",
+    "@nuxt/eslint-config": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-format": "catalog:"
   }
 }

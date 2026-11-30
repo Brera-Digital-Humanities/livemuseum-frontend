@@ -49,7 +49,7 @@ export interface PopoverProps extends PopoverRootProps, PopoverContentProps {
 export interface PopoverEmits extends PopoverRootEmits, PopoverContentEmits {}
 </script>
 
-<style lang="postcss">
+<style>
 .PopoverContent {
   width: var(--reka-popover-trigger-width, 220px);
   min-width: 220px;

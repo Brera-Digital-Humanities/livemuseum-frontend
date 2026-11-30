@@ -61,7 +61,7 @@ watch(emblaApi, (api) => {
 }, { immediate: true })
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .gallery-single {
   --slide-peek: var(--app-padding);
   position: relative;
@@ -122,7 +122,7 @@ watch(emblaApi, (api) => {
 }
 </style>
 
-<style lang="postcss">
+<style>
 .embla__prev,
 .embla__next {
   position: absolute;

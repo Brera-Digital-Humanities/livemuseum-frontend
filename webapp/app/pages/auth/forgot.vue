@@ -3,23 +3,34 @@
     <form v-if="!sent" @submit.prevent="onSubmit">
       <label class="field">
         <span>Email</span>
-        <input v-model="email" type="email" autocomplete="email" required>
+        <input
+          v-model="email"
+          type="email"
+          autocomplete="email"
+          required
+        >
       </label>
 
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error" class="error">
+        {{ error }}
+      </p>
 
       <button class="submit" type="submit" :disabled="loading">
         {{ loading ? 'Invio…' : 'Invia codice' }}
       </button>
 
-      <p class="alt"><NuxtLink to="/auth/login">Torna all'accesso</NuxtLink></p>
+      <p class="alt">
+        <NuxtLink to="/auth/login">Torna all'accesso</NuxtLink>
+      </p>
     </form>
 
     <template v-else>
       <p class="notice">
         Se l'email è registrata, riceverai un codice di reset.
       </p>
-      <p class="alt"><NuxtLink to="/auth/reset">Ho già un codice →</NuxtLink></p>
+      <p class="alt">
+        <NuxtLink to="/auth/reset">Ho già un codice →</NuxtLink>
+      </p>
     </template>
   </AuthShell>
 </template>
@@ -45,7 +56,9 @@ async function onSubmit() {
     sent.value = true
   }
   catch (err) {
-    error.value = err instanceof ApiError ? err.message : 'Richiesta non riuscita'
+    error.value = err instanceof ApiError
+      ? err.message
+      : 'Richiesta non riuscita'
   }
   finally {
     loading.value = false

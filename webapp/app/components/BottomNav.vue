@@ -27,11 +27,15 @@ const route = useRoute()
 const { isLoggedIn, userId } = useAuth()
 
 const meLink = computed(() =>
-  isLoggedIn.value && userId.value != null ? `/u/${userId.value}` : '/auth/login',
+  isLoggedIn.value && userId.value != null
+    ? `/u/${userId.value}`
+    : '/auth/login',
 )
 
 function isActive(prefix: string) {
-  return prefix === '/' ? route.path === '/' : route.path.startsWith(prefix)
+  return prefix === '/'
+    ? route.path === '/'
+    : route.path.startsWith(prefix)
 }
 </script>
 

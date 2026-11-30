@@ -147,7 +147,10 @@ async function publish() {
   }
   catch (err) {
     if (err instanceof AuthRequiredError) {
-      await navigateTo({ path: '/auth/login', query: { redirect: '/capture/confirm' } })
+      await navigateTo({
+        path: '/auth/login',
+        query: { redirect: '/capture/confirm' },
+      })
       return
     }
     console.error(err)

@@ -111,7 +111,9 @@ const categoryIcon = computed(() => categoryIconFor(props.place.category))
 const location = computed(() =>
   [props.place.municipality, props.place.region].filter(Boolean).join(' · '),
 )
-const hook = computed(() => (isLivemuseum.value ? props.place.scheda?.editorialHook ?? null : null))
+const hook = computed(() => (isLivemuseum.value
+  ? props.place.scheda?.editorialHook ?? null
+  : null))
 
 const mostLiked = computed(() =>
   [...props.photos].sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0))[0] ?? null,
@@ -122,8 +124,15 @@ const cover = computed(() => {
     const c = props.place.scheda?.coverCredit
     const credit = c?.kind === 'editorial'
       ? `a cura di ${c.editor}`
-      : c?.kind === 'db' ? c.source : null
-    return { url, credit, placeholder: false, authorUsername: null as string | null }
+      : c?.kind === 'db'
+        ? c.source
+        : null
+    return {
+      url,
+      credit,
+      placeholder: false,
+      authorUsername: null as string | null,
+    }
   }
   if (mostLiked.value) {
     return {
@@ -133,7 +142,12 @@ const cover = computed(() => {
       authorUsername: mostLiked.value.authorUsername,
     }
   }
-  return { url: null as string | null, credit: null, placeholder: true, authorUsername: null }
+  return {
+    url: null as string | null,
+    credit: null,
+    placeholder: true,
+    authorUsername: null,
+  }
 })
 
 const signals = computed(() => {
@@ -141,10 +155,18 @@ const signals = computed(() => {
   if (!s)
     return []
   const out: { icon: string, value: string }[] = []
-  if (s.likes)
-    out.push({ icon: 'lucide:heart', value: compactNumber(s.likes) })
-  if (s.bookmarks)
-    out.push({ icon: 'lucide:bookmark', value: compactNumber(s.bookmarks) })
+  if (s.likes) {
+    out.push({
+      icon: 'lucide:heart',
+      value: compactNumber(s.likes),
+    })
+  }
+  if (s.bookmarks) {
+    out.push({
+      icon: 'lucide:bookmark',
+      value: compactNumber(s.bookmarks),
+    })
+  }
   return out
 })
 

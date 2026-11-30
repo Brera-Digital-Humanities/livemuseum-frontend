@@ -4,33 +4,29 @@
   "description": "",
   "scripts": {
     "dev": "nuxt dev",
-    "postinstall": "nuxt prepare",
     "build": "nuxt build",
     "start": "node .output/server/index.mjs",
-    "generate": "nuxt generate",
-    "cleanup": "nuxt cleanup",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "typecheck": "nuxt typecheck",
+    "postinstall": "nuxt prepare",
+    "cleanup": "nuxt cleanup"
   },
   "dependencies": {
     "@livemuseum/ui": "workspace:^",
-    "@nuxt/fonts": "^0.14.0",
-    "@vueuse/core": "^14.3.0",
+    "@nuxt/fonts": "catalog:",
+    "@vueuse/core": "catalog:",
     "exifr": "^7.1.3",
     "heic2any": "^0.0.4",
-    "maplibre-gl": "^5.24.0",
-    "nuxt": "4.4.8",
-    "vue": "^3.5.38",
-    "vue-router": "^5.1.0"
+    "maplibre-gl": "catalog:",
+    "nuxt": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^9.0.0",
-    "@nuxt/eslint": "^1.16.0",
-    "@stylistic/eslint-plugin": "^5.10.0",
-    "eslint": "^10.5.0",
-    "eslint-plugin-format": "^2.0.1",
-    "postcss-nested": "^7.0.2",
-    "typescript": "^6.0.3",
-    "vue-tsc": "^3.3.5"
+    "@nuxt/eslint-config": "catalog:",
+    "@types/geojson": "^7946.0.16",
+    "typescript": "catalog:",
+    "vue-tsc": "catalog:"
   }
 }

@@ -6,7 +6,7 @@
 import type { Footprint } from '#shared/types/footprint'
 
 import { until, useElementSize } from '@vueuse/core'
-import { AmbientLight, Box3, BufferGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshPhongMaterial, OrthographicCamera, Path, PerspectiveCamera, Scene, Shape, Vector3, WebGLRenderer } from 'three'
+import { AmbientLight, Box3, BufferGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshPhongMaterial, OrthographicCamera, Path, Scene, Shape, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
 const props = defineProps<{
@@ -25,7 +25,12 @@ const withControls = false
 
 let scene, camera, renderer, controls
 
-const footprintMaterial = new MeshPhongMaterial({ color: props.color ?? 0xF5AECD, side: DoubleSide, transparent: true, opacity: 0 })
+const footprintMaterial = new MeshPhongMaterial({
+  color: props.color ?? 0xF5AECD,
+  side: DoubleSide,
+  transparent: true,
+  opacity: 0,
+})
 
 const parseFootprint = (el: Footprint) => {
   const rings = { outers: [], inners: [] }
@@ -51,7 +56,12 @@ const parseFootprint = (el: Footprint) => {
 
 const createShapeContour = (shape, color = 0xE35B97) => {
   const group = new Group()
-  const material = new LineBasicMaterial({ color, transparent: true, opacity: 0, depthTest: false })
+  const material = new LineBasicMaterial({
+    color,
+    transparent: true,
+    opacity: 0,
+    depthTest: false,
+  })
 
   const addLine = (points: any) => {
     const line = new LineLoop(new BufferGeometry().setFromPoints(points), material)
@@ -155,7 +165,9 @@ const clamp = (value, min, max) => Math.max(min, Math.min(value, max))
 const Easing = {
   linear: t => t,
   easeOutQuad: t => t * (2 - t),
-  easeInOutQuad: t => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t,
+  easeInOutQuad: t => t < 0.5
+    ? 2 * t * t
+    : -1 + (4 - 2 * t) * t,
 }
 
 const mapAndClamp = (x, minIn, maxIn, minOut, maxOut, easingFn = Easing.linear) => {
@@ -231,7 +243,7 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style lang="postcss">
+<style>
 .footprint {
   position: absolute;
   top: 0;

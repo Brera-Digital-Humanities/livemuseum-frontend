@@ -1,3 +1,4 @@
+import type { Feature, Polygon } from 'geojson'
 import type { StyleSpecification } from 'maplibre-gl'
 
 export const osmRasterStyle: StyleSpecification = {
@@ -28,7 +29,7 @@ export function circlePolygonGeoJSON(
   center: { lat: number, lng: number },
   radiusMeters: number,
   steps = 64,
-): GeoJSON.Feature<GeoJSON.Polygon> {
+): Feature<Polygon> {
   const coords: [number, number][] = []
   const earthRadius = 6371000
   const lat = (center.lat * Math.PI) / 180
@@ -49,6 +50,9 @@ export function circlePolygonGeoJSON(
   return {
     type: 'Feature',
     properties: {},
-    geometry: { type: 'Polygon', coordinates: [coords] },
+    geometry: {
+      type: 'Polygon',
+      coordinates: [coords],
+    },
   }
 }

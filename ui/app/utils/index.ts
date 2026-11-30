@@ -22,7 +22,9 @@ export function get(object: Record<string, any> | undefined, path: (string | num
   if (typeof path === 'string') {
     path = path.split('.').map((key) => {
       const numKey = Number(key)
-      return Number.isNaN(numKey) ? key : numKey
+      return Number.isNaN(numKey)
+        ? key
+        : numKey
     })
   }
 
@@ -35,5 +37,7 @@ export function get(object: Record<string, any> | undefined, path: (string | num
     result = result[key]
   }
 
-  return result !== undefined ? result : defaultValue
+  return result !== undefined
+    ? result
+    : defaultValue
 }

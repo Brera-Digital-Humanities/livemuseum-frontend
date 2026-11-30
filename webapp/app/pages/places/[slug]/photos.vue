@@ -164,7 +164,10 @@ watch(uiSort, (s) => {
   setSort(s)
 })
 
-const loginLink = computed(() => ({ path: '/auth/login', query: { redirect: route.fullPath } }))
+const loginLink = computed(() => ({
+  path: '/auth/login',
+  query: { redirect: route.fullPath },
+}))
 
 const selected = ref<Photo | null>(null)
 

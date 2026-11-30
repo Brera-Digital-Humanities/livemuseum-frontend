@@ -21,7 +21,9 @@ export const useCamera = () => {
     error.value = null
     try {
       const s = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: facingMode.value } },
+        video: {
+          facingMode: { ideal: facingMode.value },
+        },
         audio: false,
       })
       stream.value = s
@@ -74,7 +76,9 @@ export const useCamera = () => {
   }
 
   async function flip() {
-    facingMode.value = facingMode.value === 'environment' ? 'user' : 'environment'
+    facingMode.value = facingMode.value === 'environment'
+      ? 'user'
+      : 'environment'
     stop()
     await start()
   }
@@ -93,5 +97,14 @@ export const useCamera = () => {
 
   onBeforeUnmount(() => stop())
 
-  return { videoRef, status, facingMode, error, start, stop, flip, capture }
+  return {
+    videoRef,
+    status,
+    facingMode,
+    error,
+    start,
+    stop,
+    flip,
+    capture,
+  }
 }

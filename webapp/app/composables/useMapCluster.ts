@@ -55,13 +55,19 @@ export const useMapCluster = () => {
       const bbox = `${bounds.south},${bounds.west},${bounds.north},${bounds.east}`
       const res = await useApiClient()<ApiClusterResponse>('/pois/cluster', {
         headers: poisApiKeyHeader(),
-        query: { bbox, zoom: Math.min(Math.round(zoom), MAX_CLUSTER_ZOOM), ...filterQuery },
+        query: {
+          bbox,
+          zoom: Math.min(Math.round(zoom), MAX_CLUSTER_ZOOM),
+          ...filterQuery,
+        },
       })
       clusters.value = (res.data ?? []).map(c => ({
         lat: c.lat,
         lng: c.lng,
         count: c.count,
-        id: c.id != null ? String(c.id) : undefined,
+        id: c.id != null
+          ? String(c.id)
+          : undefined,
         slug: c.slug ?? undefined,
         title: c.title ?? undefined,
         type: c.type ?? undefined,
@@ -78,5 +84,11 @@ export const useMapCluster = () => {
     }
   }
 
-  return { clusters, totalPois, pending, error, fetchClusters }
+  return {
+    clusters,
+    totalPois,
+    pending,
+    error,
+    fetchClusters,
+  }
 }

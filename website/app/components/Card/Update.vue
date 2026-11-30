@@ -29,7 +29,7 @@ interface CardProp {
 defineProps<CardProp>()
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .card-update {
   position: relative;
   display: grid;

@@ -13,6 +13,7 @@
 </template>
 
 <script setup lang="ts">
+import type { EditorialBlock } from '#shared/types/editorial'
 import { RecordEditorialGallery, RecordEditorialRichText } from '#components'
 
 interface EditorialSection {
@@ -35,7 +36,7 @@ function resolveComponent(type: 'richtext' | 'gallery') {
 }
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 article {
   display: flex;
   flex-direction: column;

@@ -16,7 +16,9 @@ export const usePlaces = () => {
     const byId = new Map(places.value.map(p => [p.id, p]))
     for (const p of incoming)
       byId.set(p.id, p)
-    places.value = [...byId.values()]
+    places.value = [
+      ...byId.values(),
+    ]
   }
 
   async function loadMock() {
@@ -68,5 +70,13 @@ export const usePlaces = () => {
     return places.value.find(p => p.id === id) ?? null
   }
 
-  return { places, loaded, loading, apiEnabled, load, loadNearby, getById }
+  return {
+    places,
+    loaded,
+    loading,
+    apiEnabled,
+    load,
+    loadNearby,
+    getById,
+  }
 }

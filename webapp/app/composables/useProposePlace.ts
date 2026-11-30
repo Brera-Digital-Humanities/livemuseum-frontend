@@ -56,12 +56,21 @@ export const useProposePlace = () => {
       },
     })
     const status = (res?.status ?? 'OK').toUpperCase()
-    if (status === 'DUPLICATE' && res.poi)
-      return { outcome: 'duplicate', place: poiToPlace(res.poi) }
+    if (status === 'DUPLICATE' && res.poi) {
+      return {
+        outcome: 'duplicate',
+        place: poiToPlace(res.poi),
+      }
+    }
     if (status === 'KO')
       return { outcome: 'error' }
     return { outcome: 'ok' }
   }
 
-  return { categories, loadCategories, findDuplicate, submit }
+  return {
+    categories,
+    loadCategories,
+    findDuplicate,
+    submit,
+  }
 }

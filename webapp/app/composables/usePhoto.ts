@@ -31,7 +31,9 @@ export const usePhoto = (id: MaybeRefOrGetter<string>) => {
       const raw = await useApiClient()<ApiPicture & { data?: ApiPicture }>(`/pictures/${pid}/view`)
       const pic = raw.data ?? raw
       const viewerId = userId.value ?? undefined
-      const coords = pic.poi ? { lat: pic.poi.lat, lng: pic.poi.lng } : undefined
+      const coords = pic.poi
+        ? { lat: pic.poi.lat, lng: pic.poi.lng }
+        : undefined
       photo.value = pictureToPhoto(pic, coords, viewerId)
       comments.value = flattenComments(pic.comments?.comments ?? [], viewerId)
       placeSlug.value = pic.poi?.slug ?? null
@@ -46,5 +48,13 @@ export const usePhoto = (id: MaybeRefOrGetter<string>) => {
     }
   }
 
-  return { photo, comments, placeSlug, placeName, pending, error, load }
+  return {
+    photo,
+    comments,
+    placeSlug,
+    placeName,
+    pending,
+    error,
+    load,
+  }
 }

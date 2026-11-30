@@ -3,25 +3,43 @@
     <form v-if="!done" @submit.prevent="onSubmit">
       <label class="field">
         <span>Codice</span>
-        <input v-model="code" type="text" inputmode="text" required>
+        <input
+          v-model="code"
+          type="text"
+          inputmode="text"
+          required
+        >
       </label>
       <label class="field">
         <span>Nuova password</span>
-        <input v-model="password" type="password" autocomplete="new-password" required>
+        <input
+          v-model="password"
+          type="password"
+          autocomplete="new-password"
+          required
+        >
       </label>
 
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error" class="error">
+        {{ error }}
+      </p>
 
       <button class="submit" type="submit" :disabled="loading">
         {{ loading ? 'Salvataggio…' : 'Reimposta' }}
       </button>
 
-      <p class="alt"><NuxtLink to="/auth/login">Torna all'accesso</NuxtLink></p>
+      <p class="alt">
+        <NuxtLink to="/auth/login">Torna all'accesso</NuxtLink>
+      </p>
     </form>
 
     <template v-else>
-      <p class="notice">Password aggiornata.</p>
-      <p class="alt"><NuxtLink to="/auth/login">Accedi →</NuxtLink></p>
+      <p class="notice">
+        Password aggiornata.
+      </p>
+      <p class="alt">
+        <NuxtLink to="/auth/login">Accedi →</NuxtLink>
+      </p>
     </template>
   </AuthShell>
 </template>
@@ -34,7 +52,9 @@ definePageMeta({ name: 'auth-reset' })
 const auth = useAuth()
 const route = useRoute()
 
-const code = ref(typeof route.query.code === 'string' ? route.query.code : '')
+const code = ref(typeof route.query.code === 'string'
+  ? route.query.code
+  : '')
 const password = ref('')
 const loading = ref(false)
 const error = ref<string | null>(null)
@@ -50,7 +70,9 @@ async function onSubmit() {
     done.value = true
   }
   catch (err) {
-    error.value = err instanceof ApiError ? err.message : 'Reset non riuscito'
+    error.value = err instanceof ApiError
+      ? err.message
+      : 'Reset non riuscito'
   }
   finally {
     loading.value = false

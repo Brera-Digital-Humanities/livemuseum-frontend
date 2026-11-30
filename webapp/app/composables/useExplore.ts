@@ -14,7 +14,15 @@ export interface ExploreFilters {
 
 export type ExploreSort = 'closest' | 'photos' | 'reviews' | 'visits' | 'recent' | 'unlock'
 
-const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+const WEEKDAYS = [
+  'sun',
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat',
+]
 
 // Single-page size for the explore list/map. The old unpaginated /pois/all
 // streamed ~150k records and timed out the connection; one capped page keeps it
@@ -22,7 +30,13 @@ const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 const EXPLORE_PER_PAGE = 200
 
 function defaultFilters(): ExploreFilters {
-  return { category: null, radius: null, openNow: false, toUnlock: false, enhanced: false }
+  return {
+    category: null,
+    radius: null,
+    openNow: false,
+    toUnlock: false,
+    enhanced: false,
+  }
 }
 
 // "open now": the place has a weekday list + an "HH:MM-HH:MM" range, today is in
@@ -63,10 +77,16 @@ export const useExplore = () => {
   // schedaType toggles collapse to the single param (unlockable wins if both).
   function serverFilterQuery(): Record<string, string> {
     const f = filters.value
-    const schedaType = f.toUnlock ? 'unlockable' : f.enhanced ? 'livemuseum' : undefined
+    const schedaType = f.toUnlock
+      ? 'unlockable'
+      : f.enhanced ? 'livemuseum' : undefined
     return {
-      ...(f.category ? { category: f.category } : {}),
-      ...(schedaType ? { schedaType } : {}),
+      ...(f.category
+        ? { category: f.category }
+        : {}),
+      ...(schedaType
+        ? { schedaType }
+        : {}),
     }
   }
 
@@ -86,13 +106,24 @@ export const useExplore = () => {
       // 12s timeout: pois/search can hang on staging (unindexed text/location search
       // over ~107k) — fail to an error+retry instead of an infinite spinner.
       const poisReq = q
-        ? api<ApiEnvelope<ApiPoi[]>>('/pois/search', { query: { q, page: 1, per_page: EXPLORE_PER_PAGE, ...filterQuery }, timeout: 12000 })
+        ? api<ApiEnvelope<ApiPoi[]>>('/pois/search', {
+            query: {
+              q,
+              page: 1,
+              per_page: EXPLORE_PER_PAGE,
+              ...filterQuery,
+            },
+            timeout: 12000,
+          })
         : api<ApiEnvelope<ApiPoi[]>>('/pois/all', {
             headers: poisApiKeyHeader(),
             query: { page: 1, per_page: EXPLORE_PER_PAGE, ...filterQuery },
             timeout: 12000,
           })
-      const [poisRes] = await Promise.all([poisReq, loadCategories()])
+      const [poisRes] = await Promise.all([
+        poisReq,
+        loadCategories(),
+      ])
       places.value = (poisRes.data ?? []).map(poiToPlace)
       loadedKey.value = key
     }
@@ -107,7 +138,9 @@ export const useExplore = () => {
 
   function distanceOf(place: Place): number | null {
     const u = userCoords.value
-    return u ? distanceMeters(u, place.coordinates) : null
+    return u
+      ? distanceMeters(u, place.coordinates)
+      : null
   }
 
   // category + schedaType are filtered server-side in `load`; re-checking them
@@ -157,7 +190,13 @@ export const useExplore = () => {
 
   const activeFilterCount = computed(() => {
     const f = filters.value
-    return [f.category, f.radius, f.openNow || null, f.toUnlock || null, f.enhanced || null]
+    return [
+      f.category,
+      f.radius,
+      f.openNow || null,
+      f.toUnlock || null,
+      f.enhanced || null,
+    ]
       .filter(Boolean)
       .length
   })

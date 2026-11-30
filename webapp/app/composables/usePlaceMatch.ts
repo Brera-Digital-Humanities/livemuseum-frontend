@@ -46,7 +46,9 @@ export const usePlaceMatch = (
 
   const strongMatch = computed<Place | null>(() => {
     const close = candidates.value.filter(p => p.distance <= RULES.STRONG_MATCH_M)
-    return close.length === 1 ? close[0]! : null
+    return close.length === 1
+      ? close[0]!
+      : null
   })
 
   const unlockableInRange = computed<Place | null>(() => {

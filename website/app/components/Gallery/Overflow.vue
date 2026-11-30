@@ -15,7 +15,7 @@ const [emblaRef] = useEmblaCarousel({}, [
 ])
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .embla__container {
   display: flex;
   gap: var(--app-gap);

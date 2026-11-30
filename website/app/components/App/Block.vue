@@ -29,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ButtonProps } from '#layers/ui/app/types'
+import type { ButtonProps } from '#layers/ui/app/components/Button.vue'
 
 const props = defineProps<BlockProps>()
 </script>
@@ -53,7 +53,7 @@ export interface BlockSlots {
 }
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .app-block {
   position: relative;
   display: flex;

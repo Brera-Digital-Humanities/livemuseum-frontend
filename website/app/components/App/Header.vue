@@ -16,7 +16,7 @@
 const { theme } = useNavigationTheme()
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 nav {
   position: absolute;
   top: 0;

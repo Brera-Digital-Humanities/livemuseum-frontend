@@ -15,6 +15,8 @@ export interface Icon {
 }
 
 export function useIconCollection(icon: Icon | string) {
-  return typeof icon === 'string' ? { name: icon } : icon
+  return typeof icon === 'string'
+    ? { name: icon }
+    : icon
 }
 </script>

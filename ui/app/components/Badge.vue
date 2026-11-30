@@ -31,7 +31,12 @@ const isSquare = computed(() => !slots.default && !props.label)
 
 <script lang="ts">
 export const badgeSize = ['xs', 'sm', 'md', 'lg', 'xl'] as const
-export const badgeVariant = ['primary', 'secondary', 'accent', 'outline'] as const
+export const badgeVariant = [
+  'primary',
+  'secondary',
+  'accent',
+  'outline',
+] as const
 
 export interface BadgeProps {
   /**
@@ -56,7 +61,7 @@ export interface BadgeSlots {
 }
 </script>
 
-<style lang="postcss">
+<style>
 .ui-badge {
   --gap-v: 1px;
   --gap-h: 3px;

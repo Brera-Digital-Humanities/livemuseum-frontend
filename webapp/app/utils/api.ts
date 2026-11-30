@@ -34,7 +34,9 @@ export class ApiError extends Error {
 
 // SPA-only token storage (the bearer lives in localStorage; useAuth owns writes).
 export function getAuthToken(): string | null {
-  return import.meta.client ? localStorage.getItem(TOKEN_KEY) : null
+  return import.meta.client
+    ? localStorage.getItem(TOKEN_KEY)
+    : null
 }
 export function setAuthToken(token: string) {
   if (import.meta.client)

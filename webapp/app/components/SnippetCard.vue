@@ -141,7 +141,9 @@ const credit = computed(() => {
 
 // Author profile link for the cover credit (feed UGC covers carry the user id).
 const creditLink = computed(() =>
-  props.triggerEvent?.actorId ? `/u/${props.triggerEvent.actorId}` : null,
+  props.triggerEvent?.actorId
+    ? `/u/${props.triggerEvent.actorId}`
+    : null,
 )
 
 // C · schedaType chip.
@@ -164,29 +166,41 @@ const trigger = computed(() => {
     return null
   switch (e.kind) {
     case 'photo_uploaded':
-      return { icon: 'lucide:camera', text: `nuova foto${e.actor ? ` · ${e.actor}` : ''}` }
+      return { icon: 'lucide:camera', text: `nuova foto${e.actor
+        ? ` · ${e.actor}`
+        : ''}` }
     case 'place_unlocked':
-      return { icon: 'lucide:unlock', text: `sbloccato${e.actor ? ` da ${e.actor}` : ''}` }
+      return { icon: 'lucide:unlock', text: `sbloccato${e.actor
+        ? ` da ${e.actor}`
+        : ''}` }
     case 'comment_added':
-      return { icon: 'lucide:message-circle', text: `commento${e.actor ? ` · ${e.actor}` : ''}` }
+      return { icon: 'lucide:message-circle', text: `commento${e.actor
+        ? ` · ${e.actor}`
+        : ''}` }
     case 'editorial_highlight':
       return { icon: 'lucide:sparkles', text: 'in evidenza · redazione' }
     default:
       return null
   }
 })
-const triggerAt = computed(() => (props.triggerEvent?.at ? timeAgo(props.triggerEvent.at) : ''))
+const triggerAt = computed(() => (props.triggerEvent?.at
+  ? timeAgo(props.triggerEvent.at)
+  : ''))
 
 // F · editorial hook — livemuseum only, no automatic fallback.
 const hook = computed(() =>
-  props.place.schedaType === 'livemuseum' ? props.place.scheda?.editorialHook ?? null : null,
+  props.place.schedaType === 'livemuseum'
+    ? props.place.scheda?.editorialHook ?? null
+    : null,
 )
 
 const location = computed(() =>
   [props.place.municipality, props.place.region].filter(Boolean).join(' · '),
 )
 const distanceLabel = computed(() =>
-  props.showDistance && typeof props.distanceM === 'number' ? formatDistance(props.distanceM) : null,
+  props.showDistance && typeof props.distanceM === 'number'
+    ? formatDistance(props.distanceM)
+    : null,
 )
 
 const categoryIcon = computed(() => categoryIconFor(props.place.category))
@@ -197,10 +211,18 @@ const signals = computed(() => {
   if (!s)
     return []
   const out: { icon: string, value: string }[] = []
-  if (s.likes)
-    out.push({ icon: 'lucide:heart', value: compactNumber(s.likes) })
-  if (s.bookmarks)
-    out.push({ icon: 'lucide:bookmark', value: compactNumber(s.bookmarks) })
+  if (s.likes) {
+    out.push({
+      icon: 'lucide:heart',
+      value: compactNumber(s.likes),
+    })
+  }
+  if (s.bookmarks) {
+    out.push({
+      icon: 'lucide:bookmark',
+      value: compactNumber(s.bookmarks),
+    })
+  }
   return out
 })
 
@@ -210,14 +232,30 @@ const stats = computed(() => {
   if (!s)
     return []
   const out: { value: string, label: string }[] = []
-  if (s.photos)
-    out.push({ value: compactNumber(s.photos), label: 'foto' })
-  if (s.reviews)
-    out.push({ value: compactNumber(s.reviews), label: 'recensioni' })
-  if (s.visits)
-    out.push({ value: compactNumber(s.visits), label: 'visite' })
-  else if (s.comments)
-    out.push({ value: compactNumber(s.comments), label: 'commenti' })
+  if (s.photos) {
+    out.push({
+      value: compactNumber(s.photos),
+      label: 'foto',
+    })
+  }
+  if (s.reviews) {
+    out.push({
+      value: compactNumber(s.reviews),
+      label: 'recensioni',
+    })
+  }
+  if (s.visits) {
+    out.push({
+      value: compactNumber(s.visits),
+      label: 'visite',
+    })
+  }
+  else if (s.comments) {
+    out.push({
+      value: compactNumber(s.comments),
+      label: 'commenti',
+    })
+  }
   return out
 })
 </script>

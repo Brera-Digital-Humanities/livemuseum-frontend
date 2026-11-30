@@ -6,7 +6,13 @@
 
     <div v-else-if="error || !place" class="state state-error">
       <p>{{ error ?? 'Luogo non trovato' }}</p>
-      <UiButton to="/" variant="outline" size="sm" rounded label="Torna alla home" />
+      <UiButton
+        to="/"
+        variant="outline"
+        size="sm"
+        rounded
+        label="Torna alla home"
+      />
     </div>
 
     <!-- Dispatch on schedaType (SCR-02/03/04). base + livemuseum share SchedaLivemuseum. -->

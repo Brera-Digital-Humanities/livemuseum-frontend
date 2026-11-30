@@ -109,7 +109,7 @@ const emits = defineEmits<PaginationRootEmits>()
 const forwarded = useForwardPropsEmits(props, emits)
 </script>
 
-<style lang="postcss">
+<style>
 .PaginationList {
   display: flex;
   align-items: center;

@@ -25,10 +25,12 @@
     "reka-ui": "catalog:",
     "three": "^0.187.0",
     "vue": "catalog:",
-    "vue-router": "catalog:"
+    "vue-router": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@nuxt/eslint-config": "catalog:",
+    "@types/geojson": "^7946.0.16",
     "@types/three": "^0.187.0",
     "typescript": "catalog:",
     "vue-tsc": "catalog:"

@@ -8,7 +8,7 @@
       The Italian Museum Index
     </div>
 
-    <UiButton to="https://livemuseum.org" :variant="theme ? 'primary' : 'secondary'" label="Blog" />
+    <UiButton to="https://mag.livemuseum.it" :variant="theme ? 'primary' : 'secondary'" label="Blog" />
   </nav>
 </template>
 

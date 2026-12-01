@@ -9,7 +9,7 @@
     "vue-router": "catalog:"
   },
   "dependencies": {
-    "@nuxt/icon": "^2.6.3",
+    "@nuxt/icon": "^2.6.4",
     "@vueuse/core": "catalog:",
     "@vueuse/nuxt": "catalog:",
     "defu": "^6.1.7",

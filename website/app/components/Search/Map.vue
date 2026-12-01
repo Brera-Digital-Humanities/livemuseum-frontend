@@ -3,8 +3,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { LayerSpecification, MapLayerMouseEvent } from 'maplibre-gl'
+import type { AllPaintProperties, LayerSpecification, MapLayerMouseEvent } from 'maplibre-gl'
 import type { DatabaseRecord } from '#shared/types'
+import { Map, NavigationControl, Popup, setWorkerUrl } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 const props = defineProps<{
@@ -12,22 +13,21 @@ const props = defineProps<{
   zoom: number
 }>()
 
-const map = shallowRef<any>(null)
-const errorMessage = ref<string>()
-const container = useTemplateRef('containerRef')
 const { data } = await useFetch('/api/records/all')
+
+const container = useTemplateRef('containerRef')
+
+let map: Map | null = null
+const errorMessage = ref<string>()
 
 onMounted(async () => {
   if (!container.value)
     return
 
   try {
-    const mod = await import('maplibre-gl')
-    const maplibre = mod.default ?? mod
-    if (!maplibre?.Map)
-      throw new Error('maplibre.Map is undefined')
+    setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString())
 
-    map.value = new maplibre.Map({
+    map = new Map({
       container: container.value,
       cooperativeGestures: true,
       style: 'https://tiles.openfreemap.org/styles/positron',
@@ -37,7 +37,7 @@ onMounted(async () => {
       trackResize: true,
     })
 
-    map.value.addControl(new maplibre.NavigationControl(), 'top-right')
+    map.addControl(new NavigationControl(), 'top-right')
     const geojsonFeatures = (data.value ?? []).map((point) => {
       return {
         type: 'Feature',
@@ -55,7 +55,10 @@ onMounted(async () => {
       features: geojsonFeatures,
     }
 
-    map.value.on('load', () => {
+    map.on('load', () => {
+      if (!map)
+        return
+
       const theme = {
         land: '#ece2d7', // --bg-color
         water: '#ffeaf3', // --accent-2
@@ -75,10 +78,9 @@ onMounted(async () => {
         boundaries: '#b3b3b3', // --gray-5
       }
 
-      const setLayerColor = (layerId: string, property: string, colorValue: string) => {
-        if (map.value.getLayer(layerId)) {
-          map.value.setPaintProperty(layerId, property, colorValue)
-        }
+      const setLayerColor = (layerId: string, property: keyof AllPaintProperties, colorValue: string) => {
+        if (map?.getLayer(layerId))
+          map.setPaintProperty(layerId, property, colorValue)
       }
 
       // Base Landscapes
@@ -148,7 +150,7 @@ onMounted(async () => {
       setLayerColor('water_name_point_label', 'text-color', theme.waterText)
       setLayerColor('water_name_line_label', 'text-color', theme.waterText)
 
-      const layers = map.value.getStyle().layers
+      const layers = map.getStyle().layers
 
       const firstLabelLayer = layers.find((layer: LayerSpecification) =>
         layer.type === 'symbol'
@@ -158,12 +160,12 @@ onMounted(async () => {
 
       const beforeId = firstLabelLayer ? firstLabelLayer.id : undefined
 
-      map.value.addSource('pois', {
+      map.addSource('pois', {
         type: 'geojson',
         data: geojsonSourceData,
       })
 
-      map.value.addLayer({
+      map.addLayer({
         id: 'density-dots',
         type: 'circle',
         source: 'pois',
@@ -183,21 +185,21 @@ onMounted(async () => {
         },
       }, beforeId)
 
-      const popup = new maplibre.Popup({
+      const popup = new Popup({
         closeButton: true,
         closeOnClick: true,
       })
       popup.addClassName('popup')
 
-      map.value.on('mouseenter', 'density-dots', () => {
-        map.value.getCanvas().style.cursor = 'pointer'
+      map.on('mouseenter', 'density-dots', () => {
+        map!.getCanvas().style.cursor = 'pointer'
       })
 
-      map.value.on('mouseleave', 'density-dots', () => {
-        map.value.getCanvas().style.cursor = ''
+      map.on('mouseleave', 'density-dots', () => {
+        map!.getCanvas().style.cursor = ''
       })
 
-      map.value.on('click', 'density-dots', async (e: MapLayerMouseEvent) => {
+      map.on('click', 'density-dots', async (e: MapLayerMouseEvent) => {
         const feature = e.features?.[0]
         if (!feature || feature.geometry.type !== 'Point')
           return
@@ -212,9 +214,8 @@ onMounted(async () => {
             : -360
         }
 
-        popup.setLngLat(coordinates)
-          .setHTML('<div> Loading details...</div>')
-          .addTo(map.value)
+        if (map)
+          popup.setLngLat(coordinates).setHTML('<div> Loading details...</div>').addTo(map)
 
         try {
           // `$fetch`, not `useFetch`: this runs in an event handler, outside setup
@@ -242,10 +243,10 @@ onMounted(async () => {
   }
 })
 onBeforeUnmount(() => {
-  if (map.value)
-    map.value.remove()
+  if (map)
+    map.remove()
 
-  map.value = null
+  map = null
 })
 </script>
 

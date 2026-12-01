@@ -47,10 +47,9 @@
 </template>
 
 <script setup lang="ts">
-import type { Marker } from 'maplibre-gl'
 import type { Place } from '#shared/types/place'
 import type { ClusterPoint } from '~/composables/useMapCluster'
-import maplibregl from 'maplibre-gl'
+import { Map, Marker, setWorkerUrl } from 'maplibre-gl'
 import { inItaly } from '~/utils/geo'
 import { osmRasterStyle } from '~/utils/mapStyle'
 import { RULES } from '~/utils/rules'
@@ -71,7 +70,7 @@ const { clusters, totalPois, pending, error, fetchClusters } = useMapCluster()
 const container = ref<HTMLDivElement | null>(null)
 const selected = ref<Place | null>(null)
 
-let map: maplibregl.Map | null = null
+let map: Map | null = null
 let markers: Marker[] = []
 let mapReady = false
 
@@ -164,7 +163,7 @@ function render() {
         })
       })
     }
-    markers.push(new maplibregl.Marker({ element: el }).setLngLat([c.lng, c.lat]).addTo(map))
+    markers.push(new Marker({ element: el }).setLngLat([c.lng, c.lat]).addTo(map))
   }
 }
 
@@ -186,7 +185,9 @@ onMounted(async () => {
     : onUserLoc && fix
       ? [fix.lng, fix.lat]
       : DEFAULT_CENTER
-  map = new maplibregl.Map({
+  setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString())
+
+  map = new Map({
     container: container.value,
     style: osmRasterStyle,
     center,

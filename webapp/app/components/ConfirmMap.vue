@@ -3,9 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import type { Marker } from 'maplibre-gl'
 import type { CandidatePlace } from '~/composables/usePlaceMatch'
-import maplibregl, { LngLat } from 'maplibre-gl'
+import { LngLat, Map, Marker, setWorkerUrl } from 'maplibre-gl'
 import { distanceMeters, pointAtMaxRadius } from '~/utils/haversine'
 import { circlePolygonGeoJSON, osmRasterStyle } from '~/utils/mapStyle'
 import { RULES } from '~/utils/rules'
@@ -28,7 +27,7 @@ const MAX = computed(() => props.maxRadiusMeters ?? RULES.PIN_DRAG_MAX_M)
 const constrain = computed(() => props.constrain !== false)
 
 const container = ref<HTMLDivElement | null>(null)
-let map: maplibregl.Map | null = null
+let map: Map | null = null
 let pinMarker: Marker | null = null
 const candidateMarkers: Marker[] = []
 
@@ -40,7 +39,9 @@ onMounted(() => {
   if (!container.value)
     return
 
-  map = new maplibregl.Map({
+  setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString())
+
+  map = new Map({
     container: container.value,
     style: osmRasterStyle,
     center: [props.origin.lng, props.origin.lat],
@@ -83,7 +84,7 @@ onMounted(() => {
 
     const pinEl = document.createElement('div')
     pinEl.className = 'pin'
-    pinMarker = new maplibregl.Marker({ element: pinEl, draggable: true })
+    pinMarker = new Marker({ element: pinEl, draggable: true })
       .setLngLat([props.current.lng, props.current.lat])
       .addTo(map)
 
@@ -131,7 +132,7 @@ function addCandidateMarkers() {
       el.classList.add('unlock')
     if (c.id === props.selectedPlaceId)
       el.classList.add('selected')
-    const m = new maplibregl.Marker({ element: el })
+    const m = new Marker({ element: el })
       .setLngLat([c.coordinates.lng, c.coordinates.lat])
       .addTo(map)
     candidateMarkers.push(m)

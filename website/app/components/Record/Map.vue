@@ -7,6 +7,7 @@
 </template>
 
 <script setup lang="ts">
+import { Map, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 const props = defineProps<{
@@ -17,20 +18,17 @@ const props = defineProps<{
 
 const container = useTemplateRef('containerRef')
 
+let map: Map | null = null
 const errorMessage = ref<string>()
-const map = shallowRef<any>(null)
 
 onMounted(async () => {
   if (!container.value)
     return
 
   try {
-    const mod = await import('maplibre-gl')
-    const maplibre = mod.default ?? mod
-    if (!maplibre?.Map)
-      throw new Error('maplibre.Map is undefined')
+    setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString())
 
-    map.value = new maplibre.Map({
+    map = new Map({
       container: container.value,
       cooperativeGestures: true,
       style: {
@@ -60,12 +58,12 @@ onMounted(async () => {
       trackResize: true,
     })
 
-    map.value.addControl(new maplibre.NavigationControl(), 'top-right')
+    map.addControl(new NavigationControl(), 'top-right')
 
     const markerCoords = props.marker ?? props.center
-    new maplibre.Marker({ color: '#e35b97' })
+    new Marker({ color: '#e35b97' })
       .setLngLat(markerCoords)
-      .addTo(map.value)
+      .addTo(map)
   }
   catch (error: any) {
     errorMessage.value = error?.message ?? String(error)
@@ -73,10 +71,10 @@ onMounted(async () => {
   }
 })
 onBeforeUnmount(() => {
-  if (map.value)
-    map.value.remove()
+  if (map)
+    map.remove()
 
-  map.value = null
+  map = null
 })
 </script>
 

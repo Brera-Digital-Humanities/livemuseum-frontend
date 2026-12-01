@@ -2,11 +2,11 @@
   "name": "livemuseum",
   "version": "0.1.0",
   "private": "true",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.25.1",
   "description": "",
   "repository": "https://github.com/Brera-Digital-Humanities/livemuseum-frontend",
   "engines": {
-    "node": "^24.22.3"
+    "node": "^24.23.0"
   },
   "scripts": {
     "dev:app": "pnpm --filter @livemuseum/webapp dev",

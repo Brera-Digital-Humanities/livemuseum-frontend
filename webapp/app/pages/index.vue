@@ -41,7 +41,8 @@
       </div>
     </header>
 
-    <div class="geo-bar">
+    <!-- Hidden until there are proximity activities: flip SHOW_NEAR_ME to restore. -->
+    <div v-if="SHOW_NEAR_ME" class="geo-bar">
       <button
         class="geo-toggle"
         :class="{ on: geoEnabled }"
@@ -128,6 +129,10 @@ import { inItaly } from '~/utils/geo'
 import { RULES } from '~/utils/rules'
 
 definePageMeta({ name: 'home' })
+
+// "Solo vicino a me" feed filter — hidden for now: there are no proximity
+// activities yet, so the near-me stream would always be empty.
+const SHOW_NEAR_ME = false
 
 const auth = useAuth()
 

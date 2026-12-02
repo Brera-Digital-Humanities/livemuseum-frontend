@@ -47,6 +47,11 @@ export function clearAuthToken() {
     localStorage.removeItem(TOKEN_KEY)
 }
 
+/** True when the API definitively rejected the credentials (vs. a transient failure). */
+export function isAuthRejection(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 400 || err.status === 401 || err.status === 403)
+}
+
 let base: ApiClient | null = null
 let wrapped: ApiFetch | null = null
 let refreshing: Promise<boolean> | null = null
@@ -88,8 +93,11 @@ async function refreshToken(): Promise<boolean> {
       clearAuthToken()
       return false
     }
-    catch {
-      clearAuthToken()
+    catch (err) {
+      // Only a definitive rejection ends the session. Network errors / 5xx keep
+      // the token so a flaky connection (or a cold start offline) doesn't log out.
+      if (isAuthRejection(err))
+        clearAuthToken()
       return false
     }
   })()

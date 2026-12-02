@@ -79,11 +79,13 @@ export const useAuth = () => {
       return account.value
     }
     catch (err) {
-      // A 401 here has already been through the client's refresh, which clears
-      // the token only when the API rejects it — so a missing token (or a 403)
-      // means logged out. Offline, 5xx or a refresh that merely failed to reach
-      // the server keep the session and the cached account.
-      if (!getAuthToken() || (err instanceof ApiError && err.status === 403))
+      // A 401 has already been through the client's refresh, which clears the
+      // token only when the API rejects it — so a missing token means logged
+      // out. 400/403 are direct rejections (e.g. a malformed token). Offline,
+      // 5xx or a refresh that merely failed to reach the server keep the
+      // session and the cached account.
+      const rejected = err instanceof ApiError && (err.status === 400 || err.status === 403)
+      if (rejected || !getAuthToken())
         endSession()
       return account.value
     }

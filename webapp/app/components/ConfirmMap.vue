@@ -6,7 +6,7 @@
 import type { CandidatePlace } from '~/composables/usePlaceMatch'
 import { LngLat, Map, Marker, setWorkerUrl } from 'maplibre-gl'
 import { distanceMeters, pointAtMaxRadius } from '~/utils/haversine'
-import { circlePolygonGeoJSON, osmRasterStyle } from '~/utils/mapStyle'
+import { circlePolygonGeoJSON } from '~/utils/mapStyle'
 import { RULES } from '~/utils/rules'
 
 const props = defineProps<{
@@ -43,12 +43,12 @@ onMounted(() => {
 
   map = new Map({
     container: container.value,
-    style: osmRasterStyle,
     center: [props.origin.lng, props.origin.lat],
     zoom: 18,
     maxZoom: 19,
     attributionControl: { compact: true },
   })
+  applyMapStyle(map)
 
   map.on('load', () => {
     if (!map)

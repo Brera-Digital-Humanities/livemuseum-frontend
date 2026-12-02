@@ -19,6 +19,27 @@
         <div ref="container" class="map" />
       </ClientOnly>
 
+      <button
+        class="locate"
+        :class="{ on: geoOn }"
+        type="button"
+        :aria-pressed="geoOn"
+        :aria-label="geoOn ? 'Disattiva geolocalizzazione' : 'Attiva geolocalizzazione'"
+        @click="toggleGeo"
+      >
+        <Icon
+          :name="geoRequesting ? 'lucide:loader-circle' : geoOn ? 'lucide:locate-fixed' : 'lucide:locate-off'"
+          size="20"
+          :class="{ spin: geoRequesting }"
+        />
+      </button>
+
+      <Transition name="fade">
+        <div v-if="geoNotice" class="geo-notice" role="status">
+          {{ geoNotice }}
+        </div>
+      </Transition>
+
       <div v-if="totalPois" class="count-pill">
         {{ totalPois }} luoghi nell'area
       </div>
@@ -63,7 +84,8 @@ const DEFAULT_CENTER: [number, number] = [12.4964, 41.9028]
 // useExplore owns the shared filter state; the map fetches its own server-side
 // clusters (category/schedaType apply; radius/open-now stay list-only).
 const route = useRoute()
-const { userCoords, serverFilterQuery } = useExplore()
+const { userCoords, serverFilterQuery, filters } = useExplore()
+const geo = useAppGeolocation()
 const { clusters, totalPois, pending, error, fetchClusters } = useMapCluster()
 
 const container = ref<HTMLDivElement | null>(null)
@@ -72,6 +94,90 @@ const selected = ref<Place | null>(null)
 let map: Map | null = null
 let markers: Marker[] = []
 let mapReady = false
+let userMarker: Marker | null = null
+// Set once the user pans/zooms, so a late GPS fix doesn't yank the map away.
+let userMoved = false
+
+// Geolocation on the map: on by default (asks permission on first load), and
+// the user's choice is remembered so turning it off sticks across visits.
+const geoPref = useLocalStorage('map:geolocation', true)
+const geoOn = computed(() => geoPref.value && !!userCoords.value)
+const geoRequesting = computed(() => geoPref.value && geo.status.value === 'requesting')
+const geoNotice = ref<string | null>(null)
+const clearNotice = useDebounceFn(() => {
+  geoNotice.value = null
+}, 4000)
+
+function notify(msg: string) {
+  geoNotice.value = msg
+  clearNotice()
+}
+
+function updateUserMarker() {
+  const fix = userCoords.value
+  if (!map || !fix || !geoPref.value) {
+    userMarker?.remove()
+    userMarker = null
+    return
+  }
+  if (!userMarker) {
+    const el = document.createElement('div')
+    el.className = 'm-user'
+    userMarker = new Marker({ element: el })
+  }
+  userMarker.setLngLat([fix.lng, fix.lat]).addTo(map)
+}
+
+function flyToUser() {
+  const fix = userCoords.value
+  if (!map || !fix)
+    return
+  if (!inItaly(fix)) {
+    notify('Sei fuori dall\'Italia: la mappa resta sull\'area coperta')
+    return
+  }
+  map.flyTo({
+    center: [fix.lng, fix.lat],
+    zoom: Math.max(map.getZoom(), 14),
+  })
+}
+
+// Start GPS (triggers the permission prompt the first time). `recenter` flies to
+// the fix once it arrives unless the user has already moved the map.
+async function enableGeo(recenter: boolean) {
+  geoPref.value = true
+  try {
+    await geo.start()
+  }
+  catch {
+    geoPref.value = geo.status.value !== 'denied'
+    notify(geo.status.value === 'denied'
+      ? 'Permesso di localizzazione negato: attivalo dalle impostazioni del browser'
+      : geo.error.value ?? 'Posizione non disponibile')
+    return
+  }
+  updateUserMarker()
+  if (recenter && !userMoved)
+    flyToUser()
+}
+
+function disableGeo() {
+  geoPref.value = false
+  geo.stop()
+  geo.fix.value = null
+  // The radius filter needs a position — drop it with the GPS.
+  filters.value.radius = null
+  updateUserMarker()
+}
+
+function toggleGeo() {
+  if (geoOn.value || geoRequesting.value) {
+    disableGeo()
+    return
+  }
+  userMoved = false
+  void enableGeo(true)
+}
 
 // Fetch clusters for the current viewport + zoom, then redraw the markers.
 async function refresh() {
@@ -172,7 +278,9 @@ onMounted(async () => {
   await nextTick()
   if (!container.value)
     return
-  const fix = userCoords.value
+  const fix = geoPref.value
+    ? userCoords.value
+    : null
   const onUserLoc = !!fix && inItaly(fix)
   // URL viewport (?lat&lng&z) wins over GPS-in-Italy, which wins over the Rome default.
   const uLat = Number(route.query.lat)
@@ -200,7 +308,17 @@ onMounted(async () => {
     mapReady = true
     refresh()
     syncUrl()
+    updateUserMarker()
   })
+  map.on('movestart', (e) => {
+    if (e.originalEvent)
+      userMoved = true
+  })
+
+  // Start from the user's position: ask for GPS on load (unless they turned it
+  // off). A shared/refreshed URL viewport wins, so don't recenter over it.
+  if (geoPref.value)
+    void enableGeo(!hasUrl)
   map.on('moveend', onMoveEnd)
   map.on('click', () => {
     selected.value = null
@@ -212,10 +330,17 @@ watch(() => JSON.stringify(serverFilterQuery()), () => {
   refresh()
 })
 
+// Follow the live fix with the "you are here" dot.
+watch(userCoords, () => updateUserMarker())
+
 // Re-highlight the selected pin (and clear it on close) — redraw, no refetch.
 watch(selected, () => render())
 
 onBeforeUnmount(() => {
+  // Stop the GPS watch (battery) but keep the last fix for the list view.
+  geo.stop()
+  userMarker?.remove()
+  userMarker = null
   clearMarkers()
   map?.remove()
   map = null
@@ -287,6 +412,38 @@ onBeforeUnmount(() => {
   pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
+.locate {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg-elev-2);
+  color: var(--fg-mute);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.locate.on {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.geo-notice {
+  position: absolute;
+  top: 60px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  background: var(--bg-elev-2);
+  color: var(--fg);
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
 .sheet {
   position: absolute;
   left: 12px;
@@ -349,6 +506,17 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   font-size: 11px;
+}
+.m-user {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #2f7cf6;
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 6px rgba(47, 124, 246, 0.2),
+    0 1px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
 }
 .m-pin-selected {
   width: 26px;

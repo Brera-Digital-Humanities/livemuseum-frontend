@@ -51,7 +51,6 @@ import type { Place } from '#shared/types/place'
 import type { ClusterPoint } from '~/composables/useMapCluster'
 import { Map, Marker, setWorkerUrl } from 'maplibre-gl'
 import { inItaly } from '~/utils/geo'
-import { osmRasterStyle } from '~/utils/mapStyle'
 import { RULES } from '~/utils/rules'
 
 definePageMeta({ name: 'explore' })
@@ -189,7 +188,6 @@ onMounted(async () => {
 
   map = new Map({
     container: container.value,
-    style: osmRasterStyle,
     center,
     zoom: hasUrl
       ? uZ
@@ -197,6 +195,7 @@ onMounted(async () => {
     minZoom: 6,
     attributionControl: { compact: true },
   })
+  applyMapStyle(map)
   map.on('load', () => {
     mapReady = true
     refresh()
@@ -342,9 +341,10 @@ onBeforeUnmount(() => {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
-  border: 2px solid var(--bg);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  /* homepage map dot colour — reads on the light basemap */
+  background: var(--map-pin);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   cursor: pointer;
   display: grid;
   place-items: center;

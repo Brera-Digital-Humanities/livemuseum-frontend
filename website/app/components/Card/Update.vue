@@ -37,7 +37,7 @@ defineProps<CardProp>()
   gap: var(--app-gap);
   border-top: 1px solid var(--ui-neutral-solid);
 
-  :deep(figure) {
+  &:deep(figure) {
     background-color: var(--ui-accent-solid);
     border-radius: var(--ui-radius);
     overflow: hidden;

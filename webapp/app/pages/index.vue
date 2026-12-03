@@ -120,6 +120,10 @@
       </div>
       <div ref="sentinel" class="sentinel" />
     </section>
+
+    <div style="width: 100%; max-width: 768px; margin-top: 32px;">
+      <img src="/images/Banda_COM_trasparente_tutta_bianca.png" alt="Loghi PNRR">
+    </div>
   </main>
 </template>
 

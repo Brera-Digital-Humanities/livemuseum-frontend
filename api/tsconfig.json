@@ -1,0 +1,9 @@
+{
+  // https://nuxt.com/docs/guide/concepts/typescript
+  "references": [
+    {
+      "path": "../website/tsconfig.json"
+    }
+  ],
+  "files": []
+}

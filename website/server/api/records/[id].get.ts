@@ -1,19 +1,22 @@
-import type { DatabaseRecord } from '#shared/types'
+import type { PoiDetail } from '#layers/api/shared/types/api'
+import type { WithFootprint } from '#shared/types'
+import { createError, defineHandler, getRouterParam } from 'nuxt/server'
 
-export default defineEventHandler(async (event) => {
-  const id = getRouterParam(event, 'id')
-  if (!id || !/^[a-z0-9-]+$/i.test(id))
-    throw createError({ statusCode: 400, statusMessage: 'ID non valido' })
+const ID_REGEX = /^[a-z0-9-]+$/i // An id or a slug: the API takes both
+
+export default defineHandler(async (event) => {
+  const id = getRouterParam(event, 'id', { decode: true })
+  if (!id || !ID_REGEX.test(id))
+    throw createError({ status: 400, message: 'ID non valido' })
 
   try {
-    const poi = await api<DatabaseRecord>(`/pois/${id}/view`)
-    return poi
+    return await api<WithFootprint<PoiDetail>>(`/pois/${id}/view`)
   }
   catch (error) {
-    console.error('[POIRead] Unexpected error:', { id, error })
-    throw createError({
-      status: 500,
-      statusText: 'A server error occurred when attempting to read the POI. Please try again later',
-    })
+    if ((error as { status?: number }).status === 404)
+      throw createError({ status: 404, message: 'Scheda non trovata' })
+
+    console.error('[POIRead]', { id, error })
+    throw createError({ status: 502, message: 'Impossibile leggere la scheda, riprova più tardi' })
   }
 })

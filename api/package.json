@@ -1,0 +1,13 @@
+{
+  "name": "@livemuseum/api",
+  "type": "module",
+  "description": "",
+  "main": "./nuxt.config.ts",
+  "peerDependencies": {
+    "nuxt": "catalog:"
+  },
+  "devDependencies": {
+    "nuxt": "catalog:",
+    "typescript": "catalog:"
+  }
+}

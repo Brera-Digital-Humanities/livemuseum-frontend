@@ -1,45 +1,53 @@
 <template>
-  <div ref="emblaRef" class="embla gallery-single">
-    <div class="embla__container">
-      <figure
-        v-for="{ src, alt, caption }, key in gallery"
-        :key
-        class="embla__slide"
-        :class="{ 'is-active': key === activeIndex, 'is-prev': key === activeIndex - 1, 'is-next': key === activeIndex + 1 }"
-      >
-        <div class="embla__slide__content">
-          <img :src="src" :alt="alt ?? ''">
+  <figure class="story-gallery">
+    <div ref="emblaRef" class="embla gallery-single">
+      <div class="embla__container">
+        <figure
+          v-for="{ image_url, alt, caption }, key in slides"
+          :key
+          class="embla__slide"
+          :class="{ 'is-active': key === activeIndex, 'is-prev': key === activeIndex - 1, 'is-next': key === activeIndex + 1 }"
+        >
+          <div class="embla__slide__content">
+            <img :src="image_url" :alt="alt ?? ''" loading="lazy">
 
-          <figcaption v-if="caption" v-html="caption" />
-        </div>
-      </figure>
+            <p v-if="caption">
+              {{ caption }}
+            </p>
+          </div>
+        </figure>
+      </div>
+
+      <UiButton
+        class="embla__prev"
+        size="xl"
+        variant="secondary"
+        icon="chevron-left"
+        @click="emblaApi?.goToPrev()"
+      />
+
+      <UiButton
+        class="embla__next"
+        size="xl"
+        variant="secondary"
+        icon="chevron-right"
+        @click="emblaApi?.goToNext()"
+      />
     </div>
-
-    <UiButton
-      class="embla__prev"
-      size="xl"
-      variant="secondary"
-      icon="chevron-left"
-      @click="emblaApi?.goToPrev()"
-    />
-
-    <UiButton
-      class="embla__next"
-      size="xl"
-      variant="secondary"
-      icon="chevron-right"
-      @click="emblaApi?.goToNext()"
-    />
-  </div>
+    <figcaption v-if="caption">
+      {{ caption }}
+    </figcaption>
+  </figure>
 </template>
 
 <script setup lang="ts">
 import type { EmblaCarouselType } from 'embla-carousel'
+import type { StoryGalleryBlock } from '#layers/api/shared/types/api'
 import useEmblaCarousel from 'embla-carousel-vue'
 
-defineProps<{
-  gallery: Array<{ src: string, alt?: string, caption?: string }>
-}>()
+const props = defineProps<Pick<StoryGalleryBlock, 'images' | 'caption'>>()
+
+const slides = computed(() => props.images.filter((image): image is typeof image & { image_url: string } => !!image.image_url))
 
 const activeIndex = ref(0)
 const [emblaRef, emblaApi] = useEmblaCarousel(
@@ -62,6 +70,17 @@ watch(emblaApi, (api) => {
 </script>
 
 <style scoped>
+.story-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-gap);
+
+  > figcaption {
+    font-size: var(--ui-text-small);
+    text-align: center;
+  }
+}
+
 .gallery-single {
   --slide-peek: var(--app-padding);
   position: relative;
@@ -76,7 +95,7 @@ watch(emblaApi, (api) => {
 .embla__container {
   display: flex;
 
-  :deep(.embla__slide) {
+  &:deep(.embla__slide) {
     flex: 0 0 100%;
     display: flex;
     justify-content: center;
@@ -104,7 +123,7 @@ watch(emblaApi, (api) => {
     }
   }
 
-  figcaption {
+  p {
     max-width: 35ch;
     font-size: var(--ui-text-small);
     text-align: center;

@@ -1,39 +1,36 @@
-import type { DatabaseRecord } from '#shared/types'
-import type { Location } from '#shared/types/location'
+import type { PoiListResponse } from '#layers/api/shared/types/api'
+import { defineHandler, getValidatedQuery } from 'nuxt/server'
+import { z } from 'zod'
 
-export default defineEventHandler(async (event) => {
-  const { location, ...query } = getQuery(event)
+const querySchema = z.object({
+  page: z.coerce.number().int().positive().optional(),
+  per_page: z.coerce.number().int().positive().max(100).optional(),
+  q: z.string().trim().min(2, 'Inserisci almeno 2 caratteri').optional(),
+  category: z.string().optional(),
+  schedaType: z.enum([
+    'base',
+    'unlockable',
+    'livemuseum',
+    'community',
+  ]).optional(),
+  services: z.union([
+    z.string(),
+    z.array(z.string()),
+  ]).transform(value => [value].flat()).optional(),
+  location: z.string().optional(),
+})
 
-  let requestedLocation
-  if (location) {
-    requestedLocation = await $fetch<Location<any>>(`/api/geolocate/${String(location)}`).then((res) => {
-      if ('comune' in res)
-        return { city: res.comune }
-      if ('provincia' in res)
-        return { province: res.provincia }
-      if ('regione' in res)
-        return { region: res.regione }
-    })
-  }
+export default defineHandler(async (event) => {
+  const { location, ...query } = await getValidatedQuery(event, querySchema)
 
-  const response = await api<{
-    data: DatabaseRecord[]
-    meta: {
-      total: number
-      page: number
-      per_page: number
-      last_page: number
-      has_more: boolean
-      filters: {
-        categories: string[]
-        services: string[]
-      }
-    }
-  }>('/pois/search', {
+  const locationFilter = location
+    ? await findLocationFilter(location)
+    : undefined
+
+  return api<PoiListResponse>('/pois/search', {
     query: {
       ...query,
-      ...requestedLocation,
+      ...locationFilter,
     },
   })
-  return response
 })

@@ -1,9 +1,14 @@
-import type { Category } from '#shared/types'
+import type { PaginationMeta, PoiCategoriesResponse, PoiServicesResponse } from '#layers/api/shared/types/api'
+import { defineCachedEventHandler } from 'nitropack/runtime'
 
 export default defineCachedEventHandler(async () => {
-  const { data: categories } = await api<{ data: Category[] }>('/pois/categories')
-  const { data: services } = await api<{ data: string[] }>('/pois/services')
-  const { meta } = await api<{ meta: { total: number } }>('/pois/search')
+  const [{ data: categories }, { data: services }, { meta }] = await Promise.all([
+    api<PoiCategoriesResponse>('/pois/categories'),
+    api<PoiServicesResponse>('/pois/services'),
+    api<{ meta: PaginationMeta }>('/pois/search', {
+      query: { per_page: 1 },
+    }),
+  ])
 
   return {
     categories,

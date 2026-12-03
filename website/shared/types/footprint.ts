@@ -2,21 +2,29 @@ export interface Coords {
   lat: number
   lon: number
 }
-export interface Footprint {
+
+interface FootprintBase {
   location: Coords
   bounds: {
     minlat: number
     minlon: number
     maxlat: number
-    maaxlon: number
+    maxlon: number
   }
-  type: 'relation' | 'way'
-  members: {
-    type: 'way'
-    role: 'inner' | 'outer'
-    geometry: Coords[]
-  }[]
-  tags: {
-    [key: string]: string
-  }
+  tags: Record<string, string>
 }
+
+export type Footprint = FootprintBase & (
+  | {
+    type: 'way'
+    geometry: Coords[]
+  }
+  | {
+    type: 'relation'
+    members: {
+      type: 'way'
+      role: 'inner' | 'outer'
+      geometry: Coords[]
+    }[]
+  }
+)

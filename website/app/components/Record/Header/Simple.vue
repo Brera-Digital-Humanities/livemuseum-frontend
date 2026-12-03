@@ -19,9 +19,9 @@
 </template>
 
 <script setup lang="ts">
-import type { DatabaseRecord } from '#shared/types'
+import type { Poi } from '#layers/api/shared/types/api'
 
-defineProps<Pick<DatabaseRecord, 'title' | 'category_app' | 'region' | 'province' | 'city'>>()
+defineProps<Pick<Poi, 'title' | 'category_app' | 'region' | 'province' | 'city'>>()
 </script>
 
 <style scoped>

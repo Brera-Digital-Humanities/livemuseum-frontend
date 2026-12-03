@@ -1,11 +1,6 @@
-import { $fetch } from 'ofetch'
+import { useRuntimeConfig } from 'nuxt/server'
 
-/**
- * Default number of items to return when the `limit` query parameter
- * is missing or invalid.
- */
-export const DEFAULT_QUERY_LIMIT = 20
-
+const { apiBase } = useRuntimeConfig()
 export const api = $fetch.create({
-  baseURL: 'https://platform.staging.livemuseum.it/api/v1',
+  baseURL: apiBase,
 })

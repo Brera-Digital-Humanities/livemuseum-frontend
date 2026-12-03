@@ -20,7 +20,7 @@ const [emblaRef] = useEmblaCarousel({}, [
   display: flex;
   gap: var(--app-gap);
 
-  :deep(.embla__slide) {
+  &:deep(.embla__slide) {
     flex: 0 0 auto;
     min-width: 0;
     max-width: 100%;

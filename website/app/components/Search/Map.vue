@@ -3,8 +3,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { LayerSpecification, MapLayerMouseEvent } from 'maplibre-gl'
-import type { DatabaseRecord } from '#shared/types'
+import type { FeatureCollection, Point } from 'geojson'
+import type { GeoJSONSource, LayerSpecification, MapLayerMouseEvent } from 'maplibre-gl'
+import type { PoiDetail, PoiPin } from '#layers/api/shared/types/api'
 import { Map, NavigationControl, Popup, setWorkerUrl } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
@@ -13,12 +14,38 @@ const props = defineProps<{
   zoom: number
 }>()
 
-const { data } = await useFetch('/api/records/all')
+// Every POI (~156k pins, ~7MB): fetched by the browser, not serialized into the page
+const { data } = useFetch('/api/records/all', {
+  server: false,
+  default: () => [],
+})
 
 const container = useTemplateRef('containerRef')
 
+function toFeatureCollection(pins: PoiPin[]): FeatureCollection<Point> {
+  return {
+    type: 'FeatureCollection',
+    features: pins
+      .filter((pin): pin is PoiPin & { lat: number, lng: number } => pin.lat !== null && pin.lng !== null)
+      .map(pin => ({
+        type: 'Feature',
+        geometry: {
+          type: 'Point',
+          coordinates: [pin.lng, pin.lat],
+        },
+        properties: {
+          id: pin.id,
+        },
+      })),
+  }
+}
+
 let map: Map | null = null
 const errorMessage = ref<string>()
+
+watch(data, (pins) => {
+  map?.getSource<GeoJSONSource>('pois')?.setData(toFeatureCollection(pins))
+})
 
 onMounted(async () => {
   if (!container.value)
@@ -38,22 +65,6 @@ onMounted(async () => {
     applyMapStyle(map)
 
     map.addControl(new NavigationControl(), 'top-right')
-    const geojsonFeatures = (data.value ?? []).map((point) => {
-      return {
-        type: 'Feature',
-        geometry: {
-          type: 'Point',
-          coordinates: [point.lng, point.lat],
-        },
-        properties: {
-          id: point.id,
-        },
-      }
-    })
-    const geojsonSourceData = {
-      type: 'FeatureCollection',
-      features: geojsonFeatures,
-    }
 
     map.on('load', () => {
       if (!map)
@@ -71,7 +82,7 @@ onMounted(async () => {
 
       map.addSource('pois', {
         type: 'geojson',
-        data: geojsonSourceData,
+        data: toFeatureCollection(data.value),
       })
 
       map.addLayer({
@@ -128,7 +139,7 @@ onMounted(async () => {
 
         try {
           // `$fetch`, not `useFetch`: this runs in an event handler, outside setup
-          const record = await $fetch<DatabaseRecord>(`/api/records/${pointId}`)
+          const record = await $fetch<PoiDetail>(`/api/records/${pointId}`)
           const img = record.image_url
             ? `<img src="${record.image_url}"/>`
             : ''

@@ -1,6 +1,11 @@
 <template>
   <div class="app-padding app-search">
-    <UiPopover :as-child="false" :open="!!searchInput?.trim().length" @open-auto-focus="(e) => { e.preventDefault() }">
+    <UiPopover
+      :as-child="false"
+      :open="!!searchInput?.trim().length"
+      :side
+      @open-auto-focus="(e) => { e.preventDefault() }"
+    >
       <template #trigger>
         <UiInput
           v-model="searchInput"
@@ -15,12 +20,12 @@
         </UiInput>
       </template>
 
-      <ul v-if="searchInput?.trim()">
+      <ul v-if="canSearch">
         <UiButton
           as="li"
           size="lg"
           variant="secondary"
-          :label="`Cerca “${searchInput.trim()}”`"
+          :label="`Cerca “${searchInput?.trim()}”`"
           @click="onSubmit"
         />
       </ul>
@@ -31,7 +36,7 @@
         <ul>
           <UiButton
             v-for="item in data"
-            :key="item.type === 'province' ? (item as any).sigla : item.value"
+            :key="item.location"
             as="li"
             size="lg"
             variant="secondary"
@@ -61,11 +66,18 @@
 </template>
 
 <script setup lang="ts">
+import type { LocationSuggestion } from '#shared/types/location'
+
+defineProps<{
+  side?: 'top' | 'bottom'
+}>()
+
 const route = useRoute()
 const searchInput = ref<string>()
 
 const debouncedQuery = refDebounced(searchInput, 400)
-const { data } = await useFetch<Array<{ type: 'region' | 'province' | 'city', value: string }>>('/api/geolocate', {
+const canSearch = computed(() => (searchInput.value?.trim().length ?? 0) >= 2)
+const { data } = await useFetch('/api/geolocate', {
   query: { q: debouncedQuery },
   default: () => [],
   server: false,
@@ -75,8 +87,11 @@ function reset() {
   searchInput.value = undefined
 }
 
-function onSubmit(e: any) {
+function onSubmit(e: Event) {
   e.preventDefault()
+  if (searchInput.value?.trim() && !canSearch.value)
+    return
+
   navigateTo({
     name: 'schede',
     ...(searchInput.value?.trim() && {
@@ -86,14 +101,12 @@ function onSubmit(e: any) {
 
   reset()
 }
-function onGeolocalize(item: any) {
+function onGeolocalize(item: LocationSuggestion) {
   navigateTo({
     name: 'schede',
     query: {
       ...route.query,
-      location: item.type === 'province'
-        ? (item as any).sigla
-        : item.value,
+      location: item.location,
     },
   })
 
@@ -133,7 +146,7 @@ ul {
   padding-block: 4px;
   gap: 4px;
 
-  :deep(li) {
+  &:deep(li) {
     justify-content: flex-start;
     cursor: pointer;
     user-select: none;

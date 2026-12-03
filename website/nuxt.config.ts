@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 const site = {
   name: 'Livemuseum',
   description: '',
@@ -10,6 +12,12 @@ export default defineNuxtConfig({
       '../ui',
       {
         meta: { name: 'ui' },
+      },
+    ],
+    [
+      '../api',
+      {
+        meta: { name: 'api' },
       },
     ],
   ],
@@ -38,18 +46,22 @@ export default defineNuxtConfig({
     url: process.env.NUXT_SITE_URL || 'http://localhost:3000',
     name: site.name,
     description: site.description,
-    defaultLocale: 'en',
+    defaultLocale: 'it',
   },
   appConfig: {
     site,
   },
+  runtimeConfig: {
+    apiBase: z.url().default('https://platform.staging.livemuseum.it/api/v1'),
+  },
+  future: {
+    compatibilityVersion: 5,
+  },
   experimental: {
-    typedPages: true,
+    staticRoutes: true,
   },
-  compatibilityDate: '2026-07-01',
-  aiReady: {
-    enabled: false,
-  },
+  compatibilityDate: '2026-12-01',
+  aiReady: false,
   fonts: {
     defaults: {
       weights: [400, 500, 600],
@@ -74,6 +86,7 @@ export default defineNuxtConfig({
     enabled: false,
   },
   robots: {
+    disallowNonIndexableRoutes: true,
     blockNonSeoBots: true,
     blockAiBots: true,
   },

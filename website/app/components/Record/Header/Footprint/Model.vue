@@ -3,11 +3,22 @@
 </template>
 
 <script setup lang="ts">
-import type { Footprint } from '#shared/types/footprint'
+import type { Material, Object3D } from 'three'
+import type { Coords, Footprint } from '#shared/types/footprint'
 
 import { until, useElementSize } from '@vueuse/core'
 import { AmbientLight, Box3, BufferGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LineBasicMaterial, LineLoop, Mesh, MeshPhongMaterial, OrthographicCamera, Path, Scene, Shape, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+
+type Point = [number, number]
+interface Building {
+  rings: {
+    outers: Point[][]
+    inners: Point[][]
+  }
+  properties: Record<string, string>
+  center: Point
+}
 
 const props = defineProps<{
   footprint: Footprint
@@ -23,7 +34,10 @@ const { width, height } = useElementSize(canvas)
 
 const withControls = false
 
-let scene, camera, renderer, controls
+let scene: Scene
+let camera: OrthographicCamera
+let renderer: WebGLRenderer
+let controls: OrbitControls | undefined
 
 const footprintMaterial = new MeshPhongMaterial({
   color: props.color ?? 0xF5AECD,
@@ -32,15 +46,17 @@ const footprintMaterial = new MeshPhongMaterial({
   opacity: 0,
 })
 
-const parseFootprint = (el: Footprint) => {
-  const rings = { outers: [], inners: [] }
+const toPoints = (geometry: Coords[]) => geometry.map((p): Point => [p.lon, p.lat])
+
+const parseFootprint = (el: Footprint): Building => {
+  const rings: Building['rings'] = { outers: [], inners: [] }
 
   if (el.type === 'way') {
-    rings.outers.push(el.geometry.map(p => [p.lon, p.lat]))
+    rings.outers.push(toPoints(el.geometry))
   }
-  else if (el.type === 'relation') {
+  else {
     el.members.forEach((member) => {
-      const coords = member.geometry.map(p => [p.lon, p.lat])
+      const coords = toPoints(member.geometry)
       if (member.role === 'outer')
         rings.outers.push(coords)
       if (member.role === 'inner')
@@ -54,7 +70,7 @@ const parseFootprint = (el: Footprint) => {
   }
 }
 
-const createShapeContour = (shape, color = 0xE35B97) => {
+const createShapeContour = (shape: Shape, color = 0xE35B97) => {
   const group = new Group()
   const material = new LineBasicMaterial({
     color,
@@ -63,60 +79,56 @@ const createShapeContour = (shape, color = 0xE35B97) => {
     depthTest: false,
   })
 
-  const addLine = (points: any) => {
+  const addLine = (points: ReturnType<Shape['getPoints']>) => {
     const line = new LineLoop(new BufferGeometry().setFromPoints(points), material)
     line.rotation.x = -Math.PI / 2
     group.add(line)
   }
   addLine(shape.getPoints())
-  shape.holes?.forEach((hole: any) => addLine(hole.getPoints()))
+  shape.holes.forEach(hole => addLine(hole.getPoints()))
   return group
 }
 
-const makeShapes = (buildingData) => {
-  if (!buildingData)
-    return []
-  const { rings, center } = buildingData
+const makeShapes = ({ rings, center }: Building) => {
   const scale = 100000 // Increased scale for better precision
 
   // Helper to convert lat/lon to local XY
-  const project = coord => [
-    (coord[0] - center[0]) * scale,
-    (coord[1] - center[1]) * scale,
+  const project = ([lon, lat]: Point): Point => [
+    (lon - center[0]) * scale,
+    (lat - center[1]) * scale,
   ]
+
+  const trace = (path: Path, coords: Point[]) => {
+    coords.forEach((coord, i) => {
+      const [x, y] = project(coord)
+      if (i === 0)
+        path.moveTo(x, y)
+      else path.lineTo(x, y)
+    })
+  }
 
   // 1. Create the main shapes from outer rings
   return rings.outers.map((outerCoords) => {
     const shape = new Shape()
-    outerCoords.forEach((coord, i) => {
-      const [x, y] = project(coord)
-      if (i === 0)
-        shape.moveTo(x, y)
-      else shape.lineTo(x, y)
-    })
+    trace(shape, outerCoords)
 
     // 2. Add holes from inner rings
     rings.inners.forEach((innerCoords) => {
       const holePath = new Path()
-      innerCoords.forEach((coord, i) => {
-        const [x, y] = project(coord)
-        if (i === 0)
-          holePath.moveTo(x, y)
-        else holePath.lineTo(x, y)
-      })
+      trace(holePath, innerCoords)
       shape.holes.push(holePath)
     })
     return shape
   })
 }
 
-const traceContours = shapes => shapes.map(shape => createShapeContour(shape, 0xE35B97))
+const traceContours = (shapes: Shape[]) => shapes.map(shape => createShapeContour(shape, 0xE35B97))
 
-const extrudeBuilding = (buildingData, shapes) => {
-  const { properties } = buildingData
+const extrudeBuilding = ({ properties }: Building, shapes: Shape[]) => {
+  const levels = Number.parseFloat(properties['building:levels'] ?? '')
+  const height = Number.parseFloat(properties.height ?? '') || levels * 3 || 10
 
   return shapes.map((shape) => {
-    const height = Number.parseFloat(properties.height || properties['building:levels'] * 3 || 10)
     const geometry = new ExtrudeGeometry(shape, {
       depth: height,
       bevelEnabled: false,
@@ -156,28 +168,29 @@ function setupScene() {
   camera.updateProjectionMatrix()
   camera.lookAt(0, 0, 0)
 
-  if (withControls)
-    controls.update()
+  controls?.update()
 }
 
-const clamp = (value, min, max) => Math.max(min, Math.min(value, max))
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
 
 const Easing = {
-  linear: t => t,
-  easeOutQuad: t => t * (2 - t),
-  easeInOutQuad: t => t < 0.5
+  linear: (t: number) => t,
+  easeOutQuad: (t: number) => t * (2 - t),
+  easeInOutQuad: (t: number) => t < 0.5
     ? 2 * t * t
     : -1 + (4 - 2 * t) * t,
 }
 
-const mapAndClamp = (x, minIn, maxIn, minOut, maxOut, easingFn = Easing.linear) => {
+const mapAndClamp = (x: number, minIn: number, maxIn: number, minOut: number, maxOut: number, easingFn = Easing.linear) => {
   const normalized = (x - minIn) / (maxIn - minIn)
   const clampedProgress = clamp(normalized, 0, 1)
   const easedProgress = easingFn(clampedProgress)
   return minOut + (easedProgress * (maxOut - minOut))
 }
 
-let animationFrameId
+const hasMaterial = (obj: Object3D): obj is Object3D & { material: Material } => 'material' in obj
+
+let animationFrameId: number | undefined
 
 onMounted(async () => {
   const buildingData = parseFootprint(props.footprint)
@@ -201,7 +214,10 @@ onMounted(async () => {
     if (!renderer || !camera || w === 0 || h === 0)
       return
     renderer.setSize(w, h)
-    camera.aspect = w / h
+    camera.left = w / -2
+    camera.right = w / 2
+    camera.top = h / 2
+    camera.bottom = h / -2
     camera.updateProjectionMatrix()
   })
 
@@ -227,19 +243,22 @@ onMounted(async () => {
 
     const opacity = mapAndClamp(props.scroll, 0.25, 0.50, 0, 1)
     group.traverse((obj) => {
-      if (obj.material)
+      if (hasMaterial(obj))
         obj.material.opacity = opacity
     })
 
     renderer.render(scene, camera)
-    if (withControls)
-      controls.update()
+    controls?.update()
   }
   animate()
 })
 
 onBeforeUnmount(() => {
-  cancelAnimationFrame(animationFrameId)
+  if (animationFrameId !== undefined)
+    cancelAnimationFrame(animationFrameId)
+
+  controls?.dispose()
+  renderer?.dispose()
 })
 </script>
 

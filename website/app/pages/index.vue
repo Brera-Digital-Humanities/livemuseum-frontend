@@ -1,9 +1,13 @@
 <template>
   <div style="background-color: var(--bg-color);">
     <header>
-      <AppSearch />
+      <AppSearch side="top" />
+      <SearchMap :center="[12.4964, 41.9028]" :zoom="5" />
     </header>
     <main>
+      <div style="width: 100%; max-width: 768px; margin-block: 12px;">
+        <img src="/images/Banda_COM_trasparente def.png" alt="Loghi PNRR">
+      </div>
       <AppBlock
         v-if="data?.categories.length"
         divider
@@ -51,14 +55,6 @@
             <span class="truncate"> {{ label }} </span> <!-- <sup>({{ amount }})</sup> -->
           </UiButton>
         </div>
-      </AppBlock>
-      <AppBlock divider class="app-padding">
-        <template #header>
-          <h2 class="text-small uppercase">
-            Località
-          </h2>
-        </template>
-        <SearchMap :center="[12.4964, 41.9028]" :zoom="5" />
       </AppBlock>
       <AppBlock divider inline class="app-padding">
         <template #header>
@@ -109,11 +105,35 @@ const { data } = await useFetch('/api/homepage')
 
 <style scoped>
 header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 85vh;
-  padding-top: 64px;
+  padding-block: 64px 48px;
+
+  @media (min-width: 768px) {
+    align-items: end;
+  }
+
+  .search-map {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 128px;
+      background-color: var(--bg-color);
+      mask-image: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 1) 66.667%);
+    }
+  }
+  .app-search {
+    z-index: 5;
+    /* z-index: 999999; */
+  }
 }
 
 .categories,

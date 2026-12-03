@@ -4,6 +4,7 @@ shamefullyHoist: true
 shellEmulator: true
 
 packages:
+  - api
   - ui
   - webapp
   - website

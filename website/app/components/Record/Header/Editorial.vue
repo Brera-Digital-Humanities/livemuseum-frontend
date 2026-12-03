@@ -16,7 +16,7 @@
         <!-- Remove load when we have DB sizes -->
         <img
           ref="imageRef"
-          :src="image_url"
+          :src="image_url ?? undefined"
           :style="{ transform: `scale(${1 + coverProgress / 8})` }"
           @load="onHeaderImageLoad"
         >
@@ -38,9 +38,9 @@
 </template>
 
 <script setup lang="ts">
-import type { DatabaseRecord } from '#shared/types'
+import type { Poi } from '#layers/api/shared/types/api'
 
-defineProps<Pick<DatabaseRecord, 'title' | 'image_url' | 'category_app' | 'region' | 'province' | 'city'>>()
+defineProps<Pick<Poi, 'title' | 'image_url' | 'category_app' | 'region' | 'province' | 'city'>>()
 
 const el = useTemplateRef('el')
 const container = useTemplateRef('containerRef')

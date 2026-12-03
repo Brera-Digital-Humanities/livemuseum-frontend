@@ -2,7 +2,7 @@ import antfu from '@antfu/eslint-config'
 import { createConfigForNuxt } from '@nuxt/eslint-config/flat'
 
 // Nuxt layers/apps in this monorepo. Each one follows the Nuxt 4 `app/` layout.
-const projects = ['ui', 'webapp', 'website']
+const projects = ['api', 'ui', 'webapp', 'website']
 
 export default createConfigForNuxt({
   features: {

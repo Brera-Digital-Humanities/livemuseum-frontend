@@ -13,6 +13,7 @@
     "cleanup": "nuxt cleanup"
   },
   "dependencies": {
+    "@livemuseum/api": "workspace:^",
     "@livemuseum/ui": "workspace:^",
     "@nuxt/a11y": "alpha",
     "@nuxt/fonts": "catalog:",

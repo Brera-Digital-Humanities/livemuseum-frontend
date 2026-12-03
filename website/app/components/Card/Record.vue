@@ -47,9 +47,10 @@
 </template>
 
 <script setup lang="ts">
-import type { DatabaseRecord } from '#shared/types'
+import type { Poi } from '#layers/api/shared/types/api'
+import type { WithFootprint } from '#shared/types'
 
-const props = defineProps<DatabaseRecord>()
+const props = defineProps<WithFootprint<Poi>>()
 
 const address = computed(() => {
   const parts: string[] = []
@@ -84,7 +85,7 @@ const slice = ref<number | undefined>(2)
   gap: 8px;
   border-top: 1px solid var(--ui-neutral-solid);
 
-  :deep(figure) {
+  &:deep(figure) {
     width: 100%;
     background-color: var(--ui-accent-solid);
     border-radius: var(--ui-radius);

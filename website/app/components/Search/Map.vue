@@ -4,8 +4,8 @@
 
 <script lang="ts" setup>
 import type { FeatureCollection, Point } from 'geojson'
-import type { GeoJSONSource, LayerSpecification, MapLayerMouseEvent } from 'maplibre-gl'
-import type { PoiDetail, PoiPin } from '#layers/api/shared/types/api'
+import type { LayerSpecification, MapMouseEvent } from 'maplibre-gl'
+import type { PinTuple, PoiDetail } from '#layers/api/shared/types/api'
 import { Map, NavigationControl, Popup, setWorkerUrl } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
@@ -14,38 +14,96 @@ const props = defineProps<{
   zoom: number
 }>()
 
-// Every POI (~156k pins, ~7MB): fetched by the browser, not serialized into the page
-const { data } = useFetch('/api/records/all', {
-  server: false,
-  default: () => [],
-})
-
 const container = useTemplateRef('containerRef')
 
-function toFeatureCollection(pins: PoiPin[]): FeatureCollection<Point> {
+function toFeatureCollection(pins: PinTuple[]): FeatureCollection<Point> {
   return {
     type: 'FeatureCollection',
-    features: pins
-      .filter((pin): pin is PoiPin & { lat: number, lng: number } => pin.lat !== null && pin.lng !== null)
-      .map(pin => ({
-        type: 'Feature',
-        geometry: {
-          type: 'Point',
-          coordinates: [pin.lng, pin.lat],
-        },
-        properties: {
-          id: pin.id,
-        },
-      })),
+    features: pins.map(([id, lng, lat]) => ({
+      type: 'Feature',
+      geometry: {
+        type: 'Point',
+        coordinates: [lng, lat],
+      },
+      properties: { id },
+    })),
   }
 }
 
 let map: Map | null = null
 const errorMessage = ref<string>()
 
-watch(data, (pins) => {
-  map?.getSource<GeoJSONSource>('pois')?.setData(toFeatureCollection(pins))
-})
+const pinLayerIds: string[] = []
+const pendingBatches: PinTuple[][] = []
+let labelLayerId: string | undefined
+let styleReady = false
+const pinsRequest = new AbortController()
+
+function addPinLayer(batch: PinTuple[]) {
+  if (!map)
+    return
+
+  const id = `pois-${pinLayerIds.length}`
+  map.addSource(id, {
+    type: 'geojson',
+    data: toFeatureCollection(batch),
+  })
+  map.addLayer({
+    id,
+    type: 'circle',
+    source: id,
+    paint: {
+      'circle-radius': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        8,
+        1,
+        20,
+        13,
+      ],
+      'circle-color': '#e35b97',
+      'circle-opacity': 0.6,
+      'circle-stroke-width': 0,
+    },
+  }, labelLayerId)
+  pinLayerIds.push(id)
+}
+
+function onBatch(batch: PinTuple[]) {
+  if (styleReady)
+    addPinLayer(batch)
+  else
+    pendingBatches.push(batch)
+}
+
+async function streamPins() {
+  const response = await fetch('/api/records/all', { signal: pinsRequest.signal })
+  if (!response.ok || !response.body)
+    throw new Error(`Pins request failed (${response.status})`)
+
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buffer = ''
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done)
+      break
+
+    buffer += value
+    const lines = buffer.split('\n')
+    buffer = lines.pop() ?? ''
+    for (const line of lines) {
+      if (line)
+        onBatch(JSON.parse(line))
+    }
+  }
+}
+
+function pinAt(event: MapMouseEvent) {
+  if (!map || !pinLayerIds.length)
+    return undefined
+  return map.queryRenderedFeatures(event.point, { layers: pinLayerIds })[0]
+}
 
 onMounted(async () => {
   if (!container.value)
@@ -66,95 +124,68 @@ onMounted(async () => {
 
     map.addControl(new NavigationControl(), 'top-right')
 
-    map.on('load', () => {
+    streamPins().catch((error) => {
+      if (!pinsRequest.signal.aborted)
+        console.error('[SearchMap] pins failed:', error)
+    })
+
+    map.once('style.load', () => {
       if (!map)
         return
 
-      const layers = map.getStyle().layers
-
-      const firstLabelLayer = layers.find((layer: LayerSpecification) =>
+      labelLayerId = map.getStyle().layers.find((layer: LayerSpecification) =>
         layer.type === 'symbol'
         && layer.layout
         && layer.layout['text-field'],
-      )
+      )?.id
 
-      const beforeId = firstLabelLayer ? firstLabelLayer.id : undefined
+      styleReady = true
+      pendingBatches.splice(0).forEach(addPinLayer)
+    })
 
-      map.addSource('pois', {
-        type: 'geojson',
-        data: toFeatureCollection(data.value),
-      })
+    const popup = new Popup({
+      closeButton: true,
+      closeOnClick: true,
+    })
+    popup.addClassName('popup')
 
-      map.addLayer({
-        id: 'density-dots',
-        type: 'circle',
-        source: 'pois',
-        paint: {
-          'circle-radius': [
-            'interpolate',
-            ['linear'],
-            ['zoom'],
-            8,
-            1,
-            20,
-            13,
-          ],
-          'circle-color': '#e35b97',
-          'circle-opacity': 0.6,
-          'circle-stroke-width': 0,
-        },
-      }, beforeId)
+    map.on('mousemove', (e: MapMouseEvent) => {
+      map!.getCanvas().style.cursor = pinAt(e)
+        ? 'pointer'
+        : ''
+    })
 
-      const popup = new Popup({
-        closeButton: true,
-        closeOnClick: true,
-      })
-      popup.addClassName('popup')
+    map.on('click', async (e: MapMouseEvent) => {
+      const feature = pinAt(e)
+      if (!feature || feature.geometry.type !== 'Point')
+        return
+      const pointId = feature.properties.id
+      const coordinates = feature.geometry.coordinates.slice() as [number, number]
+      while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
+        coordinates[0] += e.lngLat.lng > coordinates[0]
+          ? 360
+          : -360
+      }
 
-      map.on('mouseenter', 'density-dots', () => {
-        map!.getCanvas().style.cursor = 'pointer'
-      })
+      if (map)
+        popup.setLngLat(coordinates).setHTML('<div> Loading details...</div>').addTo(map)
 
-      map.on('mouseleave', 'density-dots', () => {
-        map!.getCanvas().style.cursor = ''
-      })
+      try {
+        const record = await $fetch<PoiDetail>(`/api/records/${pointId}`)
+        const img = record.image_url
+          ? `<img src="${record.image_url}"/>`
+          : ''
+        const title = record.title
+        const address = record.fulladdress
 
-      map.on('click', 'density-dots', async (e: MapLayerMouseEvent) => {
-        const feature = e.features?.[0]
-        if (!feature || feature.geometry.type !== 'Point')
-          return
-        const pointId = feature.properties.id
-        const coordinates = feature.geometry.coordinates.slice() as [number, number]
-
-        // Ensure that if the map is zoomed out and multiple copies of the feature are visible,
-        // the popup appears over the copy being pointed to.
-        while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
-          coordinates[0] += e.lngLat.lng > coordinates[0]
-            ? 360
-            : -360
-        }
-
-        if (map)
-          popup.setLngLat(coordinates).setHTML('<div> Loading details...</div>').addTo(map)
-
-        try {
-          // `$fetch`, not `useFetch`: this runs in an event handler, outside setup
-          const record = await $fetch<PoiDetail>(`/api/records/${pointId}`)
-          const img = record.image_url
-            ? `<img src="${record.image_url}"/>`
-            : ''
-          const title = record.title
-          const address = record.fulladdress
-
-          popup.setHTML(`
-              ${img}
-              <h3>${title}</h3>
-              <div class="address">${address}</div>
-              <a href="/schede/${pointId}">Leggi di più</a>
-            `)
-        }
-        catch (error) { console.log(error) }
-      })
+        popup.setHTML(`
+            ${img}
+            <h3>${title}</h3>
+            <div class="address">${address}</div>
+            <a href="/schede/${pointId}">Leggi di più</a>
+          `)
+      }
+      catch (error) { console.log(error) }
     })
   }
   catch (error: any) {
@@ -163,6 +194,7 @@ onMounted(async () => {
   }
 })
 onBeforeUnmount(() => {
+  pinsRequest.abort()
   if (map)
     map.remove()
 

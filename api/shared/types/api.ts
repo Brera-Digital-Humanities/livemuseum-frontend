@@ -52,6 +52,10 @@ export interface PoiSocialLink {
   url: string
 }
 
+export interface PoiOpeningHours {
+  testo: string
+}
+
 export interface PoiLink {
   label: string | null
   url: string
@@ -122,7 +126,7 @@ export interface Poi {
   num_comments: number
   days_open: DayCode[]
   hours_open: string | null
-  opening_hours: string | null
+  opening_hours: PoiOpeningHours[] | null
   /** A fallback text when missing (“Informazioni biglietti non disponibili.”) */
   tickets_info: string | null
   /** A fallback text when missing */
@@ -247,6 +251,8 @@ export interface PoiPin {
   lat: number | null
   lng: number | null
 }
+
+export type PinTuple = [id: number, lng: number, lat: number]
 
 export interface PaginationMeta {
   total: number

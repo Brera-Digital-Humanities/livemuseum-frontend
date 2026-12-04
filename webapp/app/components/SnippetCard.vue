@@ -138,7 +138,14 @@ const credit = computed(() => {
     return `Foto di ${c.authorUsername}`
   if (c.kind === 'editorial')
     return `a cura di ${c.editor}`
-  return c.source
+  // Database images: the source is the record's open-data URL — show just its
+  // site ("Fonte: beweb.chiesacattolica.it") rather than the full link.
+  try {
+    return `Fonte: ${new URL(c.source).hostname.replace(/^www\./, '')}`
+  }
+  catch {
+    return c.source
+  }
 })
 
 // Author profile link for the cover credit (feed UGC covers carry the user id).
@@ -382,6 +389,11 @@ const stats = computed(() => {
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   text-decoration: none;
+  /* stay inside the cover, even on the narrow list thumbnails */
+  max-width: calc(100% - 20px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .credit-link {
   font-weight: var(--bold);

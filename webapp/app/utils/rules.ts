@@ -2,6 +2,9 @@ export const RULES = {
   UNLOCK_RADIUS_M: 20,
   PIN_DRAG_MAX_M: 30,
   CANDIDATES_RADIUS_M: 50,
+  // Nothing within CANDIDATES_RADIUS_M → offer the nearest places up to here.
+  NEARBY_FALLBACK_RADIUS_M: 500,
+  NEARBY_FALLBACK_COUNT: 5,
   STRONG_MATCH_M: 10,
   NEW_PLACE_DEDUP_M: 100,
   STREAM_PAGE_SIZE: 20,

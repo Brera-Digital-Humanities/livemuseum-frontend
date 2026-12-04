@@ -3,11 +3,14 @@ import type { Place } from '#shared/types/place'
 import type { RawMockPlace } from '~/utils/adapters'
 import { mockToPlace, poiToPlace } from '~/utils/adapters'
 import { useApiClient } from '~/utils/api'
+import { RULES } from '~/utils/rules'
 
 export const usePlaces = () => {
   const places = useState<Place[]>('places:list', () => [])
   const loaded = useState<boolean>('places:loaded', () => false)
   const loading = useState<boolean>('places:loading', () => false)
+  // True while the fast nearby lookup for the current capture point runs.
+  const nearbyLoading = useState<boolean>('places:nearbyLoading', () => false)
 
   const config = useRuntimeConfig()
   const apiEnabled = computed(() => !!config.public.apiBase)
@@ -48,21 +51,35 @@ export const usePlaces = () => {
 
   // Fetch POIs near a point and merge them into the pool. In mock mode this is
   // a no-op beyond ensuring the eager load ran.
+  //
+  // Two sources: our /api/nearby answers in well under a second from the cached
+  // pin index, but that index refreshes daily — so the API's own /pois/list
+  // (~25-30s on staging) still runs in the background and merges in anything
+  // newer (e.g. a place proposed today). `nearbyLoading` tracks the fast one.
   async function loadNearby(coords: { lat: number, lng: number }) {
     if (!apiEnabled.value) {
       await load()
       return
     }
+    const query = { lat: coords.lat, lng: coords.lng }
+    void useApiClient()<ApiEnvelope<ApiPoi[]>>('/pois/list', { query })
+      .then(res => upsert((res.data ?? []).map(poiToPlace)))
+      .catch(err => console.error('[places] pois/list failed', err))
+
+    nearbyLoading.value = true
     try {
-      const api = useApiClient()
-      const res = await api<ApiEnvelope<ApiPoi[]>>('/pois/list', {
-        query: { lat: coords.lat, lng: coords.lng },
+      const res = await $fetch<ApiEnvelope<ApiPoi[]>>('/api/nearby', {
+        query: { ...query, radius: RULES.NEARBY_FALLBACK_RADIUS_M, limit: 30 },
+        timeout: 20000,
       })
       upsert((res.data ?? []).map(poiToPlace))
       loaded.value = true
     }
     catch (err) {
-      console.error('[places] loadNearby failed', err)
+      console.error('[places] nearby failed', err)
+    }
+    finally {
+      nearbyLoading.value = false
     }
   }
 
@@ -74,6 +91,7 @@ export const usePlaces = () => {
     places,
     loaded,
     loading,
+    nearbyLoading,
     apiEnabled,
     load,
     loadNearby,

@@ -27,7 +27,7 @@
           v-if="state.originalCoords && state.currentCoords"
           :origin="state.originalCoords"
           :current="state.currentCoords"
-          :candidates="candidates"
+          :candidates="[...candidates, ...nearby]"
           :selected-place-id="state.selectedPlaceId"
           @move="onMapMove"
           @clamp="onMapClamp"
@@ -47,6 +47,8 @@
       </div>
       <CandidateList
         :candidates="candidates"
+        :nearby="nearby"
+        :loading="loadingCandidates"
         :selected-id="state.selectedPlaceId"
         :unlockable-in-range-id="unlockableInRange?.id ?? null"
         @select="session.selectPlace"
@@ -98,7 +100,7 @@ const photoBlobRef = computed(() => state.value.photoBlob)
 const photoUrl = useObjectUrl(photoBlobRef)
 
 const currentCoords = computed(() => state.value.currentCoords)
-const { candidates, strongMatch, unlockableInRange } = usePlaceMatch(currentCoords)
+const { candidates, nearby, loading: loadingCandidates, strongMatch, unlockableInRange } = usePlaceMatch(currentCoords)
 
 watch(strongMatch, (m) => {
   if (m && state.value.selectedPlaceId == null) {
@@ -106,9 +108,10 @@ watch(strongMatch, (m) => {
   }
 }, { immediate: true })
 
-watch(candidates, (list) => {
+// Drop the selection if it's no longer offered (pin moved away from it).
+watch([candidates, nearby], ([list, extra]) => {
   const sel = state.value.selectedPlaceId
-  if (sel && !list.some(c => c.id === sel)) {
+  if (sel && !list.some(c => c.id === sel) && !extra.some(c => c.id === sel)) {
     session.selectPlace(null)
   }
 }, { deep: true })

@@ -38,7 +38,23 @@
       </select>
     </div>
 
-    <div v-if="loading && !loaded" class="state">
+    <div v-if="!q && !center" class="state">
+      <template v-if="locating">
+        <span class="spinner" aria-hidden="true" />
+        Cerco la tua posizione…
+      </template>
+      <template v-else>
+        Attiva la posizione o apri la lista dalla mappa per vedere i luoghi vicini.
+        <UiButton
+          variant="outline"
+          size="sm"
+          rounded
+          label="Usa la mia posizione"
+          @click="locate"
+        />
+      </template>
+    </div>
+    <div v-else-if="loading && !loaded" class="state">
       Caricamento luoghi…
     </div>
     <div v-else-if="error" class="state state-error">
@@ -52,7 +68,7 @@
       />
     </div>
     <div v-else-if="!rows.length" class="state">
-      {{ q ? `Nessun risultato per «${q}».` : 'Nessun luogo con questi filtri. Estendi il raggio o azzera i filtri.' }}
+      {{ q ? `Nessun risultato per «${q}».` : 'Nessun luogo vicino con questi filtri. Estendi il raggio o azzera i filtri.' }}
     </div>
 
     <div v-else class="rows">
@@ -76,14 +92,52 @@ definePageMeta({ name: 'explore-list' })
 const route = useRoute()
 const q = computed(() => String(route.query.q ?? '').trim())
 
-const { loaded, loading, error, userCoords, sortedBy, distanceOf, load } = useExplore()
+const { loaded, loading, error, center, filters, userCoords, sortedBy, distanceOf, load } = useExplore()
+const geo = useAppGeolocation()
 
 const sort = ref<ExploreSort>('closest')
 const rows = computed(() => sortedBy(sort.value))
 
-onMounted(() => load({ q: q.value }))
+// Nearby list centre: the map view it was opened from (?lat&lng), else the
+// user's position (asking for it if needed).
+const locating = ref(false)
+async function locate() {
+  locating.value = true
+  try {
+    await geo.start()
+  }
+  catch {
+    // denied / unavailable → the empty state offers the button again
+  }
+  finally {
+    locating.value = false
+  }
+  if (userCoords.value) {
+    center.value = { lat: userCoords.value.lat, lng: userCoords.value.lng }
+    await load({ q: q.value })
+  }
+}
+
+onMounted(() => {
+  const lat = Number(route.query.lat)
+  const lng = Number(route.query.lng)
+  if (Number.isFinite(lat) && Number.isFinite(lng))
+    center.value = { lat, lng }
+  else if (userCoords.value)
+    center.value = { lat: userCoords.value.lat, lng: userCoords.value.lng }
+  if (!q.value && !center.value) {
+    void locate()
+    return
+  }
+  void load({ q: q.value })
+})
 // Re-search when the ?q= changes (e.g. a new search from the home header).
 watch(q, val => load({ q: val }))
+// The radius chip sets how far the nearby list reaches → refetch.
+watch(() => filters.value.radius, () => {
+  if (!q.value)
+    void load({ q: null })
+})
 </script>
 
 <style scoped>

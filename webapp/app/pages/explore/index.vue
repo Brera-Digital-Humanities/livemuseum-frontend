@@ -7,7 +7,7 @@
       <h1 class="title">
         Esplora
       </h1>
-      <NuxtLink to="/explore/list" class="view" aria-label="Vedi lista">
+      <NuxtLink :to="listLink" class="view" aria-label="Vedi lista">
         <Icon name="lucide:list" size="18" />
       </NuxtLink>
     </header>
@@ -375,6 +375,9 @@ function onMapClick(e: MapMouseEvent) {
   void select(Number(hit.properties.id), lng, lat)
 }
 
+// The list icon opens the places near the current map centre.
+const listLink = ref<{ path: string, query?: Record<string, string> }>({ path: '/explore/list' })
+
 // Persist the viewport in the URL (?lat&lng&z) so it's shareable and survives a
 // refresh. history.replaceState avoids a Vue Router navigation (no page transition).
 function syncUrl() {
@@ -386,6 +389,13 @@ function syncUrl() {
   p.set('lng', c.lng.toFixed(5))
   p.set('z', map.getZoom().toFixed(1))
   window.history.replaceState(window.history.state, '', `${window.location.pathname}?${p}`)
+  listLink.value = {
+    path: '/explore/list',
+    query: {
+      lat: c.lat.toFixed(5),
+      lng: c.lng.toFixed(5),
+    },
+  }
 }
 const onMoveEnd = useDebounceFn(() => {
   countInView()

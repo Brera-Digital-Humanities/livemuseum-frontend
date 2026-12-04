@@ -6,6 +6,14 @@ import type { Place } from '#shared/types/place'
 import { flattenComments, pictureToPhoto, poiToPlace } from '~/utils/adapters'
 import { useApiClient } from '~/utils/api'
 
+// slug → id for every place the app has shown (cards register theirs). The API
+// accepts both in pois/{x}/view, but a slug lookup can take ~40s on staging
+// (no index) while an id lookup takes ~0.3s — so prefer the id when known.
+export function rememberPlaceId(slug: string, id: string) {
+  if (slug && id)
+    useState<Record<string, string>>('place:ids', () => ({})).value[slug] = id
+}
+
 // SCR-02/03/04/05 data source. pois/{slug}/view returns the place plus its
 // pictures[] and comments inline, so one call hydrates the whole place page.
 export const usePlace = (slug: MaybeRefOrGetter<string>) => {
@@ -15,6 +23,7 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
   // Session cache of resolved places by slug, so pages that only need the place
   // header (e.g. the gallery) can skip re-fetching the full view payload.
   const cache = useState<Record<string, Place>>('place:cache', () => ({}))
+  const ids = useState<Record<string, string>>('place:ids', () => ({}))
 
   const place = ref<Place | null>(null)
   const photos = ref<Photo[]>([])
@@ -32,7 +41,7 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
       if (apiEnabled.value) {
         const api = useApiClient()
         const { userId } = useAuth()
-        const poi = await api<ApiPoi>(`/pois/${s}/view`)
+        const poi = await api<ApiPoi>(`/pois/${ids.value[s] ?? s}/view`)
         const p = poiToPlace(poi)
         // Seed the viewer's saved-state from the inline bookmark list so the
         // "Salva" toggle starts in the right position (only meaningful logged in).

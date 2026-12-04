@@ -27,47 +27,56 @@ export const useAppGeolocation = () => {
 
     return new Promise<void>((resolve, reject) => {
       let resolved = false
-      const id = navigator.geolocation.watchPosition(
-        (pos) => {
-          fix.value = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            accuracy: pos.coords.accuracy,
-            timestamp: pos.timestamp,
-          }
-          status.value = pos.coords.accuracy > RULES.GPS_ACCURACY_THRESHOLD_M
-            ? 'low-accuracy'
-            : 'active'
-          if (!resolved) {
-            resolved = true
-            resolve()
-          }
-        },
-        (err) => {
-          if (err.code === err.PERMISSION_DENIED) {
-            status.value = 'denied'
-            error.value = 'Permesso di localizzazione negato'
-          }
-          else if (err.code === err.POSITION_UNAVAILABLE) {
-            status.value = 'unavailable'
-            error.value = 'Posizione non disponibile'
-          }
-          else {
-            status.value = 'unavailable'
-            error.value = err.message || 'Errore di geolocalizzazione'
-          }
-          if (!resolved) {
-            resolved = true
-            reject(err)
-          }
-        },
-        {
-          enableHighAccuracy: true,
-          maximumAge: 0,
-          timeout: 20000,
-        },
-      )
-      watchId.value = id
+      // High accuracy first (GPS). Desktops / indoor devices often can't get a
+      // GPS fix and fail with POSITION_UNAVAILABLE or TIMEOUT even though
+      // permission was granted — fall back once to network-based positioning.
+      const watch = (highAccuracy: boolean) => {
+        watchId.value = navigator.geolocation.watchPosition(
+          (pos) => {
+            fix.value = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              accuracy: pos.coords.accuracy,
+              timestamp: pos.timestamp,
+            }
+            status.value = pos.coords.accuracy > RULES.GPS_ACCURACY_THRESHOLD_M
+              ? 'low-accuracy'
+              : 'active'
+            if (!resolved) {
+              resolved = true
+              resolve()
+            }
+          },
+          (err) => {
+            if (!resolved && highAccuracy && err.code !== err.PERMISSION_DENIED) {
+              if (watchId.value !== null)
+                navigator.geolocation.clearWatch(watchId.value)
+              watch(false)
+              return
+            }
+            if (err.code === err.PERMISSION_DENIED) {
+              status.value = 'denied'
+              error.value = 'Permesso di localizzazione negato'
+            }
+            else if (err.code === err.POSITION_UNAVAILABLE) {
+              status.value = 'unavailable'
+              error.value = 'Posizione non disponibile'
+            }
+            else {
+              status.value = 'unavailable'
+              error.value = err.message || 'Errore di geolocalizzazione'
+            }
+            if (!resolved) {
+              resolved = true
+              reject(err)
+            }
+          },
+          highAccuracy
+            ? { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
+            : { enableHighAccuracy: false, maximumAge: 5 * 60_000, timeout: 20000 },
+        )
+      }
+      watch(true)
     })
   }
 

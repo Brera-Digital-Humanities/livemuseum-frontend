@@ -78,8 +78,11 @@ import { inItaly } from '~/utils/geo'
 
 definePageMeta({ name: 'explore' })
 
-// Without GPS or a URL viewport, open on Rome at a city zoom.
-const DEFAULT_CENTER: [number, number] = [12.4964, 41.9028]
+// Without GPS or a URL viewport, open on the whole country.
+const ITALY_BOUNDS: [[number, number], [number, number]] = [
+  [6.6, 36.6],
+  [18.6, 47.1],
+]
 // Same dot as the website homepage map.
 const PIN_COLOR = '#e35b97'
 // Finger-sized hit area around a tap: the dots are only a few px wide.
@@ -153,7 +156,7 @@ async function enableGeo(recenter: boolean) {
     geoPref.value = geo.status.value !== 'denied'
     notify(geo.status.value === 'denied'
       ? 'Permesso di localizzazione negato: attivalo dalle impostazioni del browser'
-      : geo.error.value ?? 'Posizione non disponibile')
+      : 'Posizione non disponibile su questo dispositivo')
     return
   }
   updateUserMarker()
@@ -404,19 +407,25 @@ onMounted(async () => {
   const uLng = Number(route.query.lng)
   const uZ = Number(route.query.z)
   const hasUrl = Number.isFinite(uLat) && Number.isFinite(uLng) && Number.isFinite(uZ)
-  const center: [number, number] = hasUrl
+  const center: [number, number] | undefined = hasUrl
     ? [uLng, uLat]
     : onUserLoc && fix
       ? [fix.lng, fix.lat]
-      : DEFAULT_CENTER
+      : undefined
   setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString())
 
   map = new Map({
     container: container.value,
-    center,
-    zoom: hasUrl
-      ? uZ
-      : onUserLoc ? 13 : 11,
+    // No URL viewport / known position → fit the whole of Italy.
+    ...(center
+      ? {
+          center,
+          zoom: hasUrl ? uZ : 13,
+        }
+      : {
+          bounds: ITALY_BOUNDS,
+          fitBoundsOptions: { padding: 16 },
+        }),
     minZoom: 4,
     attributionControl: { compact: true },
   })
@@ -603,9 +612,10 @@ onBeforeUnmount(() => {
   z-index: 5;
 }
 .sheet-close {
+  /* top-left: the card's schedaType chip sits top-right */
   position: absolute;
   top: 8px;
-  right: 8px;
+  left: 8px;
   z-index: 1;
   width: 30px;
   height: 30px;

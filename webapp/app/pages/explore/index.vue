@@ -12,8 +12,8 @@
       </NuxtLink>
     </header>
 
-    <ExploreFilterBar />
-
+    <!-- No filter bar here: the map shows every place (like the website), and
+         /pois/pins can't filter by category/scheda yet. Filters live on the list. -->
     <div class="map-wrap">
       <ClientOnly>
         <div ref="container" class="map" />
@@ -40,18 +40,16 @@
         </div>
       </Transition>
 
-      <div v-if="totalPois" class="count-pill">
-        {{ totalPois }} luoghi nell'area
+      <div v-if="pinCount" class="count-pill">
+        {{ inView.toLocaleString('it-IT') }} luoghi nell'area
+        <span v-if="loadingPins" class="spinner" aria-hidden="true" />
       </div>
 
-      <div v-if="pending && !clusters.length" class="overlay">
-        Caricamento mappa…
+      <div v-if="loadingPins && !pinCount" class="overlay">
+        Caricamento luoghi…
       </div>
-      <div v-else-if="error" class="overlay">
-        {{ error }}
-      </div>
-      <div v-else-if="!clusters.length" class="overlay">
-        Nessun luogo con questi filtri.
+      <div v-else-if="pinsError" class="overlay">
+        {{ pinsError }}
       </div>
 
       <!-- Bottom-sheet peek -->
@@ -68,33 +66,35 @@
 </template>
 
 <script setup lang="ts">
+import type { FeatureCollection, Point } from 'geojson'
+import type { MapMouseEvent } from 'maplibre-gl'
+import type { ApiPoi } from '#shared/types/api'
+import type { PinTuple } from '#shared/types/pins'
 import type { Place } from '#shared/types/place'
-import type { ClusterPoint } from '~/composables/useMapCluster'
 import { Map, Marker, setWorkerUrl } from 'maplibre-gl'
+import { poiToPlace } from '~/utils/adapters'
+import { useApiClient } from '~/utils/api'
 import { inItaly } from '~/utils/geo'
-import { RULES } from '~/utils/rules'
 
 definePageMeta({ name: 'explore' })
 
-// Default to Rome at a city zoom (not all-Italy): a small bbox clusters fast,
-// whereas a country-wide bbox times out on staging (~107k POIs). minZoom keeps
-// the viewport in the fast range — lift once the backend speeds up low zooms.
+// Without GPS or a URL viewport, open on Rome at a city zoom.
 const DEFAULT_CENTER: [number, number] = [12.4964, 41.9028]
+// Same dot as the website homepage map.
+const PIN_COLOR = '#e35b97'
+// Finger-sized hit area around a tap: the dots are only a few px wide.
+const TAP_TOLERANCE_PX = 12
 
-// useExplore owns the shared filter state; the map fetches its own server-side
-// clusters (category/schedaType apply; radius/open-now stay list-only).
 const route = useRoute()
-const { userCoords, serverFilterQuery, filters } = useExplore()
+const { userCoords, filters } = useExplore()
 const geo = useAppGeolocation()
-const { clusters, totalPois, pending, error, fetchClusters } = useMapCluster()
 
 const container = ref<HTMLDivElement | null>(null)
 const selected = ref<Place | null>(null)
 
 let map: Map | null = null
-let markers: Marker[] = []
-let mapReady = false
 let userMarker: Marker | null = null
+let selectedMarker: Marker | null = null
 // Set once the user pans/zooms, so a late GPS fix doesn't yank the map away.
 let userMoved = false
 
@@ -179,23 +179,199 @@ function toggleGeo() {
   void enableGeo(true)
 }
 
-// Fetch clusters for the current viewport + zoom, then redraw the markers.
-async function refresh() {
-  if (!map || !mapReady)
+// --- Pins: every place (~156k), streamed from /api/pins in NDJSON batches and
+// drawn as one circle layer per batch so the map fills in while data arrives.
+const pins: PinTuple[] = []
+const pinLayerIds: string[] = []
+const pendingBatches: PinTuple[][] = []
+let labelLayerId: string | undefined
+let styleReady = false
+const pinsRequest = new AbortController()
+
+const pinCount = ref(0)
+const inView = ref(0)
+const loadingPins = ref(true)
+const pinsError = ref<string | null>(null)
+
+function toFeatureCollection(batch: PinTuple[]): FeatureCollection<Point> {
+  return {
+    type: 'FeatureCollection',
+    features: batch.map(([id, lng, lat]) => ({
+      type: 'Feature',
+      geometry: {
+        type: 'Point',
+        coordinates: [lng, lat],
+      },
+      properties: { id },
+    })),
+  }
+}
+
+function addPinLayer(batch: PinTuple[]) {
+  if (!map)
+    return
+  const id = `pois-${pinLayerIds.length}`
+  map.addSource(id, {
+    type: 'geojson',
+    data: toFeatureCollection(batch),
+  })
+  map.addLayer({
+    id,
+    type: 'circle',
+    source: id,
+    paint: {
+      'circle-radius': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        8,
+        1.5,
+        14,
+        5,
+        20,
+        13,
+      ],
+      'circle-color': PIN_COLOR,
+      'circle-opacity': 0.7,
+      'circle-stroke-width': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        13,
+        0,
+        15,
+        1,
+      ],
+      'circle-stroke-color': '#fff',
+    },
+  }, labelLayerId)
+  pinLayerIds.push(id)
+}
+
+function onBatch(batch: PinTuple[]) {
+  for (const pin of batch)
+    pins.push(pin)
+  pinCount.value = pins.length
+  if (styleReady)
+    addPinLayer(batch)
+  else
+    pendingBatches.push(batch)
+  countInView()
+}
+
+async function streamPins() {
+  const response = await fetch('/api/pins', { signal: pinsRequest.signal })
+  if (!response.ok || !response.body)
+    throw new Error(`Pins request failed (${response.status})`)
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buffer = ''
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done)
+      break
+    buffer += value
+    const lines = buffer.split('\n')
+    buffer = lines.pop() ?? ''
+    for (const line of lines) {
+      if (line)
+        onBatch(JSON.parse(line))
+    }
+  }
+}
+
+// "N luoghi nell'area": a plain bounds check over the tuples (~1ms for 156k).
+function countInView() {
+  if (!map)
     return
   const b = map.getBounds()
-  await fetchClusters(
-    {
-      west: b.getWest(),
-      south: b.getSouth(),
-      east: b.getEast(),
-      north: b.getNorth(),
-    },
-    map.getZoom(),
-    serverFilterQuery(),
-  )
-  render()
+  const w = b.getWest()
+  const e = b.getEast()
+  const so = b.getSouth()
+  const n = b.getNorth()
+  let count = 0
+  for (const [, lng, lat] of pins) {
+    if (lng >= w && lng <= e && lat >= so && lat <= n)
+      count++
+  }
+  inView.value = count
 }
+
+// --- Selection: tap a dot → highlight it and load the place for the peek card.
+let selectToken = 0
+
+function pinAt(e: MapMouseEvent) {
+  if (!map || !pinLayerIds.length)
+    return undefined
+  const { x, y } = e.point
+  const t = TAP_TOLERANCE_PX
+  const hits = map.queryRenderedFeatures([
+    [x - t, y - t],
+    [x + t, y + t],
+  ], { layers: pinLayerIds })
+  // Closest hit to the tap, not just the first one rendered.
+  let best: (typeof hits)[number] | undefined
+  let bestD = Infinity
+  for (const f of hits) {
+    if (f.geometry.type !== 'Point')
+      continue
+    const p = map.project(f.geometry.coordinates as [number, number])
+    const d = (p.x - x) ** 2 + (p.y - y) ** 2
+    if (d < bestD) {
+      bestD = d
+      best = f
+    }
+  }
+  return best
+}
+
+function highlight(lng: number, lat: number) {
+  if (!map)
+    return
+  if (!selectedMarker) {
+    const el = document.createElement('div')
+    el.className = 'm-pin m-pin-selected'
+    selectedMarker = new Marker({ element: el })
+  }
+  selectedMarker.setLngLat([lng, lat]).addTo(map)
+}
+
+async function select(id: number, lng: number, lat: number) {
+  const token = ++selectToken
+  highlight(lng, lat)
+  map?.easeTo({
+    center: [lng, lat],
+  })
+  try {
+    const poi = await useApiClient()<ApiPoi>(`/pois/${id}/view`)
+    if (token === selectToken)
+      selected.value = poiToPlace(poi)
+  }
+  catch (err) {
+    console.error('[explore] place load failed', err)
+    if (token === selectToken) {
+      notify('Impossibile caricare il luogo')
+      clearSelection()
+    }
+  }
+}
+
+function clearSelection() {
+  selectToken++
+  selected.value = null
+  selectedMarker?.remove()
+  selectedMarker = null
+}
+
+function onMapClick(e: MapMouseEvent) {
+  const hit = pinAt(e)
+  if (!hit || hit.geometry.type !== 'Point') {
+    clearSelection()
+    return
+  }
+  const [lng, lat] = hit.geometry.coordinates as [number, number]
+  void select(Number(hit.properties.id), lng, lat)
+}
+
 // Persist the viewport in the URL (?lat&lng&z) so it's shareable and survives a
 // refresh. history.replaceState avoids a Vue Router navigation (no page transition).
 function syncUrl() {
@@ -209,68 +385,9 @@ function syncUrl() {
   window.history.replaceState(window.history.state, '', `${window.location.pathname}?${p}`)
 }
 const onMoveEnd = useDebounceFn(() => {
-  refresh()
+  countInView()
   syncUrl()
 }, 200)
-
-function clearMarkers() {
-  markers.forEach(m => m.remove())
-  markers = []
-}
-
-// Minimal Place from a single-POI cell for the map-peek SnippetCard (cover +
-// title + category + CTA). schedaType isn't in the cluster payload → default base.
-function clusterToPlace(c: ClusterPoint): Place {
-  return {
-    id: c.id ?? '',
-    slug: c.slug ?? '',
-    name: c.title ?? '',
-    category: c.type ?? '',
-    coordinates: { lat: c.lat, lng: c.lng },
-    municipality: '',
-    region: '',
-    schedaType: 'base',
-    scheda: c.imageUrl
-      ? { coverUrl: c.imageUrl }
-      : undefined,
-  }
-}
-
-function render() {
-  if (!map || !mapReady)
-    return
-  clearMarkers()
-  for (const c of clusters.value.slice(0, RULES.MAP_PIN_LIMIT)) {
-    const el = document.createElement('div')
-    if (c.count > 1) {
-      el.className = 'm-cluster'
-      el.textContent = c.count > 999
-        ? '999+'
-        : String(c.count)
-      el.style.setProperty('--scale', String(1 + Math.min(c.count / 50, 0.8)))
-      // Zoom toward the cell — at zoom >=15 the next fetch returns individual pins.
-      el.addEventListener('click', () => {
-        map!.easeTo({
-          center: [c.lng, c.lat],
-          zoom: Math.min(map!.getZoom() + 2, 16),
-        })
-      })
-    }
-    else {
-      el.className = 'm-pin'
-      if (c.id && c.id === selected.value?.id)
-        el.classList.add('m-pin-selected')
-      el.addEventListener('click', (e) => {
-        e.stopPropagation()
-        selected.value = clusterToPlace(c)
-        map!.easeTo({
-          center: [c.lng, c.lat],
-        })
-      })
-    }
-    markers.push(new Marker({ element: el }).setLngLat([c.lng, c.lat]).addTo(map))
-  }
-}
 
 onMounted(async () => {
   // The map container lives inside <ClientOnly>, which renders its slot one tick
@@ -300,15 +417,42 @@ onMounted(async () => {
     zoom: hasUrl
       ? uZ
       : onUserLoc ? 13 : 11,
-    minZoom: 6,
+    minZoom: 4,
     attributionControl: { compact: true },
   })
   applyMapStyle(map)
+
+  streamPins()
+    .catch((err) => {
+      if (pinsRequest.signal.aborted)
+        return
+      console.error('[explore] pins failed', err)
+      pinsError.value = 'Errore nel caricamento della mappa'
+    })
+    .finally(() => {
+      loadingPins.value = false
+    })
+
+  map.once('style.load', () => {
+    if (!map)
+      return
+    // Dots go under the labels so street/place names stay readable.
+    labelLayerId = map.getStyle().layers.find(layer =>
+      layer.type === 'symbol' && layer.layout && layer.layout['text-field'],
+    )?.id
+    styleReady = true
+    for (const batch of pendingBatches.splice(0))
+      addPinLayer(batch)
+  })
   map.on('load', () => {
-    mapReady = true
-    refresh()
     syncUrl()
+    countInView()
     updateUserMarker()
+  })
+  map.on('mousemove', (e) => {
+    map!.getCanvas().style.cursor = pinAt(e)
+      ? 'pointer'
+      : ''
   })
   map.on('movestart', (e) => {
     if (e.originalEvent)
@@ -320,28 +464,28 @@ onMounted(async () => {
   if (geoPref.value)
     void enableGeo(!hasUrl)
   map.on('moveend', onMoveEnd)
-  map.on('click', () => {
-    selected.value = null
-  })
-})
-
-// Refetch when the server-side filters (category / schedaType) change.
-watch(() => JSON.stringify(serverFilterQuery()), () => {
-  refresh()
+  map.on('click', onMapClick)
 })
 
 // Follow the live fix with the "you are here" dot.
 watch(userCoords, () => updateUserMarker())
 
-// Re-highlight the selected pin (and clear it on close) — redraw, no refetch.
-watch(selected, () => render())
+// Closing the peek card also drops the highlight.
+watch(selected, (v) => {
+  if (!v) {
+    selectedMarker?.remove()
+    selectedMarker = null
+  }
+})
 
 onBeforeUnmount(() => {
   // Stop the GPS watch (battery) but keep the last fix for the list view.
   geo.stop()
+  pinsRequest.abort()
   userMarker?.remove()
   userMarker = null
-  clearMarkers()
+  selectedMarker?.remove()
+  selectedMarker = null
   map?.remove()
   map = null
 })
@@ -411,6 +555,13 @@ onBeforeUnmount(() => {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   pointer-events: none;
   font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.count-pill .spinner {
+  width: 10px;
+  height: 10px;
 }
 .locate {
   position: absolute;
@@ -480,20 +631,6 @@ onBeforeUnmount(() => {
 
 <style>
 /* Marker elements (created imperatively, so not scoped). */
-.m-cluster {
-  width: calc(30px * var(--scale, 1));
-  height: calc(30px * var(--scale, 1));
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-fg);
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 700;
-  border: 2px solid var(--bg);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-  cursor: pointer;
-}
 .m-pin {
   width: 18px;
   height: 18px;

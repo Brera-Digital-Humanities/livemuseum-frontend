@@ -29,3 +29,7 @@ You may also `cd` into the project folder and run:
 ```bash
 pnpm dev
 ```
+
+### Deploy test
+
+Simple test for deploy

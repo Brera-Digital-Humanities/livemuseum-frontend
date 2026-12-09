@@ -235,7 +235,7 @@ function addPinLayer(batch: PinTuple[]) {
         13,
       ],
       'circle-color': PIN_COLOR,
-      'circle-opacity': 0.7,
+      'circle-opacity': 0.9,
       'circle-stroke-width': [
         'interpolate',
         ['linear'],
@@ -439,7 +439,7 @@ onMounted(async () => {
     minZoom: 4,
     attributionControl: { compact: true },
   })
-  applyMapStyle(map)
+  applyMapStyle(map, 'dark')
 
   streamPins()
     .catch((err) => {

@@ -48,7 +48,7 @@ onMounted(() => {
     maxZoom: 19,
     attributionControl: { compact: true },
   })
-  applyMapStyle(map)
+  applyMapStyle(map, 'dark')
 
   map.on('load', () => {
     if (!map)

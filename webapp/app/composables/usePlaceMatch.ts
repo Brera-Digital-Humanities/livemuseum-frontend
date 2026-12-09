@@ -10,7 +10,7 @@ export interface CandidatePlace extends Place {
 export const usePlaceMatch = (
   coords: Ref<{ lat: number, lng: number } | null>,
 ) => {
-  const { places, loadNearby } = usePlaces()
+  const { places, loadNearby, nearbyLoading } = usePlaces()
 
   // Populate the candidate pool around the capture point (API mode fetches
   // pois/list; mock mode ensures the eager load ran). Only refetch when the
@@ -44,6 +44,24 @@ export const usePlaceMatch = (
     return list
   })
 
+  // Nothing within the candidate radius (GPS drift near big buildings, or a
+  // place whose stored coordinates are a bit off): suggest the nearest places
+  // further out so the photo can still be attached to the right one.
+  const nearby = computed<CandidatePlace[]>(() => {
+    const c = coords.value
+    if (!c || candidates.value.length)
+      return []
+    const list: CandidatePlace[] = []
+    for (const p of places.value) {
+      const d = distanceMeters(c, p.coordinates)
+      if (d <= RULES.NEARBY_FALLBACK_RADIUS_M)
+        list.push({ ...p, distance: d })
+    }
+    return list
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, RULES.NEARBY_FALLBACK_COUNT)
+  })
+
   const strongMatch = computed<Place | null>(() => {
     const close = candidates.value.filter(p => p.distance <= RULES.STRONG_MATCH_M)
     return close.length === 1
@@ -58,5 +76,11 @@ export const usePlaceMatch = (
     return u ?? null
   })
 
-  return { candidates, strongMatch, unlockableInRange }
+  return {
+    candidates,
+    nearby,
+    loading: nearbyLoading,
+    strongMatch,
+    unlockableInRange,
+  }
 }

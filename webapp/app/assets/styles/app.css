@@ -96,3 +96,27 @@ a {
     animation: none;
   }
 }
+
+/* iOS Safari zooms into any focused field whose text is under 16px and stays
+   zoomed after the keyboard closes: the search bar then fills the screen and
+   the top menus (account, map, back/list buttons) end up off-screen. iOS only
+   (-webkit-touch-callout), so Android/desktop keep the compact sizes. */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+/* MapLibre's attribution box, matched to the dark basemap. */
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: rgba(10, 10, 10, 0.75);
+  color: var(--fg-dim);
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--fg-mute);
+}
+.maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}

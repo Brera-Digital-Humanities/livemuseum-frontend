@@ -1,6 +1,7 @@
 import type { ApiUser } from '#shared/types/api'
+import type { TokenResponse } from '~/utils/api'
 import { apiUserToUser } from '~/utils/adapters'
-import { ApiError, clearAuthToken, getAuthToken, setAuthToken, useApiClient } from '~/utils/api'
+import { ApiError, clearAuthToken, getAuthToken, getRefreshToken, setAuthTokens, useApiClient } from '~/utils/api'
 
 export interface RegisterPayload {
   name: string
@@ -10,10 +11,6 @@ export interface RegisterPayload {
   birth_date: string
   password: string
   password_confirmation: string
-}
-
-interface LoginResponse {
-  access_token?: string
 }
 
 // `users/logged` may come back bare or wrapped in { data }.
@@ -106,25 +103,25 @@ export const useAuth = () => {
   }
 
   async function login(loginId: string, password: string): Promise<void> {
-    const res = await useApiClient()<LoginResponse>('/users/login', {
+    // mobile_session: a refresh token keeps the user logged in for up to 90
+    // days, instead of having to log in again once the 60-min JWT expires.
+    const res = await useApiClient()<TokenResponse>('/users/login', {
       method: 'POST',
-      body: { login: loginId, password },
+      body: { login: loginId, password, mobile_session: true },
     })
-    if (!res.access_token)
+    if (!setAuthTokens(res))
       throw new Error('login-no-token')
-    setAuthToken(res.access_token)
     await fetchLogged()
   }
 
   // Returns true if registration also logged the user in; false if it needs
   // email activation before login (the API may respond either way).
   async function register(payload: RegisterPayload): Promise<boolean> {
-    const res = await useApiClient()<LoginResponse>('/users/register', {
+    const res = await useApiClient()<TokenResponse>('/users/register', {
       method: 'POST',
-      body: payload,
+      body: { ...payload, mobile_session: true },
     })
-    if (res.access_token) {
-      setAuthToken(res.access_token)
+    if (setAuthTokens(res)) {
       await fetchLogged()
       return true
     }
@@ -133,7 +130,14 @@ export const useAuth = () => {
 
   async function logout(): Promise<void> {
     try {
-      await useApiClient()('/users/logout', { method: 'POST' })
+      // The refresh token in the body revokes the mobile session server-side.
+      const refresh = getRefreshToken()
+      await useApiClient()('/users/logout', {
+        method: 'POST',
+        body: refresh
+          ? { refresh_token: refresh }
+          : undefined,
+      })
     }
     catch {
       // best-effort; clear locally regardless

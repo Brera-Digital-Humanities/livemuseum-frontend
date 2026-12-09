@@ -1,7 +1,7 @@
 import type { ApiEnvelope, ApiPoi } from '#shared/types/api'
 import type { Place } from '#shared/types/place'
 import { poiToPlace } from '~/utils/adapters'
-import { poisApiKeyHeader, useApiClient } from '~/utils/api'
+import { useApiClient } from '~/utils/api'
 import { distanceMeters } from '~/utils/haversine'
 
 export interface ExploreFilters {
@@ -24,10 +24,12 @@ const WEEKDAYS = [
   'sat',
 ]
 
-// Single-page size for the explore list/map. The old unpaginated /pois/all
-// streamed ~150k records and timed out the connection; one capped page keeps it
-// responsive. (Proper infinite-scroll pagination is a follow-up.)
+// Single-page size for search results. (Infinite-scroll pagination is a follow-up.)
 const EXPLORE_PER_PAGE = 200
+// Without a search term the list shows the places nearest to `center` (the map
+// view it was opened from, or the user's position) — /api/nearby caps at 50.
+const NEARBY_LIMIT = 50
+const NEARBY_DEFAULT_RADIUS_M = 5000
 
 function defaultFilters(): ExploreFilters {
   return {
@@ -66,6 +68,8 @@ export const useExplore = () => {
   const loading = useState<boolean>('explore:loading', () => false)
   const error = useState<string | null>('explore:error', () => null)
   const loaded = computed(() => loadedKey.value !== null)
+  // Where the "nearby" list is centred; null → nothing to list until we know.
+  const center = useState<{ lat: number, lng: number } | null>('explore:center', () => null)
 
   const geo = useAppGeolocation()
   const userCoords = computed(() => geo.fix.value)
@@ -90,23 +94,34 @@ export const useExplore = () => {
     }
   }
 
-  // `q` (optional) routes to the text-search endpoint; otherwise the paginated
-  // full list. Re-fetches when the search term OR a server-side filter changes.
+  // `q` (optional) routes to the text-search endpoint; otherwise the places
+  // nearest to `center` (radius = the radius chip, else 5 km). Category and
+  // schedaType are applied client-side for the nearby list (see `filtered`).
   async function load(opts?: { q?: string | null }) {
     const q = opts?.q?.trim() ?? ''
     const filterQuery = serverFilterQuery()
-    const key = JSON.stringify({ q, ...filterQuery })
+    const c = center.value
+    if (!q && !c)
+      return
+    const radius = filters.value.radius ?? NEARBY_DEFAULT_RADIUS_M
+    const key = q
+      ? JSON.stringify({ q, ...filterQuery })
+      : JSON.stringify({
+          lat: c!.lat.toFixed(4),
+          lng: c!.lng.toFixed(4),
+          radius,
+        })
     if (loading.value || (loadedKey.value === key && !error.value))
       return
     loading.value = true
     error.value = null
     try {
-      const api = useApiClient()
-      // Paginated to avoid the legacy /pois/all stream (~150k records → timeout).
-      // 12s timeout: pois/search can hang on staging (unindexed text/location search
-      // over ~107k) — fail to an error+retry instead of an infinite spinner.
+      // Search: 12s timeout — pois/search can hang on staging (unindexed text
+      // search), so fail to an error+retry instead of an infinite spinner.
+      // Nearby: our /api/nearby (the API's /pois/list takes ~25-30s; /pois/all
+      // needs an API key and isn't sorted by distance).
       const poisReq = q
-        ? api<ApiEnvelope<ApiPoi[]>>('/pois/search', {
+        ? useApiClient()<ApiEnvelope<ApiPoi[]>>('/pois/search', {
             query: {
               q,
               page: 1,
@@ -115,10 +130,14 @@ export const useExplore = () => {
             },
             timeout: 12000,
           })
-        : api<ApiEnvelope<ApiPoi[]>>('/pois/all', {
-            headers: poisApiKeyHeader(),
-            query: { page: 1, per_page: EXPLORE_PER_PAGE, ...filterQuery },
-            timeout: 12000,
+        : $fetch<ApiEnvelope<ApiPoi[]>>('/api/nearby', {
+            query: {
+              lat: c!.lat,
+              lng: c!.lng,
+              radius,
+              limit: NEARBY_LIMIT,
+            },
+            timeout: 20000,
           })
       const [poisRes] = await Promise.all([
         poisReq,
@@ -212,6 +231,7 @@ export const useExplore = () => {
     loaded,
     loading,
     error,
+    center,
     userCoords,
     filtered,
     sortedBy,

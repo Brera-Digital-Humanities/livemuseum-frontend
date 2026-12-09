@@ -3,6 +3,11 @@
 // rejects requests with an Origin header.
 const API_PREFIX = '/api/v1'
 const TOKEN_KEY = 'auth:token'
+// Mobile session (login with `mobile_session: true`): a long-lived refresh
+// token that renews the 60-min JWT even after it has expired. The session lasts
+// 30 days without a refresh, up to 90 days from login; every refresh rotates
+// the token, and reusing a rotated one revokes the session.
+const REFRESH_KEY = 'auth:refresh'
 
 type ApiClient = ReturnType<typeof $fetch.create>
 type ApiOptions = Parameters<ApiClient>[1]
@@ -32,19 +37,40 @@ export class ApiError extends Error {
   }
 }
 
+/** `users/login`, `users/register` and `users/refresh` */
+export interface TokenResponse {
+  access_token?: string
+  refresh_token?: string
+}
+
 // SPA-only token storage (the bearer lives in localStorage; useAuth owns writes).
 export function getAuthToken(): string | null {
   return import.meta.client
     ? localStorage.getItem(TOKEN_KEY)
     : null
 }
-export function setAuthToken(token: string) {
-  if (import.meta.client)
-    localStorage.setItem(TOKEN_KEY, token)
+export function getRefreshToken(): string | null {
+  return import.meta.client
+    ? localStorage.getItem(REFRESH_KEY)
+    : null
+}
+/** Store a login/refresh response. False when it carries no access token. */
+export function setAuthTokens(res: TokenResponse | null | undefined): boolean {
+  if (!import.meta.client || !res?.access_token)
+    return false
+  localStorage.setItem(TOKEN_KEY, res.access_token)
+  // A standard (non-mobile) session has no refresh token: drop any stale one.
+  if (res.refresh_token)
+    localStorage.setItem(REFRESH_KEY, res.refresh_token)
+  else
+    localStorage.removeItem(REFRESH_KEY)
+  return true
 }
 export function clearAuthToken() {
-  if (import.meta.client)
-    localStorage.removeItem(TOKEN_KEY)
+  if (!import.meta.client)
+    return
+  localStorage.removeItem(TOKEN_KEY)
+  localStorage.removeItem(REFRESH_KEY)
 }
 
 /** True when the API definitively rejected the credentials (vs. a transient failure). */
@@ -79,27 +105,63 @@ function buildClient(): ApiClient {
   })
 }
 
-// One in-flight refresh, shared across concurrent 401s.
-async function refreshToken(): Promise<boolean> {
+// Renew the session. With a refresh token (mobile session) this works even after
+// the JWT has expired; without one (sessions from before mobile_session) it
+// falls back to the standard refresh, which needs a still-valid JWT.
+async function requestRefresh(): Promise<boolean> {
+  const refresh = getRefreshToken()
+  try {
+    const res = refresh
+      ? await $fetch<TokenResponse>(`${API_PREFIX}/users/refresh`, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: { refresh_token: refresh },
+        })
+      : await base!<TokenResponse>('/users/refresh', { method: 'POST' })
+    if (refresh && !res?.refresh_token) {
+      // Keep the mobile session going even if the API ever omits the rotation.
+      return setAuthTokens({ ...res, refresh_token: refresh })
+    }
+    if (setAuthTokens(res))
+      return true
+    clearAuthToken()
+    return false
+  }
+  catch (err) {
+    // Only a definitive rejection ends the session. Network errors / 5xx keep
+    // the tokens so a flaky connection (or a cold start offline) doesn't log out.
+    // ($fetch's own error carries the status; ApiError comes from `base`.)
+    const status = err instanceof ApiError
+      ? err.status
+      : (err as { statusCode?: number })?.statusCode
+    if (status === 400 || status === 401 || status === 403)
+      clearAuthToken()
+    return false
+  }
+}
+
+// One refresh at a time, also across tabs (Web Locks): refresh tokens rotate,
+// and a second refresh with the same, already-rotated token would revoke the
+// session. `failedToken` is the JWT the 401 came back for — if another tab or
+// request has stored a new one meanwhile, just retry with it.
+async function refreshToken(failedToken: string | null): Promise<boolean> {
   if (refreshing)
     return refreshing
+  const run = async () => {
+    const current = getAuthToken()
+    if (!current)
+      return false
+    if (current !== failedToken)
+      return true
+    return requestRefresh()
+  }
   refreshing = (async () => {
-    try {
-      const res = await base!<{ access_token?: string }>('/users/refresh', { method: 'POST' })
-      if (res?.access_token) {
-        setAuthToken(res.access_token)
-        return true
-      }
-      clearAuthToken()
-      return false
-    }
-    catch (err) {
-      // Only a definitive rejection ends the session. Network errors / 5xx keep
-      // the token so a flaky connection (or a cold start offline) doesn't log out.
-      if (isAuthRejection(err))
-        clearAuthToken()
-      return false
-    }
+    const locks = import.meta.client
+      ? navigator.locks
+      : undefined
+    return locks
+      ? await locks.request('livemuseum:auth-refresh', run)
+      : await run()
   })()
   try {
     return await refreshing
@@ -119,13 +181,14 @@ export function useApiClient(): ApiFetch {
     return wrapped
   base = buildClient()
   wrapped = async <T>(url: string, options?: ApiOptions): Promise<T> => {
+    const sentToken = getAuthToken()
     try {
       return await base!<T>(url, options)
     }
     catch (err) {
       const isAuthCall = url.includes('/users/refresh') || url.includes('/users/login')
-      if (err instanceof ApiError && err.isUnauthorized && getAuthToken() && !isAuthCall) {
-        if (await refreshToken())
+      if (err instanceof ApiError && err.isUnauthorized && sentToken && !isAuthCall) {
+        if (await refreshToken(sentToken))
           return await base!<T>(url, options)
       }
       throw err

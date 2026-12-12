@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink :to="`/places/${place.slug}/photos`" class="gallery-cta">
+  <NuxtLink :to="`/places/${place.id}/photos`" class="gallery-cta">
     <div class="head">
       <span class="label">
         <template v-if="count">{{ count }} foto della community</template>

@@ -106,9 +106,7 @@ const props = withDefaults(defineProps<{
   context: 'feed',
 })
 
-const placePath = computed(() => `/places/${props.place.slug}` as const)
-// Lets the place page fetch by id (fast) instead of by slug (slow on the API).
-watchEffect(() => rememberPlaceId(props.place.slug, props.place.id))
+const placePath = computed(() => `/places/${props.place.id}` as const)
 
 // A · cover — priority: feed photo (UGC) → editorial/db cover → placeholder.
 const cover = computed(() => {

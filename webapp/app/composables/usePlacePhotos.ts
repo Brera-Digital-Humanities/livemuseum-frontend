@@ -12,13 +12,13 @@ interface PaginatedPictures {
 }
 
 /**
- * Per-POI photo gallery (SCR-05) — `GET /pois/{slug}/pictures` (2026-06-05 update,
+ * Per-POI photo gallery (SCR-05) — `GET /pois/{id|slug}/pictures` (2026-06-05 update,
  * NOTES #5b). Server-sorted (`top` | `recent`) + paginated; replaces the
- * inline-sample stopgap from `pois/{slug}/view`. `total` comes from `meta` because
+ * inline photos from the POI detail. `total` comes from `meta` because
  * the POI's `num_pictures` counter is unreliable (seen 18 vs an actual 2 rows).
  */
 export const usePlacePhotos = (
-  slug: MaybeRefOrGetter<string>,
+  identifier: MaybeRefOrGetter<string>,
   coords?: MaybeRefOrGetter<{ lat: number, lng: number } | null | undefined>,
   placeId?: MaybeRefOrGetter<string | undefined>,
 ) => {
@@ -33,8 +33,8 @@ export const usePlacePhotos = (
   const page = ref(1)
 
   async function fetchPage(reset: boolean) {
-    const s = toValue(slug)
-    if (!s)
+    const key = toValue(identifier)
+    if (!key)
       return
     pending.value = true
     error.value = null
@@ -58,7 +58,7 @@ export const usePlacePhotos = (
         hasMore.value = false
         return
       }
-      const res = await useApiClient()<PaginatedPictures>(`/pois/${s}/pictures`, {
+      const res = await useApiClient()<PaginatedPictures>(`/pois/${encodeURIComponent(key)}/pictures`, {
         query: { sort: sort.value, page: page.value, per_page: GALLERY_PAGE_SIZE },
       })
       const mapped = (res.data ?? []).map(pic => pictureToPhoto(pic, fallback, viewerId))

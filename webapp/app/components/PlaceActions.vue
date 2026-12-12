@@ -34,6 +34,7 @@ import type { Place } from '#shared/types/place'
 const props = defineProps<{ place: Place }>()
 
 const route = useRoute()
+const router = useRouter()
 const { isLoggedIn, setPlaceBookmark } = useEngagement()
 
 // Saved-state is seeded by usePlace from the POI's inline bookmark list.
@@ -77,7 +78,8 @@ async function onSave() {
 }
 
 async function onShare() {
-  const url = window.location.href
+  const path = router.resolve(`/places/${props.place.id}`).href
+  const url = new URL(path, window.location.origin).href
   if (navigator.share) {
     try {
       await navigator.share({ title: props.place.name, url })

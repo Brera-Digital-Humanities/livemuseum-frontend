@@ -36,14 +36,18 @@
 </template>
 
 <script setup lang="ts">
-const route = useRoute()
-const slug = computed(() => String(route.params.slug))
+definePageMeta({
+  key: route => route.path,
+})
 
-const { place, photos, comments, pending, error, load } = usePlace(slug)
+const route = useRoute()
+const identifier = computed(() => String(route.params.identifier))
+
+const { place, photos, comments, pending, error, load } = usePlace(identifier)
 
 // immediate → load() runs synchronously in setup, flipping `pending` true before
 // first paint (so the loading state shows, not a "not found" flash); re-runs on nav.
-watch(slug, () => load(), { immediate: true })
+watch(identifier, () => load(), { immediate: true })
 </script>
 
 <style scoped>

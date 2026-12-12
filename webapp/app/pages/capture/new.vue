@@ -111,7 +111,7 @@
         <Icon name="lucide:alert-triangle" size="16" />
         <div>
           <strong>Esiste già un luogo con questo nome qui vicino.</strong>
-          <NuxtLink :to="`/places/${duplicate.slug}`">
+          <NuxtLink :to="`/places/${duplicate.id}`">
             Vai a “{{ duplicate.name }}” →
           </NuxtLink>
           <p>Cambia il nome se è un luogo diverso.</p>

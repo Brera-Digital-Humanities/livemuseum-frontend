@@ -1,7 +1,7 @@
 <template>
   <main class="gallery">
     <header class="bar">
-      <NuxtLink :to="`/places/${slug}`" class="back" aria-label="Indietro">
+      <NuxtLink :to="`/places/${place?.id ?? identifier}`" class="back" aria-label="Indietro">
         <Icon name="lucide:arrow-left" size="20" />
       </NuxtLink>
       <span class="count">{{ totalCount }} foto · {{ place?.name ?? '' }}</span>
@@ -137,24 +137,28 @@ import type { Photo } from '#shared/types/photo'
 import { useIntersectionObserver } from '@vueuse/core'
 import { compactNumber, timeAgo } from '~/utils/format'
 
+definePageMeta({
+  key: route => route.path,
+})
+
 const route = useRoute()
 const auth = useAuth()
-const slug = computed(() => String(route.params.slug))
+const identifier = computed(() => String(route.params.identifier))
 
 // usePlace gives the place header (cache-first, no full view re-fetch);
 // usePlacePhotos owns the real photo list.
-const { place, loadHeader: loadPlace } = usePlace(slug)
+const { place, loadHeader: loadPlace } = usePlace(identifier)
 const { photos, total, hasMore, pending, error, load: loadPhotos, loadMore, setSort }
-  = usePlacePhotos(slug, () => place.value?.coordinates, () => place.value?.id)
+  = usePlacePhotos(identifier, () => place.value?.coordinates, () => place.value?.id)
 
-watch(slug, () => {
+watch(identifier, () => {
   loadPlace()
   loadPhotos()
 }, { immediate: true })
 
 const totalCount = computed(() => total.value || photos.value.length)
 
-// All three are server-backed: top/recent → /pois/{slug}/pictures, mine →
+// All three are server-backed: top/recent → /pois/{id|slug}/pictures, mine →
 // /users/my/pictures?poi_id (in usePlacePhotos). Skip the "mine" fetch when
 // logged out — the template shows a login prompt instead.
 const uiSort = ref<'top' | 'recent' | 'mine'>('top')

@@ -15,7 +15,7 @@ export const usePhoto = (id: MaybeRefOrGetter<string>) => {
 
   const photo = ref<Photo | null>(null)
   const comments = ref<Comment[]>([])
-  const placeSlug = ref<string | null>(null)
+  const placeId = ref<string | null>(null)
   const placeName = ref<string | null>(null)
   const pending = ref(false)
   const error = ref<string | null>(null)
@@ -36,7 +36,10 @@ export const usePhoto = (id: MaybeRefOrGetter<string>) => {
         : undefined
       photo.value = pictureToPhoto(pic, coords, viewerId)
       comments.value = flattenComments(pic.comments?.comments ?? [], viewerId)
-      placeSlug.value = pic.poi?.slug ?? null
+      const poiId = pic.poi?.id ?? pic.poi_id
+      placeId.value = poiId
+        ? String(poiId)
+        : null
       placeName.value = pic.poi?.title ?? null
     }
     catch (err) {
@@ -51,7 +54,7 @@ export const usePhoto = (id: MaybeRefOrGetter<string>) => {
   return {
     photo,
     comments,
-    placeSlug,
+    placeId,
     placeName,
     pending,
     error,

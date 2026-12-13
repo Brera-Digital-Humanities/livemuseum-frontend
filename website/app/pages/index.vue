@@ -5,9 +5,6 @@
       <SearchMap :center="[12.4964, 41.9028]" :zoom="5" />
     </header>
     <main>
-      <div style="width: 100%; max-width: 768px; margin-block: 12px;">
-        <img src="/images/Banda_COM_trasparente def.png" alt="Loghi PNRR">
-      </div>
       <AppBlock
         v-if="data?.categories.length"
         divider
@@ -89,6 +86,9 @@
           </CardUpdate>
         </GalleryOverflow>
       </AppBlock> -->
+      <div style="width: 100%; max-width: 768px; padding-block: 12px;">
+        <img src="/images/Banda_COM_trasparente def.png" alt="Loghi PNRR">
+      </div>
     </main>
   </div>
 </template>

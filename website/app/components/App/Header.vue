@@ -1,14 +1,18 @@
 <template>
   <nav :class="theme" aria-label="Primary navigation">
-    <NuxtLink to="/" style="margin-right: auto;" aria-label="Pagina iniziale">
-      <AppLogo role="img" aria-label="Live Museum" />
-    </NuxtLink>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <NuxtLink to="/" style="margin-right: auto;" aria-label="Pagina iniziale">
+        <AppLogo role="img" aria-label="Live Museum" />
+      </NuxtLink>
+      <div style="display: flex; gap: 4px">
+        <UiBadge variant="primary" label="Explore" />
+        <UiButton to="https://mag.livemuseum.it" variant="outline" label="Magazine" />
+      </div>
+    </div>
 
     <div class="nav-tagline">
       The Italian Museum Index
     </div>
-
-    <UiButton to="https://mag.livemuseum.it" :variant="theme ? 'primary' : 'secondary'" label="Blog" />
   </nav>
 </template>
 

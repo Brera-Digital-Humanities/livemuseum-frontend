@@ -122,7 +122,7 @@ onMounted(async () => {
     })
     applyMapStyle(map)
 
-    map.addControl(new NavigationControl(), 'top-right')
+    map.addControl(new NavigationControl(), 'bottom-right')
 
     streamPins().catch((error) => {
       if (!pinsRequest.signal.aborted)

@@ -17,7 +17,7 @@
     "@livemuseum/ui": "workspace:^",
     "@nuxt/a11y": "alpha",
     "@nuxt/fonts": "catalog:",
-    "@nuxtjs/seo": "^6.1.0",
+    "@nuxtjs/seo": "^6.2.0",
     "@vueuse/core": "catalog:",
     "embla-carousel-vue": "next",
     "embla-carousel-wheel-gestures": "next",

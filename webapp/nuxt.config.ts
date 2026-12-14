@@ -1,4 +1,26 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+// Tiny polyfills for older phones (see app.head.script).
+const LEGACY_POLYFILLS = `(function () {
+  function at(n) {
+    n = Math.trunc(n) || 0
+    if (n < 0) n += this.length
+    return n < 0 || n >= this.length ? undefined : this[n]
+  }
+  function def(o, k, v) {
+    if (!o[k]) Object.defineProperty(o, k, { value: v, writable: true, configurable: true })
+  }
+  def(Array.prototype, 'at', at)
+  def(String.prototype, 'at', at)
+  def(Object, 'hasOwn', function (o, k) { return Object.prototype.hasOwnProperty.call(o, k) })
+  def(Array.prototype, 'findLast', function (f, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (f.call(t, this[i], i, this)) return this[i]
+  })
+  def(Array.prototype, 'findLastIndex', function (f, t) {
+    for (var i = this.length - 1; i >= 0; i--) if (f.call(t, this[i], i, this)) return i
+    return -1
+  })
+})()`
+
 export default defineNuxtConfig({
   extends: [
     [
@@ -26,6 +48,15 @@ export default defineNuxtConfig({
           content: 'black-translucent',
         },
       ],
+      script: [
+        {
+          // Runs before the app bundle. Vue and vue-router call Array#at and
+          // Object.hasOwn, missing before iOS/Safari 15.4 and Chrome 92/93;
+          // the build target can lower syntax but not add these methods.
+          innerHTML: LEGACY_POLYFILLS,
+          tagPosition: 'head',
+        },
+      ],
     },
     pageTransition: { name: 'fade', mode: 'out-in' },
     layoutTransition: { name: 'fade', mode: 'out-in' },
@@ -48,8 +79,25 @@ export default defineNuxtConfig({
   },
   experimental: {
     typedPages: true,
+    // Nuxt's entry import map (`<script type="importmap">`) needs Safari/iOS
+    // 16.4+ and Chrome 89+: on older phones the app didn't load at all.
+    entryImportMap: false,
   },
   compatibilityDate: '2026-05-01',
+  vite: {
+    build: {
+      // Vite's default target is Safari/iOS 16.4 and Chrome 111, so older
+      // phones would still fail on the syntax. iOS 15 covers e.g. iPhone 6s/7.
+      target: [
+        'es2020',
+        'safari15',
+        'ios15',
+        'chrome92',
+        'edge92',
+        'firefox90',
+      ],
+    },
+  },
   fonts: {
     defaults: {
       weights: [400, 500, 600],

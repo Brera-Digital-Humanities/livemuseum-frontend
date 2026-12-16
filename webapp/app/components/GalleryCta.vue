@@ -33,13 +33,15 @@ import type { Place } from '#shared/types/place'
 
 const props = defineProps<{ place: Place, photos: Photo[] }>()
 
-// Show 4 thumb slots: the most-liked photos first, padded with empties.
+// Every photo, most-liked first, in a row that scrolls sideways (4 visible);
+// with fewer than 4, empty "add a photo" slots fill the row.
+const MIN_SLOTS = 4
 const count = computed(() => props.place.stats?.photos ?? props.photos.length)
 const slots = computed<(Photo | null)[]>(() => {
-  const top = [...props.photos]
-    .sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0))
-    .slice(0, 4)
-  return Array.from({ length: 4 }, (_, i) => top[i] ?? null)
+  const top = [...props.photos].sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0))
+  return Array.from({
+    length: Math.max(MIN_SLOTS, top.length),
+  }, (_, i) => top[i] ?? null)
 })
 </script>
 
@@ -71,11 +73,22 @@ const slots = computed<(Photo | null)[]>(() => {
   font-size: 13px;
 }
 .thumbs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
   gap: 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  /* bleed to the card edge so a cut-off thumb hints there are more */
+  margin-right: -14px;
+  padding-right: 14px;
+}
+.thumbs::-webkit-scrollbar {
+  display: none;
 }
 .thumb {
+  /* 4 per row, as before */
+  flex: 0 0 calc((100% - 18px) / 4);
+  scroll-snap-align: start;
   aspect-ratio: 1 / 1;
   border-radius: 8px;
   overflow: hidden;

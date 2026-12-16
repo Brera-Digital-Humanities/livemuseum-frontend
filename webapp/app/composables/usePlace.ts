@@ -1,5 +1,5 @@
 import type { MaybeRefOrGetter } from 'vue'
-import type { ApiPoi } from '#shared/types/api'
+import type { ApiPicture, ApiPoi } from '#shared/types/api'
 import type { Comment } from '#shared/types/comment'
 import type { Photo } from '#shared/types/photo'
 import type { Place } from '#shared/types/place'
@@ -14,8 +14,19 @@ export function rememberPlaceId(slug: string, id: string) {
     useState<Record<string, string>>('place:ids', () => ({})).value[slug] = id
 }
 
-// SCR-02/03/04/05 data source. pois/{slug}/view returns the place plus its
-// pictures[] and comments inline, so one call hydrates the whole place page.
+// Photos for the place page's gallery preview. The view inlines only a sample
+// of the pictures (2 on staging), so the full list comes from pois/{x}/pictures
+// (best-liked first; 100 is the API's page maximum).
+const PREVIEW_PHOTOS_MAX = 100
+
+interface PicturesPage {
+  data?: ApiPicture[]
+  meta?: { total?: number }
+}
+
+// SCR-02/03/04/05 data source. pois/{slug}/view returns the place plus a sample
+// of its pictures and its comments inline; the full photo list follows from
+// pois/{x}/pictures, fetched in parallel.
 export const usePlace = (slug: MaybeRefOrGetter<string>) => {
   const config = useRuntimeConfig()
   const apiEnabled = computed(() => !!config.public.apiBase)
@@ -31,7 +42,11 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
   const pending = ref(false)
   const error = ref<string | null>(null)
 
+  // Bumped on every load, so a late photo list for a previous place is dropped.
+  let loadSeq = 0
+
   async function load() {
+    const seq = ++loadSeq
     const s = toValue(slug)
     if (!s)
       return
@@ -41,7 +56,14 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
       if (apiEnabled.value) {
         const api = useApiClient()
         const { userId } = useAuth()
-        const poi = await api<ApiPoi>(`/pois/${ids.value[s] ?? s}/view`)
+        const key = ids.value[s] ?? s
+        const allPictures = api<PicturesPage>(`/pois/${key}/pictures`, {
+          query: { sort: 'top', per_page: PREVIEW_PHOTOS_MAX },
+        }).catch((err) => {
+          console.error('[place] pictures failed', err)
+          return null
+        })
+        const poi = await api<ApiPoi>(`/pois/${key}/view`)
         const p = poiToPlace(poi)
         // Seed the viewer's saved-state from the inline bookmark list so the
         // "Salva" toggle starts in the right position (only meaningful logged in).
@@ -52,6 +74,17 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
         const coords = place.value.coordinates
         const viewerId = userId.value ?? undefined
         photos.value = (poi.pictures ?? []).map(pic => pictureToPhoto(pic, coords, viewerId))
+        // Swap in the full list once it's there (the page renders meanwhile).
+        void allPictures.then((res) => {
+          if (!res?.data || seq !== loadSeq || !place.value)
+            return
+          photos.value = res.data.map(pic => pictureToPhoto(pic, coords, viewerId))
+          // num_pictures is unreliable (seen 25 for 2 photos): trust the list.
+          const total = res.meta?.total ?? res.data.length
+          if (place.value.stats)
+            place.value.stats = { ...place.value.stats, photos: total }
+          cache.value[s] = place.value
+        })
         // Place-level comments: parent + 1 level of replies (flattened with parentId).
         comments.value = flattenComments(poi.comments?.comments ?? [], viewerId)
       }

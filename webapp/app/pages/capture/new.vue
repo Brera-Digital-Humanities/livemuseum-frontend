@@ -111,7 +111,7 @@
         <Icon name="lucide:alert-triangle" size="16" />
         <div>
           <strong>Esiste già un luogo con questo nome qui vicino.</strong>
-          <NuxtLink :to="`/places/${duplicate.slug}`">
+          <NuxtLink :to="placePath(duplicate)">
             Vai a “{{ duplicate.name }}” →
           </NuxtLink>
           <p>Cambia il nome se è un luogo diverso.</p>
@@ -134,6 +134,7 @@ import type { Place } from '#shared/types/place'
 import { AuthRequiredError } from '~/composables/useEngagement'
 import { ApiError } from '~/utils/api'
 import { compressImage } from '~/utils/blob'
+import { placePath } from '~/utils/placeUrl'
 import { RULES } from '~/utils/rules'
 
 definePageMeta({ name: 'capture-new' })

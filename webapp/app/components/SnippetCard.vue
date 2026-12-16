@@ -3,7 +3,7 @@
     <!-- Trigger event header (feed only) -->
     <NuxtLink
       v-if="context === 'feed' && trigger"
-      :to="placePath"
+      :to="placeLink"
       class="trigger"
     >
       <span class="trigger-icon" :class="{ unlock: triggerEvent?.kind === 'place_unlocked' }">
@@ -16,7 +16,7 @@
     <div class="card-body">
       <!-- A · Cover (tap → place) -->
       <div class="cover" :class="{ placeholder: cover.placeholder || coverFailed }">
-        <NuxtLink :to="placePath" class="cover-link">
+        <NuxtLink :to="placeLink" class="cover-link">
           <img
             v-if="cover.url && !coverFailed"
             :src="cover.url"
@@ -42,7 +42,7 @@
       <div class="meta">
         <!-- D · Title + E · engagement signals -->
         <div class="title-row">
-          <NuxtLink :to="placePath" class="title">
+          <NuxtLink :to="placeLink" class="title">
             {{ place.name }}
           </NuxtLink>
           <div v-if="signals.length" class="signals">
@@ -95,6 +95,7 @@ import type { Place } from '#shared/types/place'
 import type { TriggerEvent } from '#shared/types/stream'
 import { categoryIconFor } from '~/utils/category'
 import { compactNumber, formatDistance, timeAgo } from '~/utils/format'
+import { placePath } from '~/utils/placeUrl'
 
 const props = withDefaults(defineProps<{
   place: Place
@@ -106,9 +107,7 @@ const props = withDefaults(defineProps<{
   context: 'feed',
 })
 
-const placePath = computed(() => `/places/${props.place.slug}` as const)
-// Lets the place page fetch by id (fast) instead of by slug (slow on the API).
-watchEffect(() => rememberPlaceId(props.place.slug, props.place.id))
+const placeLink = computed(() => placePath(props.place))
 
 // A · cover — priority: feed photo (UGC) → editorial/db cover → placeholder.
 const cover = computed(() => {

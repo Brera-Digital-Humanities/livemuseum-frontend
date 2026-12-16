@@ -11,7 +11,7 @@
       </button>
       <span v-if="placeName" class="ctx">
         da
-        <NuxtLink v-if="placeSlug" :to="`/places/${placeSlug}`">{{ placeName }}</NuxtLink>
+        <NuxtLink v-if="placeHref" :to="placeHref">{{ placeName }}</NuxtLink>
         <template v-else>{{ placeName }}</template>
       </span>
     </header>
@@ -77,7 +77,7 @@ const route = useRoute()
 const router = useRouter()
 const id = computed(() => String(route.params.id))
 
-const { photo, comments, placeSlug, placeName, pending, error, load } = usePhoto(id)
+const { photo, comments, placeHref, placeName, pending, error, load } = usePhoto(id)
 watch(id, () => load(), { immediate: true })
 
 const toast = ref<string | null>(null)
@@ -93,9 +93,7 @@ function goBack() {
     router.back()
   }
   else {
-    navigateTo(placeSlug.value
-      ? `/places/${placeSlug.value}`
-      : '/')
+    navigateTo(placeHref.value ?? '/')
   }
 }
 </script>

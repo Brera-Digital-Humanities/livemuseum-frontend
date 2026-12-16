@@ -3,6 +3,7 @@ import type { ApiPicture } from '#shared/types/api'
 import type { Photo } from '#shared/types/photo'
 import { pictureToPhoto } from '~/utils/adapters'
 import { useApiClient } from '~/utils/api'
+import { placeApiKey } from '~/utils/placeUrl'
 
 const GALLERY_PAGE_SIZE = 30
 
@@ -58,7 +59,7 @@ export const usePlacePhotos = (
         hasMore.value = false
         return
       }
-      const res = await useApiClient()<PaginatedPictures>(`/pois/${s}/pictures`, {
+      const res = await useApiClient()<PaginatedPictures>(`/pois/${placeApiKey(s)}/pictures`, {
         query: { sort: sort.value, page: page.value, per_page: GALLERY_PAGE_SIZE },
       })
       const mapped = (res.data ?? []).map(pic => pictureToPhoto(pic, fallback, viewerId))

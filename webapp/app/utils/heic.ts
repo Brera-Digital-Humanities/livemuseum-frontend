@@ -8,7 +8,7 @@ export function isHeic(file: { type: string, name?: string }): boolean {
   return false
 }
 
-export async function heicToJpeg(blob: Blob, quality = 0.85): Promise<Blob> {
+export async function heicToJpeg(blob: Blob, quality = 0.95): Promise<Blob> {
   const heic2any = (await import('heic2any')).default
   const result = await heic2any({ blob, toType: 'image/jpeg', quality })
   return Array.isArray(result)

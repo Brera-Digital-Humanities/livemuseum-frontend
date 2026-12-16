@@ -1,15 +1,35 @@
-export async function compressImage(file: Blob, maxBytes = 2_000_000): Promise<Blob> {
+import { RULES } from '~/utils/rules'
+
+const QUALITY_START = 0.92
+const QUALITY_MIN = 0.8
+const MIN_EDGE_PX = 1600
+
+/**
+ * Re-encode a photo for upload, once: cap the longest side, then fit the size
+ * budget by lowering the JPEG quality a little (never below 0.8) and only then
+ * shrinking. Drawing through a canvas bakes in the EXIF orientation and strips
+ * the EXIF (the place coords are sent separately).
+ */
+export async function compressImage(
+  file: Blob,
+  maxBytes: number = RULES.PHOTO_UPLOAD_MAX_BYTES,
+  maxEdge: number = RULES.PHOTO_UPLOAD_MAX_EDGE_PX,
+): Promise<Blob> {
   const url = URL.createObjectURL(file)
   try {
     const img = await loadImage(url)
-    let scale = 1
-    let quality = 0.85
+    const longEdge = Math.max(img.naturalWidth, img.naturalHeight)
+    let scale = Math.min(1, maxEdge / longEdge)
+    let quality = QUALITY_START
     let out = await draw(img, scale, quality)
 
-    while (out.size > maxBytes && (scale > 0.4 || quality > 0.5)) {
-      if (quality > 0.5)
-        quality = Math.max(0.5, quality - 0.1)
-      else scale = Math.max(0.4, scale - 0.15)
+    while (out.size > maxBytes) {
+      if (quality > QUALITY_MIN + 0.001)
+        quality = Math.max(QUALITY_MIN, quality - 0.04)
+      else if (longEdge * scale > MIN_EDGE_PX)
+        scale *= 0.85
+      else
+        break
       out = await draw(img, scale, quality)
     }
     return out
@@ -38,6 +58,7 @@ function draw(img: HTMLImageElement, scale: number, quality: number): Promise<Bl
     const ctx = canvas.getContext('2d')
     if (!ctx)
       return reject(new Error('canvas-no-context'))
+    ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(img, 0, 0, w, h)
     canvas.toBlob(
       (blob) => {
@@ -51,7 +72,8 @@ function draw(img: HTMLImageElement, scale: number, quality: number): Promise<Bl
   })
 }
 
-export async function captureVideoFrame(video: HTMLVideoElement, quality = 0.85): Promise<Blob> {
+// Near-lossless: the frame is re-encoded once more by compressImage on publish.
+export async function captureVideoFrame(video: HTMLVideoElement, quality = 0.95): Promise<Blob> {
   const canvas = document.createElement('canvas')
   canvas.width = video.videoWidth
   canvas.height = video.videoHeight

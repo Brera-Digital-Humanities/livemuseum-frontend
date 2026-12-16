@@ -15,9 +15,11 @@ export function rememberPlaceId(slug: string, id: string) {
 }
 
 // Photos for the place page's gallery preview. The view inlines only a sample
-// of the pictures (2 on staging), so the full list comes from pois/{x}/pictures
-// (best-liked first; 100 is the API's page maximum).
-const PREVIEW_PHOTOS_MAX = 100
+// of the pictures (2 on staging), so the best-liked ones come from
+// pois/{x}/pictures. Kept small: each record is ~20 KB (it nests likes,
+// comments, bookmarks and the author's badges) and each thumb is the full
+// photo; the preview links to the gallery, which pages through the rest.
+export const PREVIEW_PHOTOS_MAX = 12
 
 interface PicturesPage {
   data?: ApiPicture[]

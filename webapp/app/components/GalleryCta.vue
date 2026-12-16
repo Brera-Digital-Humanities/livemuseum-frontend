@@ -23,6 +23,9 @@
         >
         <Icon v-else name="lucide:image-plus" size="20" />
       </div>
+      <div v-if="more > 0" class="thumb more" :aria-label="`Altre ${more} foto`">
+        +{{ more }}
+      </div>
     </div>
   </NuxtLink>
 </template>
@@ -30,11 +33,12 @@
 <script setup lang="ts">
 import type { Photo } from '#shared/types/photo'
 import type { Place } from '#shared/types/place'
+import { PREVIEW_PHOTOS_MAX } from '~/composables/usePlace'
 
 const props = defineProps<{ place: Place, photos: Photo[] }>()
 
-// Every photo, most-liked first, in a row that scrolls sideways (4 visible);
-// with fewer than 4, empty "add a photo" slots fill the row.
+// The best-liked photos (up to PREVIEW_PHOTOS_MAX) in a row that scrolls
+// sideways, 4 visible; with fewer than 4, empty "add a photo" slots fill it.
 const MIN_SLOTS = 4
 const count = computed(() => props.place.stats?.photos ?? props.photos.length)
 const slots = computed<(Photo | null)[]>(() => {
@@ -43,6 +47,14 @@ const slots = computed<(Photo | null)[]>(() => {
     length: Math.max(MIN_SLOTS, top.length),
   }, (_, i) => top[i] ?? null)
 })
+// "+N" closing the row when the place has more photos than the preview holds.
+// Only once the preview is full: before the list arrives, `count` comes from
+// the unreliable num_pictures while `photos` is the view's 2-photo sample.
+const more = computed(() =>
+  props.photos.length >= PREVIEW_PHOTOS_MAX
+    ? count.value - props.photos.length
+    : 0,
+)
 </script>
 
 <style scoped>
@@ -101,6 +113,12 @@ const slots = computed<(Photo | null)[]>(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.thumb.more {
+  color: var(--fg);
+  font-weight: var(--bold);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 .thumb.empty {
   border: 1px dashed var(--line);

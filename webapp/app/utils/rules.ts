@@ -10,6 +10,11 @@ export const RULES = {
   STREAM_PAGE_SIZE: 20,
   STREAM_LOAD_AT_PCT: 0.70,
   PHOTO_MAX_MB: 10,
+  // What a published photo is re-encoded to: longest side and size budget.
+  // 2 MB is the budget the upload has always used (the server's limit isn't
+  // documented); raise it once the backend confirms a higher one.
+  PHOTO_UPLOAD_MAX_EDGE_PX: 3072,
+  PHOTO_UPLOAD_MAX_BYTES: 2_000_000,
   UPLOAD_BATCH_MAX: 10,
   CAPTION_MAX_CHARS: 500,
   COMMENT_MAX_CHARS: 500,

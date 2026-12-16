@@ -29,7 +29,7 @@
         Se l'email è registrata, riceverai un codice di reset.
       </p>
       <p class="alt">
-        <NuxtLink to="/auth/reset">Ho già un codice →</NuxtLink>
+        <NuxtLink to="/password/reset">Ho già un codice →</NuxtLink>
       </p>
     </template>
   </AuthShell>
@@ -38,7 +38,11 @@
 <script setup lang="ts">
 import { ApiError } from '~/utils/api'
 
-definePageMeta({ name: 'auth-forgot' })
+// The old /auth/forgot keeps working for existing links.
+definePageMeta({
+  name: 'password-forgot',
+  alias: ['/auth/forgot'],
+})
 
 const auth = useAuth()
 const email = ref('')

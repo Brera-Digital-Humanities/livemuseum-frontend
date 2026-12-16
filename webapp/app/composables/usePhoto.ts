@@ -4,6 +4,7 @@ import type { Comment } from '#shared/types/comment'
 import type { Photo } from '#shared/types/photo'
 import { flattenComments, pictureToPhoto } from '~/utils/adapters'
 import { useApiClient } from '~/utils/api'
+import { placePath } from '~/utils/placeUrl'
 
 /**
  * SCR-11 photo detail. `GET /pictures/{id}/view` returns the picture (bare, no
@@ -15,7 +16,7 @@ export const usePhoto = (id: MaybeRefOrGetter<string>) => {
 
   const photo = ref<Photo | null>(null)
   const comments = ref<Comment[]>([])
-  const placeSlug = ref<string | null>(null)
+  const placeHref = ref<string | null>(null)
   const placeName = ref<string | null>(null)
   const pending = ref(false)
   const error = ref<string | null>(null)
@@ -36,7 +37,10 @@ export const usePhoto = (id: MaybeRefOrGetter<string>) => {
         : undefined
       photo.value = pictureToPhoto(pic, coords, viewerId)
       comments.value = flattenComments(pic.comments?.comments ?? [], viewerId)
-      placeSlug.value = pic.poi?.slug ?? null
+      // The place page URL (`/places/{id}-{slug}`): slugs alone aren't unique.
+      placeHref.value = pic.poi?.slug
+        ? placePath({ id: pic.poi.id ?? pic.poi_id, slug: pic.poi.slug })
+        : null
       placeName.value = pic.poi?.title ?? null
     }
     catch (err) {
@@ -51,7 +55,7 @@ export const usePhoto = (id: MaybeRefOrGetter<string>) => {
   return {
     photo,
     comments,
-    placeSlug,
+    placeHref,
     placeName,
     pending,
     error,

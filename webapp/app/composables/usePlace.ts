@@ -5,14 +5,7 @@ import type { Photo } from '#shared/types/photo'
 import type { Place } from '#shared/types/place'
 import { flattenComments, pictureToPhoto, poiToPlace } from '~/utils/adapters'
 import { useApiClient } from '~/utils/api'
-
-// slug → id for every place the app has shown (cards register theirs). The API
-// accepts both in pois/{x}/view, but a slug lookup can take ~40s on staging
-// (no index) while an id lookup takes ~0.3s — so prefer the id when known.
-export function rememberPlaceId(slug: string, id: string) {
-  if (slug && id)
-    useState<Record<string, string>>('place:ids', () => ({})).value[slug] = id
-}
+import { placeApiKey } from '~/utils/placeUrl'
 
 // Photos for the place page's gallery preview. The view inlines only a sample
 // of the pictures (2 on staging), so the best-liked ones come from
@@ -29,6 +22,8 @@ interface PicturesPage {
 // SCR-02/03/04/05 data source. pois/{slug}/view returns the place plus a sample
 // of its pictures and its comments inline; the full photo list follows from
 // pois/{x}/pictures, fetched in parallel.
+// `slug` is the /places/[slug] route param: `{id}-{slug}` (or a legacy bare
+// slug), see utils/placeUrl.
 export const usePlace = (slug: MaybeRefOrGetter<string>) => {
   const config = useRuntimeConfig()
   const apiEnabled = computed(() => !!config.public.apiBase)
@@ -36,7 +31,6 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
   // Session cache of resolved places by slug, so pages that only need the place
   // header (e.g. the gallery) can skip re-fetching the full view payload.
   const cache = useState<Record<string, Place>>('place:cache', () => ({}))
-  const ids = useState<Record<string, string>>('place:ids', () => ({}))
 
   const place = ref<Place | null>(null)
   const photos = ref<Photo[]>([])
@@ -58,7 +52,7 @@ export const usePlace = (slug: MaybeRefOrGetter<string>) => {
       if (apiEnabled.value) {
         const api = useApiClient()
         const { userId } = useAuth()
-        const key = ids.value[s] ?? s
+        const key = placeApiKey(s)
         const allPictures = api<PicturesPage>(`/pois/${key}/pictures`, {
           query: { sort: 'top', per_page: PREVIEW_PHOTOS_MAX },
         }).catch((err) => {

@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink :to="`/places/${place.slug}/photos`" class="gallery-cta">
+  <NuxtLink :to="placePath(place, 'photos')" class="gallery-cta">
     <div class="head">
       <span class="label">
         <template v-if="count">{{ count }} foto della community</template>
@@ -34,6 +34,7 @@
 import type { Photo } from '#shared/types/photo'
 import type { Place } from '#shared/types/place'
 import { PREVIEW_PHOTOS_MAX } from '~/composables/usePlace'
+import { placePath } from '~/utils/placeUrl'
 
 const props = defineProps<{ place: Place, photos: Photo[] }>()
 

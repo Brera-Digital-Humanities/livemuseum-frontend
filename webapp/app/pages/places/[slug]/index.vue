@@ -36,7 +36,10 @@
 </template>
 
 <script setup lang="ts">
+import { hasPlaceId, placePath } from '~/utils/placeUrl'
+
 const route = useRoute()
+const router = useRouter()
 const slug = computed(() => String(route.params.slug))
 
 const { place, photos, comments, pending, error, load } = usePlace(slug)
@@ -44,6 +47,19 @@ const { place, photos, comments, pending, error, load } = usePlace(slug)
 // immediate → load() runs synchronously in setup, flipping `pending` true before
 // first paint (so the loading state shows, not a "not found" flash); re-runs on nav.
 watch(slug, () => load(), { immediate: true })
+
+// Old slug-only URLs (/places/chiesa-di-san-marco) still open the place, but
+// slugs aren't unique: switch the address to `/places/{id}-{slug}` so a
+// refresh or a shared link keeps pointing at this exact place.
+watch(place, (p) => {
+  if (p?.id && !hasPlaceId(slug.value)) {
+    void router.replace({
+      path: placePath(p),
+      query: route.query,
+      hash: route.hash,
+    })
+  }
+})
 </script>
 
 <style scoped>

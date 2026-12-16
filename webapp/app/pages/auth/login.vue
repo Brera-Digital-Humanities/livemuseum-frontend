@@ -29,7 +29,7 @@
       </button>
 
       <p class="alt">
-        <NuxtLink to="/auth/forgot">Password dimenticata?</NuxtLink>
+        <NuxtLink to="/password/forgot">Password dimenticata?</NuxtLink>
       </p>
       <p class="alt">
         Non hai un account? <NuxtLink to="/auth/register">Registrati</NuxtLink>
